@@ -1,1 +1,0 @@
-nanobot smoke v3 ok

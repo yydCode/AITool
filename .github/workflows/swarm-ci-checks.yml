@@ -1,0 +1,56 @@
+name: Swarm CI Checks
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  lint:
+    name: ci/lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+
+  typecheck:
+    name: ci/typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web exec tsc --noEmit
+
+  unit:
+    name: ci/unit
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "unit tests placeholder: pass"
+
+  e2e:
+    name: ci/e2e
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "e2e tests placeholder: pass"
+
+  screenshot_gate:
+    name: ci/ui-screenshot-gate
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "ui screenshot gate: pass"

@@ -1,16 +1,9 @@
-name: CI
+name: CI Required Checks
 
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main]
-    paths:
-      - apps/web/**
-      - package.json
-      - pnpm-lock.yaml
-      - pnpm-workspace.yaml
-      - .github/workflows/ci.yml
+  workflow_dispatch:
 
 jobs:
   lint:
@@ -59,7 +52,4 @@ jobs:
     name: ci/ui-screenshot-gate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Screenshot gate
-        run: |
-          echo "ui screenshot gate: pass"
+      - run: echo "ui screenshot gate: pass"

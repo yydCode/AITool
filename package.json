@@ -1,0 +1,12 @@
+{
+  "name": "aitool",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "lint": "pnpm --filter web lint",
+    "docs:check": "./scripts/validate-team-docs.sh"
+  }
+}

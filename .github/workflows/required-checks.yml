@@ -1,8 +1,9 @@
-name: CI Required Checks
+name: Required Checks
 
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -48,7 +49,7 @@ jobs:
     steps:
       - run: echo "e2e tests placeholder: pass"
 
-  ui_screenshot_gate:
+  screenshot_gate:
     name: ci/ui-screenshot-gate
     runs-on: ubuntu-latest
     steps:

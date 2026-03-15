@@ -1,0 +1,42 @@
+# LiteLLM 大模型路由配置
+# 文档: https://docs.litellm.ai/docs/proxy/configs
+#
+# [Codex 指令]: 添加新模型时，在 model_list 中新增条目。
+# model_name 是你在代码中调用的名称，litellm_params.model 是实际的模型标识。
+# 添加后运行 `docker-compose restart llm-proxy` 使配置生效。
+
+model_list:
+  - model_name: gpt-5.4
+    litellm_params:
+      model: openai/gpt-5.4
+      api_key: os.environ/OPENAI_API_KEY
+
+  # === OpenAI ===
+  - model_name: gpt-4o
+    litellm_params:
+      model: openai/gpt-4o
+      api_key: os.environ/OPENAI_API_KEY
+
+  - model_name: gpt-4o-mini
+    litellm_params:
+      model: openai/gpt-4o-mini
+      api_key: os.environ/OPENAI_API_KEY
+
+  # === Anthropic ===
+  - model_name: claude-3.5-sonnet
+    litellm_params:
+      model: anthropic/claude-3-5-sonnet-20241022
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+  # === DeepSeek ===
+  - model_name: deepseek-v3
+    litellm_params:
+      model: deepseek/deepseek-chat
+      api_key: os.environ/DEEPSEEK_API_KEY
+
+# 全局设置
+litellm_settings:
+  # 启用成本追踪
+  success_callback: ["langfuse"]  # 可选：接入 Langfuse 做更详细的追踪
+  cache: false  # 本地默认关闭缓存，避免未配置 Redis 时启动失败
+  num_retries: 2  # 失败自动重试

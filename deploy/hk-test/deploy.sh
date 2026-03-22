@@ -13,7 +13,7 @@ REPO_ROOT="$(cd -- "${SCRIPT_DIR}/../.." && pwd)"
 APP_ROOT="$(cd -- "${REPO_ROOT}/.." && pwd)"
 STATE_FILE="${APP_ROOT}/state/deploy.env"
 ROLLBACK_SCRIPT="${SCRIPT_DIR}/rollback.sh"
-SMOKE_IMAGE_URL="${SMOKE_IMAGE_URL:-https://raw.githubusercontent.com/github/explore/main/topics/python/python.png}"
+SMOKE_IMAGE_URL="${SMOKE_IMAGE_URL:-https://tos-tools.tos-cn-beijing.volces.com/misc/sample.png?x-tos-process=image/format,jpg}"
 
 cd "${REPO_ROOT}"
 
@@ -88,10 +88,21 @@ wait_for_public_endpoints() {
 }
 
 run_smoke_test() {
-  compose exec -T -e PYTHONPATH=/app backend python scripts/smoke_bytedance_image.py \
-    --tool-slug magic-eraser \
-    --image-url "${SMOKE_IMAGE_URL}" > /tmp/bytedance-smoke.json
-  grep -q '"provider": "bytedance"' /tmp/bytedance-smoke.json
+  local attempt
+  for attempt in {1..3}; do
+    if compose exec -T -e PYTHONPATH=/app backend python scripts/smoke_bytedance_image.py \
+      --tool-slug magic-eraser \
+      --image-url "${SMOKE_IMAGE_URL}" > /tmp/bytedance-smoke.json 2>&1 &&
+      grep -q '"provider": "bytedance"' /tmp/bytedance-smoke.json; then
+      return 0
+    fi
+
+    cat /tmp/bytedance-smoke.json >&2 || true
+    if [[ "${attempt}" -lt 3 ]]; then
+      sleep 5
+    fi
+  done
+  return 1
 }
 
 write_state() {

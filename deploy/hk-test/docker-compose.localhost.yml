@@ -1,28 +1,28 @@
 services:
   frontend:
-    ports:
+    ports: !override
       - "127.0.0.1:${FRONTEND_HOST_PORT:-3010}:3010"
 
   backend:
-    ports:
+    ports: !override
       - "127.0.0.1:${BACKEND_HOST_PORT:-8011}:8000"
 
   llm-proxy:
-    ports:
+    ports: !override
       - "127.0.0.1:${LITELLM_HOST_PORT:-4000}:4000"
 
   loki:
-    ports:
+    ports: !override
       - "127.0.0.1:${LOKI_HOST_PORT:-3100}:3100"
 
   grafana:
-    ports:
+    ports: !override
       - "127.0.0.1:${GRAFANA_HOST_PORT:-3001}:3000"
 
   db:
-    ports:
+    ports: !override
       - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
 
   redis:
-    ports:
+    ports: !override
       - "127.0.0.1:${REDIS_HOST_PORT:-6380}:6379"

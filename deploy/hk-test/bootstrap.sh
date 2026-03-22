@@ -31,6 +31,16 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y nginx
 
+if [[ ! -f /etc/docker/daemon.json ]]; then
+  install -d -m 755 /etc/docker
+  cat > /etc/docker/daemon.json <<'EOF'
+{
+  "dns": ["1.1.1.1", "8.8.8.8", "223.5.5.5", "223.6.6.6"]
+}
+EOF
+  systemctl restart docker
+fi
+
 if ! id -u "${DEPLOY_USER}" >/dev/null 2>&1; then
   useradd --create-home --shell /bin/bash "${DEPLOY_USER}"
 fi

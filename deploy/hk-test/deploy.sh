@@ -77,11 +77,11 @@ EOF
 perform_deploy() {
   export RELEASE_TAG="${TARGET_TAG}"
   # Keep app releases deterministic: only advance the two app images on tag deploys.
-  compose pull frontend backend
-  compose up -d --remove-orphans --no-build
-  ./scripts/check-health.sh
-  verify_public_endpoints
-  run_smoke_test
+  compose pull frontend backend || return 1
+  compose up -d --remove-orphans --no-build || return 1
+  ./scripts/check-health.sh || return 1
+  verify_public_endpoints || return 1
+  run_smoke_test || return 1
 }
 
 if perform_deploy; then

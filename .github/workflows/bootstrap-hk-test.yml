@@ -31,8 +31,7 @@ jobs:
 
       - name: Render bootstrap env file
         env:
-          SERVER_HOST: ${{ vars.SERVER_HOST }}
-          SERVER_PORT: ${{ vars.SERVER_PORT }}
+          SERVER_NAME: ${{ vars.SERVER_HOST }}
           SERVER_USER: ${{ vars.SERVER_USER }}
           GHCR_USERNAME: ${{ secrets.HK_TEST_GHCR_USERNAME }}
           GHCR_TOKEN: ${{ secrets.HK_TEST_GHCR_TOKEN }}
@@ -44,7 +43,7 @@ jobs:
 
           : > .tmp/bootstrap.env
           write_var APP_ROOT "/opt/toolwebsite"
-          write_var SERVER_NAME "${SERVER_HOST}"
+          write_var SERVER_NAME "${SERVER_NAME}"
           write_var DEPLOY_USER "${SERVER_USER}"
           write_var DEPLOY_AUTHORIZED_KEY "$(cat .tmp/hk-test-deploy.pub)"
           write_var GHCR_USERNAME "${GHCR_USERNAME}"
@@ -55,24 +54,39 @@ jobs:
 
       - name: Copy bootstrap package to server
         env:
-          SERVER_HOST: ${{ vars.SERVER_HOST }}
+          SSH_HOST: ${{ vars.SERVER_SSH_HOST || vars.SERVER_HOST }}
           SERVER_PORT: ${{ vars.SERVER_PORT }}
           ROOT_PASSWORD: ${{ secrets.HK_TEST_ROOT_PASSWORD }}
         run: |
-          sshpass -p "${ROOT_PASSWORD}" ssh -o StrictHostKeyChecking=no -p "${SERVER_PORT}" "root@${SERVER_HOST}" \
+          sshpass -p "${ROOT_PASSWORD}" ssh \
+            -o StrictHostKeyChecking=no \
+            -o ConnectTimeout=15 \
+            -o ServerAliveInterval=15 \
+            -o ServerAliveCountMax=4 \
+            -p "${SERVER_PORT}" "root@${SSH_HOST}" \
             'rm -rf /tmp/hk-test-bootstrap && mkdir -p /tmp/hk-test-bootstrap'
 
-          sshpass -p "${ROOT_PASSWORD}" scp -o StrictHostKeyChecking=no -P "${SERVER_PORT}" \
+          sshpass -p "${ROOT_PASSWORD}" scp \
+            -o StrictHostKeyChecking=no \
+            -o ConnectTimeout=15 \
+            -o ServerAliveInterval=15 \
+            -o ServerAliveCountMax=4 \
+            -P "${SERVER_PORT}" \
             deploy/hk-test/bootstrap.sh \
             deploy/hk-test/nginx.conf.template \
             .tmp/bootstrap.env \
-            "root@${SERVER_HOST}:/tmp/hk-test-bootstrap/"
+            "root@${SSH_HOST}:/tmp/hk-test-bootstrap/"
 
       - name: Run bootstrap on server
         env:
-          SERVER_HOST: ${{ vars.SERVER_HOST }}
+          SSH_HOST: ${{ vars.SERVER_SSH_HOST || vars.SERVER_HOST }}
           SERVER_PORT: ${{ vars.SERVER_PORT }}
           ROOT_PASSWORD: ${{ secrets.HK_TEST_ROOT_PASSWORD }}
         run: |
-          sshpass -p "${ROOT_PASSWORD}" ssh -o StrictHostKeyChecking=no -p "${SERVER_PORT}" "root@${SERVER_HOST}" \
+          sshpass -p "${ROOT_PASSWORD}" ssh \
+            -o StrictHostKeyChecking=no \
+            -o ConnectTimeout=15 \
+            -o ServerAliveInterval=15 \
+            -o ServerAliveCountMax=4 \
+            -p "${SERVER_PORT}" "root@${SSH_HOST}" \
             'bash /tmp/hk-test-bootstrap/bootstrap.sh /tmp/hk-test-bootstrap/bootstrap.env'

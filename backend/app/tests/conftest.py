@@ -13,6 +13,9 @@ os.environ.setdefault("AUTO_CREATE_TABLES", "true")
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret")
 os.environ.setdefault("LITELLM_BASE_URL", "http://localhost:4000")
 os.environ.setdefault("LITELLM_API_KEY", "test-key")
+os.environ.setdefault("RESPONSES_API_URL", "")
+os.environ.setdefault("RESPONSES_API_KEY", "")
+os.environ.setdefault("IMAGE_PROMPT_HELPER_MODEL", "")
 
 from app.core.database import engine
 from app.main import app

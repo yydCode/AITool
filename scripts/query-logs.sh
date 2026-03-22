@@ -3,7 +3,25 @@
 
 set -euo pipefail
 
-LOKI_URL="${LOKI_URL:-http://localhost:3100}"
+compose_cmd() {
+  if command -v docker-compose >/dev/null 2>&1; then
+    echo "docker-compose"
+    return
+  fi
+
+  echo "docker compose"
+}
+
+if [ -z "${LOKI_URL:-}" ]; then
+  if [ -f ".env" ]; then
+    loki_host_port=$(grep -E '^LOKI_HOST_PORT=' .env | tail -n1 | cut -d= -f2-)
+    loki_host_port="${loki_host_port%\"}"
+    loki_host_port="${loki_host_port#\"}"
+  else
+    loki_host_port=""
+  fi
+  LOKI_URL="http://localhost:${loki_host_port:-3100}"
+fi
 LIMIT="${LIMIT:-50}"
 LAST="${LAST:-30m}"
 
@@ -26,10 +44,12 @@ usage() {
 
 fallback_docker_logs() {
   local pattern="${1:-}"
+  local compose_bin
+  compose_bin="$(compose_cmd)"
   if [ -n "$pattern" ]; then
-    docker-compose logs --tail=200 backend frontend 2>/dev/null | grep -i "$pattern" || echo "无匹配日志"
+    $compose_bin logs --tail=200 backend frontend 2>/dev/null | grep -i "$pattern" || echo "无匹配日志"
   else
-    docker-compose logs --tail=200 backend frontend 2>/dev/null || true
+    $compose_bin logs --tail=200 backend frontend 2>/dev/null || true
   fi
 }
 
@@ -64,7 +84,7 @@ PY
 }
 
 print_loki_lines() {
-  python3 - <<'PY'
+  python3 -c '
 import json
 import sys
 
@@ -82,7 +102,7 @@ if not results:
 for result in results:
     for _, line in result.get("values", []):
         print(line)
-PY
+'
 }
 
 filter_slow_logs() {
@@ -178,7 +198,7 @@ range="$(time_range_ns "$seconds")"
 start_ns="$(echo "$range" | sed -n '1p')"
 end_ns="$(echo "$range" | sed -n '2p')"
 
-result="$(curl -s "$LOKI_URL/loki/api/v1/query_range" \
+result="$(curl -sG "$LOKI_URL/loki/api/v1/query_range" \
   --data-urlencode "query=$query" \
   --data-urlencode "limit=$LIMIT" \
   --data-urlencode "start=$start_ns" \

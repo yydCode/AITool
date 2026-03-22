@@ -34,6 +34,12 @@ model_list:
       model: deepseek/deepseek-chat
       api_key: os.environ/DEEPSEEK_API_KEY
 
+  # === OpenRouter helper ===
+  - model_name: image-helper
+    litellm_params:
+      model: openrouter/google/gemini-2.5-flash
+      api_key: os.environ/OPENROUTER_API_KEY
+
 # 全局设置
 litellm_settings:
   # 启用成本追踪

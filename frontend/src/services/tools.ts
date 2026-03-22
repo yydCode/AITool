@@ -1,42 +1,141 @@
-import { apiRequest } from "@/lib/api-client";
+import { apiRequest, ApiError } from "@/lib/api-client";
 import { env } from "@/config/env";
+import { filterPublicImageTools } from "@/lib/public-tools";
 import { ToolDetail, ToolSummary } from "@/types/contracts";
 
-const FALLBACK_TOOL: ToolDetail = {
-  slug: "text-generator",
-  name: "文本生成",
-  description: "输入提示词并获得流式文本输出。",
-  category: "text",
-  is_active: true,
-  sort_order: 1,
-  input_schema: {
-    type: "object",
-    required: ["prompt"],
-    properties: {
-      prompt: { type: "string", description: "文本提示词" },
+const FALLBACK_TOOLS: ToolDetail[] = [
+  {
+    slug: "background-remover",
+    name: "Background Remover",
+    description: "Remove backgrounds from portraits and products with cleaner edges.",
+    category: "image",
+    mode: "image",
+    is_active: true,
+    sort_order: 1,
+    input_schema: {
+      type: "object",
+      required: ["input_asset"],
+      properties: {
+        input_asset: { type: "object", description: "Source image asset" },
+      },
     },
+    default_model: "fal-ai/bria/background/remove",
   },
-  default_model: "gpt-5.4",
-};
+  {
+    slug: "image-upscaler",
+    name: "Image Upscaler",
+    description: "Increase resolution and recover clarity for product, portrait, and campaign images.",
+    category: "image",
+    mode: "image",
+    is_active: true,
+    sort_order: 2,
+    input_schema: {
+      type: "object",
+      required: ["input_asset"],
+      properties: {
+        input_asset: { type: "object", description: "Source image asset" },
+        tool_options: { type: "object", properties: { scale: { type: "integer", enum: [2, 4] } } },
+      },
+    },
+    default_model: "fal-ai/topaz/upscale/image",
+  },
+  {
+    slug: "magic-eraser",
+    name: "Magic Eraser",
+    description: "Erase unwanted objects and reconstruct the scene naturally.",
+    category: "image",
+    mode: "image",
+    is_active: true,
+    sort_order: 3,
+    input_schema: {
+      type: "object",
+      required: ["input_asset"],
+      properties: {
+        input_asset: { type: "object", description: "Source image asset" },
+        prompt: { type: "string", description: "Describe what to remove" },
+      },
+    },
+    default_model: "bytedance-image-edit",
+  },
+  {
+    slug: "change-background",
+    name: "Change Background",
+    description: "Swap backgrounds for cleaner product shots and premium promo visuals.",
+    category: "image",
+    mode: "image",
+    is_active: true,
+    sort_order: 4,
+    input_schema: {
+      type: "object",
+      required: ["input_asset"],
+      properties: {
+        input_asset: { type: "object", description: "Source image asset" },
+        prompt: { type: "string", description: "Describe the target background" },
+      },
+    },
+    default_model: "bytedance-image-edit",
+  },
+  {
+    slug: "watermark-remover",
+    name: "Watermark Remover",
+    description: "Remove text or logo watermarks while preserving the rest of the image.",
+    category: "image",
+    mode: "image",
+    is_active: true,
+    sort_order: 5,
+    input_schema: {
+      type: "object",
+      required: ["input_asset"],
+      properties: {
+        input_asset: { type: "object", description: "Source image asset" },
+      },
+    },
+    default_model: "bytedance-image-edit",
+  },
+];
+
+const FALLBACK_TOOL_MAP = new Map(FALLBACK_TOOLS.map((tool) => [tool.slug, tool]));
+
+function hasApiBaseUrl(): boolean {
+  return Boolean(env.apiBaseUrl || env.internalApiBaseUrl);
+}
 
 export async function fetchTools(): Promise<ToolSummary[]> {
-  if (!env.apiBaseUrl) {
-    return [FALLBACK_TOOL];
+  if (!hasApiBaseUrl()) {
+    return filterPublicImageTools(FALLBACK_TOOLS);
   }
   try {
-    return await apiRequest<ToolSummary[]>("/api/v1/tools", { method: "GET" });
+    return filterPublicImageTools(await apiRequest<ToolSummary[]>("/api/v1/tools", { method: "GET" }));
   } catch {
-    return [FALLBACK_TOOL];
+    return filterPublicImageTools(FALLBACK_TOOLS);
   }
 }
 
 export async function fetchToolDetail(slug: string): Promise<ToolDetail> {
-  if (!env.apiBaseUrl) {
-    return FALLBACK_TOOL;
+  const fallbackTool = FALLBACK_TOOL_MAP.get(slug) ?? FALLBACK_TOOLS[0];
+  if (!hasApiBaseUrl()) {
+    return fallbackTool;
   }
   try {
     return await apiRequest<ToolDetail>(`/api/v1/tools/${slug}`, { method: "GET" });
   } catch {
-    return FALLBACK_TOOL;
+    return fallbackTool;
+  }
+}
+
+export async function fetchToolDetailOrNull(slug: string): Promise<ToolDetail | null> {
+  const fallbackTool = FALLBACK_TOOL_MAP.get(slug) ?? null;
+  if (!hasApiBaseUrl()) {
+    return fallbackTool;
+  }
+
+  try {
+    return await apiRequest<ToolDetail>(`/api/v1/tools/${slug}`, { method: "GET" });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return fallbackTool;
+    }
+
+    return fallbackTool;
   }
 }

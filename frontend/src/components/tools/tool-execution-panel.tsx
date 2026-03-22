@@ -1,57 +1,428 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import Image, { type ImageLoaderProps } from "next/image";
+import { Download, ImagePlus, Sparkles } from "lucide-react";
+import { type ChangeEvent, type FormEvent, useState } from "react";
 
+import { getToolStageCopy, getToolStageMedia } from "@/config/tool-media";
+import { getLocaleMessages } from "@/config/marketing";
 import { useToolExecution } from "@/hooks/use-tool-execution";
-import { ToolDetail } from "@/types/contracts";
+import { getToolWorkspaceCopy } from "@/lib/tool-workspace";
+import type { ToolAssetInput, ToolDetail } from "@/types/contracts";
+import type { Locale } from "@/types/marketing";
 
-export function ToolExecutionPanel({ tool }: { tool: ToolDetail }) {
+interface ToolExecutionPanelProps {
+  locale: Locale;
+  tool: ToolDetail;
+  categoryValue?: string;
+}
+
+const passthroughLoader = ({ src }: ImageLoaderProps) => src;
+
+function AssetCard({
+  src,
+  alt,
+  muted = false,
+  className,
+}: {
+  src: ToolAssetInput;
+  alt: string;
+  muted?: boolean;
+  className?: string;
+}) {
+  const width = src.width ?? 1200;
+  const height = src.height ?? 1200;
+
+  return (
+    <div className={[
+      "overflow-hidden rounded-[24px] border",
+      muted ? "border-white/8 bg-white/4" : "border-white/10 bg-white/6",
+      className,
+    ].filter(Boolean).join(" ")}>
+      <div className="relative aspect-square">
+        <Image loader={passthroughLoader} unoptimized src={src.url} alt={alt} width={width} height={height} className="h-full w-full object-cover" />
+      </div>
+    </div>
+  );
+}
+
+function ToolPlaceholderStage({ tool, locale }: { tool: ToolDetail; locale: Locale }) {
+  const media = getToolStageMedia(tool.slug);
+  const stageCopy = getToolStageCopy(locale, tool.slug);
+  const isZh = locale === "zh-CN";
+  const watermarkLabel = locale === "zh-CN" ? "水印预览" : "Watermark preview";
+  const watermarkSample = locale === "zh-CN" ? "示例水印" : "Sample watermark";
+  const overlayLabel = tool.slug === "watermark-remover" ? watermarkLabel : stageCopy.overlayLabel;
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[rgba(255,255,255,0.04)]">
+        <div className="relative aspect-[1/1.04]">
+          <Image src={media.primary.src} alt={media.primary.alt} fill unoptimized sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover brightness-[0.82] saturate-[0.78] blur-[1px]" />
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,11,0.06)_0%,rgba(5,7,11,0.2)_36%,rgba(5,7,11,0.8)_100%)]" />
+          {tool.slug === "watermark-remover" ? (
+            <div className="pointer-events-none absolute inset-x-6 top-1/2 -translate-y-1/2 -rotate-[18deg] rounded-full border border-white/14 bg-black/28 px-6 py-3 text-center text-sm font-semibold uppercase tracking-[0.24em] text-white/58 backdrop-blur-md">
+              {watermarkSample}
+            </div>
+          ) : null}
+          <span className="absolute left-4 top-4 rounded-full border border-white/12 bg-black/28 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-white/76">
+            {isZh ? "输入" : "Input"}
+          </span>
+        </div>
+      </div>
+      <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[rgba(255,255,255,0.04)]">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(126,140,255,0.22),transparent_42%),linear-gradient(180deg,rgba(255,255,255,0.05),rgba(5,7,11,0.16))]" />
+        <div className="relative aspect-[1/1.04]">
+          <Image src={media.secondary.src} alt={media.secondary.alt} fill unoptimized sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,11,0.02)_0%,rgba(5,7,11,0.12)_30%,rgba(5,7,11,0.72)_100%)]" />
+          <span className="absolute left-4 top-4 rounded-full border border-emerald-400/18 bg-emerald-400/12 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-100">
+            {isZh ? "输出" : "Output"}
+          </span>
+          <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
+            <div>
+              <p className="text-lg font-semibold text-white">{stageCopy.status}</p>
+              <p className="mt-1 text-sm text-white/56">{overlayLabel}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function fileToAsset(file: File): Promise<ToolAssetInput> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        resolve(reader.result);
+        return;
+      }
+      reject(new Error("failed to read file"));
+    };
+    reader.onerror = () => reject(new Error("failed to read file"));
+    reader.readAsDataURL(file);
+  });
+
+  const dimensions = await new Promise<{ width?: number; height?: number }>((resolve) => {
+    const image = new window.Image();
+    image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+    image.onerror = () => resolve({});
+    image.src = dataUrl;
+  });
+
+  return {
+    url: dataUrl,
+    mime_type: file.type || undefined,
+    filename: file.name,
+    size_bytes: file.size,
+    width: dimensions.width,
+    height: dimensions.height,
+  };
+}
+
+function normalizeOptionValue(rawValue: string): string | number {
+  const numeric = Number(rawValue);
+  if (!Number.isNaN(numeric) && rawValue.trim() !== "") {
+    return numeric;
+  }
+  return rawValue;
+}
+
+function MetricPill({ label, value, helper }: { label: string; value: string; helper?: string | null }) {
+  return (
+    <div className="v0-metric min-w-[136px] flex-1">
+      <p className="text-[11px] font-black uppercase tracking-[0.16em] text-white/38">{label}</p>
+      <p className="mt-1 break-all text-sm font-semibold text-white">{value}</p>
+      {helper ? <p className="mt-1 text-xs text-white/42">{helper}</p> : null}
+    </div>
+  );
+}
+
+export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutionPanelProps) {
+  const messages = getLocaleMessages(locale);
+  const execution = messages.execution;
+  const workspace = getToolWorkspaceCopy(locale, tool.slug);
+  const isZh = locale === "zh-CN";
   const [prompt, setPrompt] = useState("");
-  const { execute, output, isStreaming, error, requestId, latencyMs, usage } =
-    useToolExecution(tool.slug);
+  const [inputAsset, setInputAsset] = useState<ToolAssetInput | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [optionValue, setOptionValue] = useState(workspace.option?.defaultValue ?? "");
+  const { execute, output, outputAssets, isStreaming, error, requestId, latencyMs, usage, providerTrace } = useToolExecution(
+    tool.slug,
+    execution.messages,
+  );
+
+  const combinedError = fileError ?? error;
+  const isImageTool = tool.mode === "image";
+  const primaryOutput = outputAssets[0] ?? null;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    await execute(prompt, tool.default_model);
+    setFileError(null);
+
+    if (isImageTool) {
+      if (!inputAsset) {
+        setFileError(locale === "zh-CN" ? "请先上传图片后再执行。" : "Upload an image before running the tool.");
+        return;
+      }
+
+      const toolOptions = workspace.option ? { [workspace.option.key]: normalizeOptionValue(optionValue) } : {};
+      await execute(
+        {
+          input_asset: inputAsset,
+          prompt: workspace.promptLabel ? prompt || undefined : undefined,
+          tool_options: toolOptions,
+        },
+        tool.default_model,
+      );
+      return;
+    }
+
+    await execute({ prompt }, tool.default_model);
+  };
+
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) {
+      setInputAsset(null);
+      return;
+    }
+
+    try {
+      setFileError(null);
+      const asset = await fileToAsset(file);
+      setInputAsset(asset);
+    } catch {
+      setFileError(locale === "zh-CN" ? "图片读取失败，请重新选择文件。" : "We could not read the file. Please choose another image.");
+    }
   };
 
   return (
-    <section className="grid gap-6 lg:grid-cols-2">
-      <form className="space-y-3 rounded-xl border border-zinc-200 bg-white p-4" onSubmit={submit}>
-        <h2 className="text-base font-semibold text-zinc-900">输入</h2>
-        <textarea
-          value={prompt}
-          onChange={(event) => setPrompt(event.target.value)}
-          className="h-48 w-full rounded-md border border-zinc-300 p-3 text-sm"
-          placeholder="输入提示词..."
-          required
-        />
-        <button
-          type="submit"
-          disabled={isStreaming}
-          className="rounded-md bg-zinc-900 px-4 py-2 text-sm text-white disabled:opacity-60"
-        >
-          {isStreaming ? "执行中..." : "执行工具"}
-        </button>
-      </form>
+    <section id="workspace" className="v0-workspace-section scroll-mt-28 pb-0 pt-0">
+      <div className="mx-auto w-full max-w-6xl">
+        <div className="v0-gradient-border v0-workbench-grid rounded-[36px] border border-white/10 p-3 shadow-[0_40px_120px_-70px_rgba(0,0,0,0.7)] backdrop-blur-2xl lg:p-4">
+          <div className="overflow-hidden rounded-[32px] border border-white/10 bg-[rgba(5,8,13,0.78)] shadow-[0_22px_80px_-56px_rgba(0,0,0,0.62)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 px-5 py-4 lg:px-6">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-white/10 bg-white/6 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-white/72">
+                  {isZh ? "工作区" : "Workspace"}
+                </span>
+                <span className="rounded-full border border-white/10 bg-white/6 px-3 py-1 text-[11px] font-semibold text-white/62">
+                  {categoryValue ?? tool.category}
+                </span>
+                <span className="rounded-full border border-white/10 bg-white/6 px-3 py-1 text-[11px] font-semibold text-white/62">
+                  {tool.default_model}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <span className="rounded-full border border-emerald-400/18 bg-emerald-400/12 px-3 py-1 text-[11px] font-semibold text-emerald-100">
+                  {isStreaming ? execution.submitRunning : execution.submitIdle}
+                </span>
+              </div>
+            </div>
 
-      <div className="space-y-3 rounded-xl border border-zinc-200 bg-white p-4">
-        <h2 className="text-base font-semibold text-zinc-900">输出</h2>
-        <pre
-          data-testid="tool-output"
-          className="h-48 overflow-auto whitespace-pre-wrap rounded-md bg-zinc-50 p-3 text-sm text-zinc-800"
-        >
-          {output || "等待执行..."}
-        </pre>
-        {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        <div className="text-xs text-zinc-500">
-          {requestId ? <p>Request ID: {requestId}</p> : null}
-          {latencyMs !== null ? <p>Latency: {latencyMs} ms</p> : null}
-          {usage ? (
-            <p>
-              Usage: in {usage.input_tokens} / out {usage.output_tokens} / cost {usage.cost}
-            </p>
-          ) : null}
+            <div className="grid xl:grid-cols-[400px_minmax(0,1fr)]">
+              <form className="border-b border-white/8 p-5 xl:border-b-0 xl:border-r xl:border-white/8 lg:p-6" onSubmit={submit}>
+                <div className="space-y-5">
+                  <div className="space-y-2">
+                    <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/34">{execution.inputTitle}</p>
+                    <h3 className="text-lg font-semibold text-white">{isZh ? "上传与设置" : "Upload and settings"}</h3>
+                    <p className="text-sm leading-7 text-white/56">{workspace.fileHint}</p>
+                  </div>
+
+                  {isImageTool ? (
+                    <div className="grid gap-5">
+                      <label className="grid gap-2 text-sm font-medium text-white/82">
+                        <span>{workspace.fileLabel}</span>
+                        <div className="relative">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="v0-input cursor-pointer file:mr-4 file:rounded-full file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-semibold file:text-zinc-950"
+                            onChange={handleFileChange}
+                          />
+                          <ImagePlus className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/42" />
+                        </div>
+                      </label>
+
+                      {workspace.promptLabel ? (
+                        <label className="grid gap-2 text-sm font-medium text-white/82">
+                          <span>{workspace.promptLabel}</span>
+                          <textarea
+                            value={prompt}
+                            onChange={(event) => setPrompt(event.target.value)}
+                            className="v0-input min-h-[136px] resize-none"
+                            placeholder={workspace.promptPlaceholder ?? execution.promptPlaceholder}
+                          />
+                        </label>
+                      ) : null}
+
+                      {workspace.promptHint ? <p className="text-sm leading-7 text-white/42">{workspace.promptHint}</p> : null}
+
+                      {workspace.option ? (
+                        <div className="grid gap-3">
+                          <p className="text-sm font-medium text-white/82">{workspace.option.label}</p>
+                          <div className="flex flex-wrap gap-2">
+                            {workspace.option.choices.map((choice) => (
+                              <button
+                                key={choice.value}
+                                type="button"
+                                className={[
+                                  "rounded-full border px-4 py-2 text-xs font-semibold transition",
+                                  optionValue === choice.value
+                                    ? "border-white bg-white text-zinc-950"
+                                    : "border-white/10 bg-white/6 text-white/72 hover:bg-white/10",
+                                ].join(" ")}
+                                onClick={() => setOptionValue(choice.value)}
+                              >
+                                {choice.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ) : null}
+
+                      <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-4">
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-white/34">{workspace.compareTitle}</p>
+                          <span className="rounded-full border border-white/10 bg-white/6 px-3 py-1 text-[11px] font-semibold text-white/62">
+                            {inputAsset ? (locale === "zh-CN" ? "已加载" : "Loaded") : (locale === "zh-CN" ? "待上传" : "Waiting")}
+                          </span>
+                        </div>
+                        <div className="mt-4">
+                          {inputAsset ? (
+                            <AssetCard src={inputAsset} alt={workspace.compareTitle} muted className="rounded-[20px]" />
+                          ) : (
+                            <div className="grid min-h-[220px] place-items-center rounded-[20px] border border-dashed border-white/12 bg-white/3 px-5 py-10 text-center text-sm leading-7 text-white/42">
+                              {workspace.resultEmpty}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} className="v0-input min-h-[260px] resize-none" placeholder={execution.promptPlaceholder} required />
+                      <p className="text-sm leading-7 text-white/42">{execution.promptHint}</p>
+                    </div>
+                  )}
+                </div>
+
+                {combinedError ? <p className="mt-5 rounded-[18px] border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">{combinedError}</p> : null}
+
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <button type="submit" disabled={isStreaming} className="v0-btn v0-btn-primary v0-shimmer disabled:cursor-not-allowed disabled:opacity-65">
+                    {isStreaming ? execution.submitRunning : execution.submitIdle}
+                    <Sparkles className="h-4 w-4" />
+                  </button>
+                  <span className="text-sm text-white/46">{locale === "zh-CN" ? "上传后会在右侧看到结果舞台。" : "Your result stage will appear on the right after execution."}</span>
+                </div>
+              </form>
+
+              <div className="p-5 lg:p-6">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/34">{workspace.resultTitle}</p>
+                    <p className="mt-2 text-sm leading-7 text-white/56">
+                      {isZh ? "结果会在这里展示，支持预览和下载。" : "Your output appears here with preview and download controls."}
+                    </p>
+                  </div>
+                  <span className="rounded-full border border-white/10 bg-white/6 px-3 py-1.5 text-xs font-semibold text-white/62">
+                    {isStreaming ? execution.submitRunning : execution.submitIdle}
+                  </span>
+                </div>
+
+                {isImageTool ? (
+                  <div data-testid="tool-output" className="mt-5 grid gap-4">
+                    {primaryOutput ? (
+                      <>
+                        <div className={["relative overflow-hidden rounded-[30px] border border-white/10 bg-white/[0.03]", isStreaming ? "animate-pulse" : ""].join(" ")}>
+                          <div className="relative aspect-[1.28/0.92]">
+                            <Image
+                              loader={passthroughLoader}
+                              unoptimized
+                              src={primaryOutput.url}
+                              alt={workspace.resultTitle}
+                              fill
+                              sizes="(max-width: 1024px) 100vw, 60vw"
+                              className="object-cover"
+                            />
+                            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,11,0.02)_0%,rgba(5,7,11,0.12)_32%,rgba(5,7,11,0.74)_100%)]" />
+                            <div className="absolute left-4 top-4 rounded-full border border-emerald-400/18 bg-emerald-400/12 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-100">
+                              {isZh ? "输出" : "Output"}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="grid gap-4 lg:grid-cols-[0.78fr_1.22fr]">
+                          <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-4">
+                            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-white/34">{isZh ? "输入参考" : "Input reference"}</p>
+                            <div className="mt-4">
+                              {inputAsset ? (
+                                <AssetCard src={inputAsset} alt={workspace.compareTitle} muted className="rounded-[20px]" />
+                              ) : (
+                                <div className="grid min-h-[220px] place-items-center rounded-[20px] border border-dashed border-white/12 bg-white/3 px-4 py-6 text-center text-sm leading-7 text-white/42">
+                                  {workspace.resultEmpty}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          <div className="grid gap-4">
+                            <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-4">
+                              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-white/34">{isZh ? "下载区域" : "Download lane"}</p>
+                              <div className="mt-4 flex flex-wrap gap-3">
+                                <a href={primaryOutput.url} download={primaryOutput.filename ?? `${tool.slug}-result.png`} className="v0-btn v0-btn-primary">
+                                  {workspace.downloadLabel}
+                                  <Download className="h-4 w-4" />
+                                </a>
+                                {outputAssets.length > 1 ? (
+                                  <span className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-white/62">
+                                    +{outputAssets.length - 1} {locale === "zh-CN" ? "个额外结果" : `more result${outputAssets.length > 2 ? "s" : ""}`}
+                                  </span>
+                                ) : null}
+                              </div>
+                            </div>
+                            <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-4">
+                              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-white/34">{isZh ? "检查建议" : "Review note"}</p>
+                              <p className="mt-3 text-sm leading-7 text-white/58">
+                                {isZh
+                                  ? "先看主体边缘、局部纹理和背景融合，再决定是否下载或切换到下一步工具。"
+                                  : "Check the edge quality, local texture, and overall blend before downloading or moving to the next tool."}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <ToolPlaceholderStage tool={tool} locale={locale} />
+                    )}
+                  </div>
+                ) : (
+                  <pre data-testid="tool-output" className="mt-5 min-h-[320px] overflow-auto whitespace-pre-wrap rounded-[28px] border border-white/10 bg-white/4 p-5 text-sm leading-7 text-white/86">
+                    {output || execution.outputWaiting}
+                  </pre>
+                )}
+              </div>
+            </div>
+
+            <div className="border-t border-white/8 px-4 py-4 lg:px-6">
+              <div className="flex flex-wrap gap-2">
+                <MetricPill label={execution.metricLabels.requestId} value={requestId ?? "--"} />
+                <MetricPill label={execution.metricLabels.latency} value={latencyMs !== null ? `${latencyMs} ms` : "--"} />
+                <MetricPill
+                  label={execution.metricLabels.usage}
+                  value={usage ? execution.usageSummary(usage.input_tokens, usage.output_tokens) : "--"}
+                  helper={usage?.resolution ?? null}
+                />
+                <MetricPill
+                  label={execution.metricLabels.provider}
+                  value={providerTrace ? `${providerTrace.provider} / ${providerTrace.routing_mode}` : "--"}
+                  helper={usage?.image_count ? (locale === "zh-CN" ? `${usage.image_count} 张输出` : `${usage.image_count} output image${usage.image_count > 1 ? "s" : ""}`) : null}
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

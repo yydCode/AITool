@@ -1,0 +1,34 @@
+<svg width="1600" height="1200" viewBox="0 0 1600 1200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="night" x1="800" y1="0" x2="800" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#030814"/>
+      <stop offset="0.52" stop-color="#0A1930"/>
+      <stop offset="1" stop-color="#07111D"/>
+    </linearGradient>
+    <linearGradient id="aurora1" x1="425" y1="89" x2="762" y2="602" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#63F5D5" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#63F5D5" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="aurora2" x1="964" y1="77" x2="771" y2="646" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#72A4FF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#72A4FF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1200" fill="url(#night)"/>
+  <path d="M229 76C362 146 412 284 533 370C667 464 851 472 918 640C743 556 593 616 433 518C307 440 238 273 229 76Z" fill="url(#aurora1)"/>
+  <path d="M1165 63C1030 173 1004 280 894 379C764 495 563 510 483 690C680 599 834 643 996 539C1140 447 1200 271 1165 63Z" fill="url(#aurora2)"/>
+  <g fill="#EAF2FF" fill-opacity="0.9">
+    <circle cx="178" cy="181" r="2"/>
+    <circle cx="322" cy="94" r="2"/>
+    <circle cx="449" cy="167" r="2.5"/>
+    <circle cx="640" cy="108" r="2"/>
+    <circle cx="802" cy="138" r="2.5"/>
+    <circle cx="975" cy="87" r="2"/>
+    <circle cx="1109" cy="169" r="2.5"/>
+    <circle cx="1256" cy="119" r="2"/>
+    <circle cx="1391" cy="186" r="2"/>
+  </g>
+  <path d="M0 794L171 661L279 736L414 571L537 702L676 519L795 664L918 560L1053 722L1171 624L1299 738L1421 659L1600 772V1200H0V794Z" fill="#0A1321"/>
+  <path d="M0 890C150 861 285 912 441 912C591 912 701 855 850 855C1015 855 1138 928 1300 928C1404 928 1496 905 1600 893V1200H0V890Z" fill="#08101A"/>
+  <path d="M0 955C162 942 300 1000 470 1000C643 1000 751 944 924 944C1094 944 1213 997 1385 997C1465 997 1536 989 1600 981" stroke="#90C8FF" stroke-opacity="0.12" stroke-width="12"/>
+</svg>

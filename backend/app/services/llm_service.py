@@ -23,6 +23,44 @@ class LLMService:
     def __init__(self) -> None:
         self.client = AsyncOpenAI(base_url=settings.LITELLM_BASE_URL, api_key=settings.LITELLM_API_KEY)
 
+    async def chat_complete(self, *, model: str, prompt: str) -> str:
+        """非流式调用大模型并返回纯文本。"""
+        if settings.RESPONSES_API_URL:
+            output_chunks: list[str] = []
+            async for chunk in self._chat_via_responses_api(model=model, prompt=prompt):
+                output_chunks.append(chunk)
+            text = "".join(output_chunks).strip()
+            if text:
+                return text
+            raise RuntimeError("responses api returned empty output text")
+
+        try:
+            response = await self.client.chat.completions.create(
+                model=model,
+                messages=[
+                    {
+                        "role": "system",
+                        "content": DEFAULT_DEVELOPER_PROMPT,
+                    },
+                    {"role": "user", "content": prompt},
+                ],
+                stream=False,
+            )
+        except APIError as exc:
+            message = str(exc)
+            if self._is_model_unavailable_message(message):
+                raise ModelUnavailableError(message) from exc
+            raise
+
+        if not response.choices:
+            raise RuntimeError("model returned no choices")
+
+        response_message = response.choices[0].message
+        content = response_message.content if response_message else None
+        if isinstance(content, str) and content.strip():
+            return content
+        raise RuntimeError("model returned empty content")
+
     async def chat_stream(self, *, model: str, prompt: str) -> AsyncGenerator[str, None]:
         """流式调用大模型并产出纯文本增量。"""
         if settings.RESPONSES_API_URL:

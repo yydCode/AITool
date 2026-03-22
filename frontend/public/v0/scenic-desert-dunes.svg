@@ -1,0 +1,23 @@
+<svg width="1600" height="1200" viewBox="0 0 1600 1200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="800" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#18213A"/>
+      <stop offset="0.56" stop-color="#805C5A"/>
+      <stop offset="1" stop-color="#F6B578"/>
+    </linearGradient>
+    <linearGradient id="dunes" x1="800" y1="598" x2="800" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E89D5D"/>
+      <stop offset="0.45" stop-color="#A86141"/>
+      <stop offset="1" stop-color="#241611"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1200" fill="url(#sky)"/>
+  <rect y="598" width="1600" height="602" fill="url(#dunes)"/>
+  <circle cx="1188" cy="228" r="118" fill="#FFDCA6" fill-opacity="0.78"/>
+  <path d="M0 702C163 629 294 610 479 610C665 610 825 676 1002 676C1190 676 1342 635 1600 558V1200H0V702Z" fill="#D98C51"/>
+  <path d="M0 789C172 740 289 768 470 768C637 768 752 709 915 709C1098 709 1221 786 1393 786C1473 786 1543 773 1600 757V1200H0V789Z" fill="#B56B45"/>
+  <path d="M0 914C169 875 297 895 474 895C641 895 777 834 941 834C1121 834 1222 902 1397 902C1483 902 1545 891 1600 883V1200H0V914Z" fill="#76452F"/>
+  <path d="M0 1061C196 1011 360 1034 543 1034C735 1034 853 990 1040 990C1232 990 1368 1050 1600 1041V1200H0V1061Z" fill="#231611"/>
+  <path d="M523 671C703 671 821 650 996 650C1119 650 1224 662 1334 689" stroke="#FFE1AF" stroke-opacity="0.18" stroke-width="16" stroke-linecap="round"/>
+  <path d="M174 833C329 833 474 790 635 790C774 790 873 823 1041 823C1177 823 1276 804 1457 804" stroke="#FFE0A8" stroke-opacity="0.14" stroke-width="14" stroke-linecap="round"/>
+</svg>

@@ -1,9 +1,13 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 
+import { env } from "@/config/env";
 
-// 单纯为了跑通基础的 Vitest 环境测试架构
-describe("前端环境测试验证", () => {
-  it("基础的算术和环境", () => {
-    expect(1 + 1).toBe(2);
+describe("frontend env config", () => {
+  it("exposes a site url fallback", () => {
+    expect(env.siteUrl).toBeTruthy();
+  });
+
+  it("resolves an internal api base url fallback", () => {
+    expect(env.internalApiBaseUrl).toBeTypeOf("string");
   });
 });

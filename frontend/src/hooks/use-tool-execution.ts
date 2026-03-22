@@ -1,61 +1,104 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { env } from "@/config/env";
 import { getStoredToken } from "@/lib/auth-storage";
-import { SSEDoneEvent, SSEErrorEvent, SSEStartEvent } from "@/types/contracts";
+import {
+  SSEDoneEvent,
+  SSEErrorEvent,
+  SSEStartEvent,
+  ToolAsset,
+  ToolExecuteRequest,
+} from "@/types/contracts";
 
 interface ToolExecutionState {
   output: string;
+  outputAssets: ToolAsset[];
   isStreaming: boolean;
   requestId: string | null;
   latencyMs: number | null;
   error: string | null;
   usage: SSEDoneEvent["usage"] | null;
+  providerTrace: NonNullable<SSEDoneEvent["provider_trace"]> | null;
 }
 
-export function useToolExecution(toolSlug: string) {
+interface ToolExecutionMessages {
+  loginRequired: string;
+  requestFailed: (status: number) => string;
+  parseError: string;
+}
+
+export function useToolExecution(toolSlug: string, messages: ToolExecutionMessages) {
   const [state, setState] = useState<ToolExecutionState>({
     output: "",
+    outputAssets: [],
     isStreaming: false,
     requestId: null,
     latencyMs: null,
     error: null,
     usage: null,
+    providerTrace: null,
   });
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => abortRef.current?.abort();
+  }, []);
 
   const execute = useCallback(
-    async (prompt: string, model?: string) => {
+    async (input: ToolExecuteRequest["input"], model?: string) => {
       const token = getStoredToken();
       if (!token) {
-        setState((prev) => ({ ...prev, error: "请先登录后再执行工具。" }));
+        setState((prev) => ({ ...prev, error: messages.loginRequired }));
         return;
       }
 
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+
       setState({
         output: "",
+        outputAssets: [],
         isStreaming: true,
         requestId: null,
         latencyMs: null,
         error: null,
         usage: null,
+        providerTrace: null,
       });
 
-      const response = await fetch(`${env.apiBaseUrl}/api/v1/tools/${toolSlug}/execute`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ input: { prompt }, model }),
-      });
+      let response: Response;
+
+      try {
+        response = await fetch(`${env.apiBaseUrl}/api/v1/tools/${toolSlug}/execute`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ input, model }),
+          signal: controller.signal,
+        });
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+
+        setState((prev) => ({
+          ...prev,
+          isStreaming: false,
+          error: messages.requestFailed(500),
+        }));
+        return;
+      }
 
       if (!response.ok || !response.body) {
         setState((prev) => ({
           ...prev,
           isStreaming: false,
-          error: `请求失败（${response.status}）`,
+          error: messages.requestFailed(response.status),
         }));
         return;
       }
@@ -66,13 +109,27 @@ export function useToolExecution(toolSlug: string) {
       let buffer = "";
       let currentEvent = "";
       let currentData = "";
+      let parseFailed = false;
+      let sawTerminalEvent = false;
 
       const applyEvent = () => {
-        if (!currentEvent || !currentData) {
+        if (!currentEvent || !currentData || parseFailed) {
           return;
         }
 
-        const parsed = JSON.parse(currentData) as unknown;
+        let parsed: unknown;
+
+        try {
+          parsed = JSON.parse(currentData) as unknown;
+        } catch {
+          parseFailed = true;
+          setState((prev) => ({
+            ...prev,
+            isStreaming: false,
+            error: messages.parseError,
+          }));
+          return;
+        }
 
         if (currentEvent === "start") {
           const start = parsed as SSEStartEvent;
@@ -86,16 +143,20 @@ export function useToolExecution(toolSlug: string) {
 
         if (currentEvent === "done") {
           const done = parsed as SSEDoneEvent;
+          sawTerminalEvent = true;
           setState((prev) => ({
             ...prev,
             isStreaming: false,
             latencyMs: done.latency_ms,
             usage: done.usage,
+            outputAssets: done.output_assets,
+            providerTrace: done.provider_trace ?? null,
           }));
         }
 
         if (currentEvent === "error") {
           const error = parsed as SSEErrorEvent;
+          sawTerminalEvent = true;
           setState((prev) => ({
             ...prev,
             isStreaming: false,
@@ -106,31 +167,55 @@ export function useToolExecution(toolSlug: string) {
       };
 
       while (true) {
-        const { done, value } = await reader.read();
-        if (done) {
-          break;
-        }
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-
-        for (const line of lines) {
-          if (line.startsWith("event: ")) {
-            currentEvent = line.replace("event: ", "").trim();
-          } else if (line.startsWith("data: ")) {
-            currentData = line.replace("data: ", "").trim();
-          } else if (line.trim() === "") {
-            applyEvent();
-            currentEvent = "";
-            currentData = "";
+        try {
+          const { done, value } = await reader.read();
+          if (done) {
+            break;
           }
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+
+          for (const line of lines) {
+            if (line.startsWith("event: ")) {
+              currentEvent = line.replace("event: ", "").trim();
+            } else if (line.startsWith("data: ")) {
+              currentData = line.replace("data: ", "").trim();
+            } else if (line.trim() === "") {
+              applyEvent();
+              currentEvent = "";
+              currentData = "";
+            }
+          }
+        } catch (error) {
+          if (error instanceof DOMException && error.name === "AbortError") {
+            return;
+          }
+
+          setState((prev) => ({
+            ...prev,
+            isStreaming: false,
+            error: messages.parseError,
+          }));
+          return;
         }
       }
 
-      setState((prev) => ({ ...prev, isStreaming: false }));
+      applyEvent();
+      setState((prev) => {
+        if (sawTerminalEvent) {
+          return { ...prev, isStreaming: false };
+        }
+
+        return {
+          ...prev,
+          isStreaming: false,
+          error: prev.error ?? messages.parseError,
+        };
+      });
     },
-    [toolSlug],
+    [messages, toolSlug],
   );
 
   return { ...state, execute };

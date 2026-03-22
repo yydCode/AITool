@@ -1,36 +1,31 @@
-"use client";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
-import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { ToolLandingPageView } from "@/components/marketing/page-views";
+import { getToolMarketingEntry } from "@/config/marketing";
+import { buildMetadata } from "@/lib/seo";
 
-import { ToolExecutionPanel } from "@/components/tools/tool-execution-panel";
-import { fetchToolDetail } from "@/services/tools";
-import { ToolDetail } from "@/types/contracts";
+interface ToolDetailPageProps {
+  params: Promise<{ slug: string }>;
+}
 
-export default function ToolDetailPage() {
-  const params = useParams<{ slug: string }>();
-  const slug = params.slug;
+export async function generateMetadata({ params }: ToolDetailPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const content = getToolMarketingEntry("en", slug);
 
-  const [tool, setTool] = useState<ToolDetail | null>(null);
-
-  useEffect(() => {
-    if (!slug) {
-      return;
-    }
-    fetchToolDetail(slug).then((detail) => setTool(detail));
-  }, [slug]);
-
-  if (!tool) {
-    return <p className="text-sm text-zinc-500">加载工具详情中...</p>;
+  if (!content) {
+    return {};
   }
 
-  return (
-    <section className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold text-zinc-900">{tool.name}</h1>
-        <p className="text-zinc-600">{tool.description}</p>
-      </header>
-      <ToolExecutionPanel tool={tool} />
-    </section>
-  );
+  return buildMetadata("en", content.seo);
+}
+
+export default async function ToolDetailPage({ params }: ToolDetailPageProps) {
+  const { slug } = await params;
+
+  if (!getToolMarketingEntry("en", slug)) {
+    notFound();
+  }
+
+  return <ToolLandingPageView locale="en" slug={slug} />;
 }

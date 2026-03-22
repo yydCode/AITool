@@ -35,11 +35,20 @@ async def execute_tool(
 ) -> StreamingResponse:
     request_id = getattr(request.state, "request_id", "missing-request-id")
     service = ToolService(session)
-    stream = service.execute_text_generator_stream(
+    stream = service.execute_tool_stream(
         user=user,
         tool_slug=slug,
-        prompt=payload.input.prompt,
-        model=payload.model,
+        payload=payload,
         request_id=request_id,
+        request_base_url=_request_base_url(request),
     )
     return StreamingResponse(stream, media_type="text/event-stream")
+
+
+def _request_base_url(request: Request) -> str:
+    forwarded_proto = request.headers.get("x-forwarded-proto")
+    forwarded_host = request.headers.get("x-forwarded-host")
+    if forwarded_proto and forwarded_host:
+        return f"{forwarded_proto}://{forwarded_host}".rstrip("/")
+
+    return str(request.base_url).rstrip("/")

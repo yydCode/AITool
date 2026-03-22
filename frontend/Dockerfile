@@ -1,6 +1,15 @@
-FROM node:20-alpine
+ARG NODE_BASE_IMAGE=docker.m.daocloud.io/library/node:20-alpine
+FROM ${NODE_BASE_IMAGE}
 
 WORKDIR /app
+
+ARG NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+ARG NEXT_PUBLIC_SITE_URL=http://localhost:3010
+ARG INTERNAL_API_BASE_URL=http://backend:8000
+
+ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL}
+ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
+ENV INTERNAL_API_BASE_URL=${INTERNAL_API_BASE_URL}
 
 COPY package*.json ./
 RUN npm ci
@@ -8,6 +17,6 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-EXPOSE 3000
+EXPOSE 3010
 
 CMD ["npm", "run", "start"]

@@ -1,0 +1,16 @@
+services:
+  frontend:
+    image: ${FRONTEND_IMAGE}:${RELEASE_TAG}
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+      INTERNAL_API_BASE_URL: ${INTERNAL_API_BASE_URL}
+
+  backend:
+    image: ${BACKEND_IMAGE}:${RELEASE_TAG}
+    environment:
+      CORS_ORIGINS: ${CORS_ORIGINS}
+
+  llm-proxy:
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}

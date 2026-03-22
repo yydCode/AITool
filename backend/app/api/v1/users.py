@@ -39,9 +39,13 @@ async def current_user_usage(
         UsageRecordResponse(
             id=row.id,
             tool_slug=row.tool.slug,
+            provider=row.provider,
             model=row.model,
             input_tokens=row.input_tokens,
             output_tokens=row.output_tokens,
+            image_count=row.image_count,
+            resolution=row.resolution,
+            routing_mode=row.routing_mode,
             cost=row.cost,
             latency_ms=row.latency_ms,
             status=row.status,

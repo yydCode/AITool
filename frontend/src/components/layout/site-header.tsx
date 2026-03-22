@@ -2,241 +2,348 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { ChevronDown, Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { siteHeaderConfig } from "@/config/marketing";
-import { useAuth } from "@/hooks/use-auth";
-import type { BilingualText, MarketingLink } from "@/types/marketing";
+import { getV0SiteCopy, getV0ToolCopy, type V0ToolSlug } from "@/config/v0-content";
+import { useOptionalAuth } from "@/hooks/use-auth";
+import { localizePath, stripLocalePrefix } from "@/lib/i18n";
+import { PUBLIC_IMAGE_TOOL_SLUGS } from "@/lib/public-tools";
+import type { Locale } from "@/types/marketing";
 
-function BilingualLabel({ text, compact = false }: { text: BilingualText; compact?: boolean }) {
+import { LocaleSwitcher } from "./locale-switcher";
+
+function BrandMark() {
   return (
-    <span className="flex flex-col leading-tight">
-      <span className={compact ? "text-xs font-semibold" : "text-[13px] font-semibold"}>{text.en}</span>
-      <span className={compact ? "text-[10px] opacity-75" : "mt-0.5 text-[11px] opacity-70"}>{text.zh}</span>
+    <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-500 text-sm font-bold text-white shadow-[0_18px_36px_-18px_rgba(82,185,255,0.76)]">
+      A
     </span>
   );
 }
 
-function BilingualLinkLabel({ link, compact = false }: { link: MarketingLink; compact?: boolean }) {
-  return <BilingualLabel text={{ en: link.en, zh: link.zh }} compact={compact} />;
+function isLinkActive(currentBasePath: string, href: string): boolean {
+  const normalizedHref = stripLocalePrefix(href.split("#")[0] || "/");
+
+  if (href.includes("#")) {
+    return currentBasePath === "/";
+  }
+
+  if (normalizedHref === "/tools") {
+    return currentBasePath === "/tools" || currentBasePath.startsWith("/tools/");
+  }
+
+  return currentBasePath === normalizedHref;
 }
 
-export function SiteHeader() {
-  const { user, logout } = useAuth();
-  const pathname = usePathname();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [showAnnouncement, setShowAnnouncement] = useState(true);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const path = pathname || "/";
+function DesktopActions({ locale }: { locale: Locale }) {
+  const copy = getV0SiteCopy(locale).navigation;
+  const auth = useOptionalAuth();
+  const resolvedUser = auth && !auth.loading ? auth.user : null;
 
-  useEffect(() => {
-    const update = () => setIsScrolled(window.scrollY > 8);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-
-  const closeMobileMenu = () => setMobileOpen(false);
-
-  const getLinkClass = (href: string) => {
-    const active = href === "/" ? path === "/" : path.startsWith(href);
-    return active
-      ? "rounded-xl border border-[var(--line-strong)] bg-[rgba(39,64,104,0.08)] px-3 py-2 text-[var(--ink-primary)]"
-      : "rounded-xl border border-transparent px-3 py-2 text-[var(--ink-secondary)] hover:border-[var(--line-soft)] hover:bg-[rgba(39,64,104,0.04)] hover:text-[var(--ink-primary)]";
-  };
+  if (resolvedUser) {
+    return (
+      <div className="hidden items-center gap-3 xl:flex">
+        <span className="max-w-[220px] truncate text-sm text-zinc-400">
+          {resolvedUser.email} · {resolvedUser.credits} {copy.creditsLabel}
+        </span>
+        <Link href={localizePath(locale, "/tools")} className="v0-btn v0-btn-secondary min-h-10 px-4 py-2 text-sm">
+          {copy.workspaceLabel}
+        </Link>
+        <button type="button" className="text-sm font-medium text-zinc-400 transition hover:text-white" onClick={() => auth?.logout()}>
+          {copy.logoutLabel}
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <div className="sticky top-0 z-50">
-      {showAnnouncement ? (
-        <div className="border-b border-[var(--line-soft)] bg-[var(--ink-primary)] px-4 py-2 text-white md:px-8">
-          <div className="mx-auto flex w-full max-w-[1240px] items-center justify-between gap-3 text-xs">
-            <p className="flex items-center gap-2 text-white/90">
-              <span>{siteHeaderConfig.announcement.message.en}</span>
-              <span className="hidden text-white/70 md:inline">· {siteHeaderConfig.announcement.message.zh}</span>
-            </p>
-            <div className="flex items-center gap-2">
-              <Link
-                href={siteHeaderConfig.announcement.cta.href}
-                className="rounded-md bg-white/14 px-2.5 py-1 font-semibold"
-                onClick={closeMobileMenu}
-              >
-                {siteHeaderConfig.announcement.cta.en}
-              </Link>
+    <div className="hidden items-center gap-3 xl:flex">
+      <Link href={localizePath(locale, "/login")} className="text-sm font-medium text-zinc-400 transition hover:text-white">
+        {copy.loginLabel}
+      </Link>
+      <Link href={localizePath(locale, copy.primaryCta.href)} className="v0-btn v0-btn-primary v0-shimmer min-h-10 px-4 py-2 text-sm">
+        {copy.primaryCta.label}
+      </Link>
+    </div>
+  );
+}
+
+function MobileActions({ locale, onNavigate }: { locale: Locale; onNavigate: () => void }) {
+  const copy = getV0SiteCopy(locale).navigation;
+  const auth = useOptionalAuth();
+  const resolvedUser = auth && !auth.loading ? auth.user : null;
+
+  if (resolvedUser) {
+    return (
+      <div className="grid gap-2 pt-2">
+        <Link href={localizePath(locale, "/tools")} onClick={onNavigate} className="v0-btn v0-btn-secondary justify-center">
+          {copy.workspaceLabel}
+        </Link>
+        <button
+          type="button"
+          className="v0-btn v0-btn-ghost justify-center"
+          onClick={() => {
+            onNavigate();
+            auth?.logout();
+          }}
+        >
+          {copy.logoutLabel}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-2 pt-2">
+      <Link href={localizePath(locale, "/login")} onClick={onNavigate} className="v0-btn v0-btn-ghost justify-center">
+        {copy.loginLabel}
+      </Link>
+      <Link href={localizePath(locale, copy.primaryCta.href)} onClick={onNavigate} className="v0-btn v0-btn-primary justify-center">
+        {copy.primaryCta.label}
+      </Link>
+    </div>
+  );
+}
+
+function SharedHeader({ locale }: { locale: Locale }) {
+  const copy = getV0SiteCopy(locale).navigation;
+  const pathname = usePathname() || "/";
+  const currentBasePath = stripLocalePrefix(pathname);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [desktopToolsOpen, setDesktopToolsOpen] = useState(false);
+  const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
+  const desktopToolsRef = useRef<HTMLDivElement | null>(null);
+
+  const links = useMemo(() => copy.links.map((link) => ({ ...link, href: localizePath(locale, link.href) })), [copy.links, locale]);
+  const toolMenuItems = useMemo(
+    () =>
+      PUBLIC_IMAGE_TOOL_SLUGS.map((slug) => {
+        const tool = getV0ToolCopy(locale, slug as V0ToolSlug);
+        return {
+          slug,
+          href: localizePath(locale, `/tools/${slug}`),
+          title: tool?.title ?? slug,
+          eyebrow: tool?.eyebrow ?? (locale === "zh-CN" ? "图片工具" : "Image tool"),
+        };
+      }),
+    [locale],
+  );
+  const imageToolsLink = copy.links.find((item) => item.href === "/#image-tools");
+  const imageToolsLabel = imageToolsLink?.label ?? (locale === "zh-CN" ? "图片工具" : "Image Tools");
+  const localizedImageToolsHref = localizePath(locale, "/#image-tools");
+  const toolsTriggerActive = currentBasePath === "/" || currentBasePath === "/tools" || currentBasePath.startsWith("/tools/");
+
+  useEffect(() => {
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!desktopToolsRef.current?.contains(event.target as Node)) {
+        setDesktopToolsOpen(false);
+      }
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDesktopToolsOpen(false);
+      }
+    };
+    window.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  return (
+    <motion.header
+      initial={{ y: -100, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      className="sticky top-0 z-50 px-4 pt-4 md:px-8"
+    >
+      <div className="mx-auto w-full max-w-5xl">
+        <nav
+          aria-label={copy.ariaLabel}
+          className="relative flex items-center justify-between rounded-full border border-zinc-800 bg-zinc-900/60 px-4 py-3 shadow-[0_24px_80px_-40px_rgba(0,0,0,0.72)] backdrop-blur-md"
+        >
+          <Link href={localizePath(locale, "/")} className="flex items-center gap-3">
+            <BrandMark />
+            <div className="hidden sm:block">
+              <p className="text-sm font-semibold text-white">{copy.brandName}</p>
+              <p className="text-xs text-zinc-500">{copy.brandTagline}</p>
+            </div>
+          </Link>
+
+          <div className="hidden items-center gap-1 md:flex">
+            <div
+              ref={desktopToolsRef}
+              className="relative"
+              onMouseEnter={() => setDesktopToolsOpen(true)}
+              onMouseLeave={() => setDesktopToolsOpen(false)}
+            >
               <button
                 type="button"
-                aria-label={siteHeaderConfig.announcement.dismissLabel}
-                className="rounded-md border border-white/20 px-2 py-1 text-[10px] text-white/80 hover:bg-white/10"
-                onClick={() => setShowAnnouncement(false)}
+                onClick={() => setDesktopToolsOpen((value) => !value)}
+                className="relative inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm text-zinc-400 transition-colors hover:text-white"
+                aria-expanded={desktopToolsOpen}
+                aria-haspopup="menu"
               >
-                ✕
+                {toolsTriggerActive ? (
+                  <motion.span
+                    layoutId="v0-navbar-active"
+                    className="absolute inset-0 rounded-full bg-zinc-800"
+                    transition={{ type: "spring", stiffness: 500, damping: 32 }}
+                  />
+                ) : null}
+                <span className="relative z-10">{imageToolsLabel}</span>
+                <ChevronDown className={["relative z-10 h-4 w-4 transition", desktopToolsOpen ? "rotate-180" : ""].join(" ")} />
               </button>
+
+              <AnimatePresence>
+                {desktopToolsOpen ? (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute left-0 top-[calc(100%+10px)] z-50 w-[280px] rounded-2xl border border-zinc-700 bg-zinc-950/96 p-2 shadow-[0_24px_70px_-32px_rgba(0,0,0,0.7)] backdrop-blur-xl"
+                    role="menu"
+                    aria-label={imageToolsLabel}
+                  >
+                    {toolMenuItems.map((item) => (
+                      <Link
+                        key={item.slug}
+                        href={item.href}
+                        onClick={() => setDesktopToolsOpen(false)}
+                        className="block rounded-xl px-3 py-2.5 transition hover:bg-zinc-900"
+                        role="menuitem"
+                      >
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">{item.eyebrow}</p>
+                        <p className="mt-1 text-sm font-semibold text-zinc-200">{item.title}</p>
+                      </Link>
+                    ))}
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
             </div>
-          </div>
-        </div>
-      ) : null}
 
-      <header
-        className={[
-          "border-b transition",
-          isScrolled
-            ? "border-[var(--line-soft)] bg-white/88 backdrop-blur"
-            : "border-transparent bg-white/72 backdrop-blur",
-        ].join(" ")}
-      >
-        <div className="mx-auto flex w-full max-w-[1240px] items-center justify-between gap-3 px-4 py-3 md:px-8">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              aria-label="切换移动导航"
-              aria-expanded={mobileOpen}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line-soft)] text-[var(--ink-primary)] lg:hidden"
-              onClick={() => setMobileOpen((prev) => !prev)}
-            >
-              <span className="text-lg leading-none">{mobileOpen ? "×" : "☰"}</span>
-            </button>
-
-            <Link href="/" className="rounded-xl px-1 py-1 text-[var(--ink-primary)]" onClick={closeMobileMenu}>
-              <BilingualLabel text={siteHeaderConfig.brand} />
-            </Link>
-          </div>
-
-          <nav className="hidden items-center gap-1 lg:flex">
-            {siteHeaderConfig.primaryLinks.map((link) => (
-              <Link key={link.href} href={link.href} className={getLinkClass(link.href)} onClick={closeMobileMenu}>
-                <BilingualLinkLabel link={link} />
-              </Link>
-            ))}
-
-            {siteHeaderConfig.dropdowns.map((menu) => (
-              <div key={menu.id} className="group relative">
-                <button
-                  type="button"
-                  className="flex items-center gap-1 rounded-xl px-3 py-2 text-[13px] font-semibold text-[var(--ink-secondary)] hover:bg-[rgba(39,64,104,0.04)] hover:text-[var(--ink-primary)]"
+            {links.map((item, index) => {
+              if (copy.links[index]?.href === "/#image-tools") {
+                return null;
+              }
+              const active = isLinkActive(currentBasePath, copy.links[index]?.href ?? item.href);
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="relative rounded-full px-4 py-2 text-sm text-zinc-400 transition-colors hover:text-white"
                 >
-                  <span>{menu.label.en}</span>
-                  <span className="text-[10px] text-[var(--ink-subtle)]">{menu.label.zh}</span>
-                </button>
-                <div className="pointer-events-none absolute left-0 top-[calc(100%+8px)] z-20 w-[420px] opacity-0 transition duration-200 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
-                  <div className="rounded-2xl border border-[var(--line-soft)] bg-white p-3 shadow-[var(--hero-shadow)]">
-                    <div className="grid gap-2">
-                      {menu.items.map((item) => (
+                  {active ? (
+                    <motion.span
+                      layoutId="v0-navbar-active"
+                      className="absolute inset-0 rounded-full bg-zinc-800"
+                      transition={{ type: "spring", stiffness: 500, damping: 32 }}
+                    />
+                  ) : null}
+                  <span className="relative z-10">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="hidden items-center gap-3 md:flex">
+            <LocaleSwitcher locale={locale} label={copy.languageLabel} compact />
+            <DesktopActions locale={locale} />
+          </div>
+
+          <button
+            type="button"
+            className="grid h-10 w-10 place-items-center rounded-full border border-zinc-800 bg-zinc-900/80 text-zinc-300 md:hidden"
+            aria-expanded={mobileMenuOpen}
+            aria-label={copy.ariaLabel}
+            onClick={() => setMobileMenuOpen((value) => !value)}
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </nav>
+
+        {mobileMenuOpen ? (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="mt-3 rounded-[28px] border border-zinc-800 bg-zinc-900/90 p-4 shadow-[0_24px_80px_-40px_rgba(0,0,0,0.72)] backdrop-blur-md md:hidden"
+          >
+            <div className="grid gap-2">
+              <LocaleSwitcher locale={locale} label={copy.languageLabel} compact onNavigate={() => setMobileMenuOpen(false)} />
+
+              <button
+                type="button"
+                onClick={() => setMobileToolsOpen((value) => !value)}
+                className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-900/60 px-4 py-3 text-sm font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white"
+                aria-expanded={mobileToolsOpen}
+              >
+                <span>{imageToolsLabel}</span>
+                <ChevronDown className={["h-4 w-4 transition", mobileToolsOpen ? "rotate-180" : ""].join(" ")} />
+              </button>
+
+              <AnimatePresence initial={false}>
+                {mobileToolsOpen ? (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/50"
+                  >
+                    <div className="grid gap-1 p-2">
+                      {toolMenuItems.map((item) => (
                         <Link
-                          key={item.href}
+                          key={item.slug}
                           href={item.href}
-                          className="rounded-xl border border-transparent p-3 transition hover:border-[var(--line-soft)] hover:bg-[var(--surface-soft)]"
-                          onClick={closeMobileMenu}
+                          onClick={() => {
+                            setMobileMenuOpen(false);
+                            setMobileToolsOpen(false);
+                          }}
+                          className="rounded-xl px-3 py-2.5 text-sm text-zinc-300 transition hover:bg-zinc-900 hover:text-white"
                         >
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="text-sm font-semibold text-[var(--ink-primary)]">{item.en}</span>
-                            <span className="text-xs text-[var(--ink-subtle)]">{item.zh}</span>
-                          </div>
-                          <p className="mt-1 text-xs text-[var(--ink-secondary)]">{item.description.en}</p>
+                          <p className="text-[11px] uppercase tracking-[0.16em] text-zinc-500">{item.eyebrow}</p>
+                          <p className="mt-1 font-medium">{item.title}</p>
                         </Link>
                       ))}
                     </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </nav>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
 
-          <div className="hidden items-center gap-2 lg:flex">
-            {user ? (
-              <>
-                <Link href={siteHeaderConfig.userCtas.workspace.href} className="cap-btn cap-btn-secondary" onClick={closeMobileMenu}>
-                  <BilingualLinkLabel link={siteHeaderConfig.userCtas.workspace} compact />
-                </Link>
-                <span className="max-w-[220px] truncate text-xs text-[var(--ink-tertiary)]">
-                  {user.email} · {user.credits} credits
-                </span>
-                <button
-                  type="button"
-                  className="cap-btn cap-btn-secondary !px-3"
-                  onClick={logout}
-                >
-                  <span>Logout</span>
-                  <span className="text-[10px] opacity-80">退出</span>
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/login"
-                  className="rounded-xl px-3 py-2 text-sm text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                  onClick={closeMobileMenu}
-                >
-                  登录 / Log in
-                </Link>
-                <Link href={siteHeaderConfig.guestCtas.primary.href} className="cap-btn cap-btn-secondary" onClick={closeMobileMenu}>
-                  <BilingualLinkLabel link={siteHeaderConfig.guestCtas.primary} compact />
-                </Link>
-                <Link href={siteHeaderConfig.guestCtas.secondary.href} className="cap-btn cap-btn-primary" onClick={closeMobileMenu}>
-                  <BilingualLinkLabel link={siteHeaderConfig.guestCtas.secondary} compact />
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-
-        {mobileOpen ? (
-          <div className="border-t border-[var(--line-soft)] bg-white px-4 pb-4 pt-3 lg:hidden md:px-8">
-            <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-3">
-              {siteHeaderConfig.primaryLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="rounded-xl border border-[var(--line-soft)] px-4 py-3 text-[var(--ink-primary)]"
-                  onClick={closeMobileMenu}
-                >
-                  <BilingualLinkLabel link={link} />
-                </Link>
+              {links.map((item) => (
+                item.href === localizedImageToolsHref ? null : (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-2xl border border-zinc-800 bg-zinc-900/60 px-4 py-3 text-sm font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white"
+                  >
+                    {item.label}
+                  </Link>
+                )
               ))}
-
-              {siteHeaderConfig.dropdowns.map((menu) => (
-                <div key={menu.id} className="rounded-2xl border border-[var(--line-soft)] p-3">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-subtle)]">
-                    {menu.label.en} · {menu.label.zh}
-                  </p>
-                  <div className="mt-2 grid gap-2">
-                    {menu.items.map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className="rounded-xl bg-[var(--surface-soft)] px-3 py-2"
-                        onClick={closeMobileMenu}
-                      >
-                        <p className="text-sm font-semibold text-[var(--ink-primary)]">{item.en}</p>
-                        <p className="text-xs text-[var(--ink-tertiary)]">{item.zh}</p>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              ))}
-
-              {user ? (
-                <>
-                  <Link href={siteHeaderConfig.userCtas.workspace.href} className="cap-btn cap-btn-primary" onClick={closeMobileMenu}>
-                    <BilingualLinkLabel link={siteHeaderConfig.userCtas.workspace} compact />
-                  </Link>
-                  <button type="button" className="cap-btn cap-btn-secondary" onClick={logout}>
-                    <span>Logout</span>
-                    <span className="text-[10px] opacity-80">退出</span>
-                  </button>
-                </>
-              ) : (
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <Link href={siteHeaderConfig.guestCtas.primary.href} className="cap-btn cap-btn-secondary" onClick={closeMobileMenu}>
-                    <BilingualLinkLabel link={siteHeaderConfig.guestCtas.primary} compact />
-                  </Link>
-                  <Link href={siteHeaderConfig.guestCtas.secondary.href} className="cap-btn cap-btn-primary" onClick={closeMobileMenu}>
-                    <BilingualLinkLabel link={siteHeaderConfig.guestCtas.secondary} compact />
-                  </Link>
-                </div>
-              )}
             </div>
-          </div>
+            <MobileActions locale={locale} onNavigate={() => setMobileMenuOpen(false)} />
+          </motion.div>
         ) : null}
-      </header>
-    </div>
+      </div>
+    </motion.header>
   );
+}
+
+export function LandingHeader({ locale }: { locale: Locale }) {
+  return <SharedHeader locale={locale} />;
+}
+
+export function WorkbenchHeader({ locale }: { locale: Locale }) {
+  return <SharedHeader locale={locale} />;
+}
+
+export function SiteHeader({ locale }: { locale: Locale }) {
+  return <SharedHeader locale={locale} />;
 }

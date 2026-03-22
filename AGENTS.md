@@ -2,7 +2,18 @@
 
 欢迎！所有的开发任务必须遵循 Harness Engineering 原则。
 当前项目是一个 Monorepo 结构，包含明确的分层约束。
-当前处于 Harness L2 首版业务闭环阶段：已实现认证、工具目录与 `text-generator` 流式执行。
+当前处于 Harness L2 图片工具首版业务闭环阶段：
+- 已实现认证、工具目录与 5 个图片工具执行链路：
+  - `background-remover`
+  - `image-upscaler`
+  - `magic-eraser`
+  - `change-background`
+  - `watermark-remover`
+- `text-generator` 仍保留在后端，主要用于兼容历史入口和文本辅助链路，不再是公开主能力。
+- 图片主链路采用能力级路由：
+  - `fal` 优先承接背景移除、图像放大
+  - `ByteDance` 优先承接局部修复、换背景、去水印
+  - `LiteLLM / OpenRouter` 仅用于文本、VLM 与提示词辅助，不作为图片主执行入口
 
 ## 📍 你的当前位置：项目根目录
 

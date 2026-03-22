@@ -34,9 +34,13 @@ class AuthResponse(BaseModel):
 class UsageRecordResponse(BaseModel):
     id: str
     tool_slug: str
+    provider: str
     model: str
     input_tokens: int
     output_tokens: int
+    image_count: int
+    resolution: str | None
+    routing_mode: str
     cost: float
     latency_ms: int
     status: str

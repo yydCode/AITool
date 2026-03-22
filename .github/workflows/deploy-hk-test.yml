@@ -1,0 +1,292 @@
+name: Deploy HK Test
+
+on:
+  push:
+    tags:
+      - "test-v*"
+  workflow_dispatch:
+    inputs:
+      git_tag:
+        description: "Existing release tag to deploy, for example test-v0.1.0"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  resolve-release:
+    runs-on: ubuntu-latest
+    outputs:
+      git_tag: ${{ steps.resolve.outputs.git_tag }}
+      git_sha: ${{ steps.resolve.outputs.git_sha }}
+      frontend_image: ${{ steps.resolve.outputs.frontend_image }}
+      backend_image: ${{ steps.resolve.outputs.backend_image }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve release metadata
+        id: resolve
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git_tag="${GITHUB_REF_NAME}"
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            git_tag="${{ inputs.git_tag }}"
+          fi
+
+          if [[ ! "${git_tag}" =~ ^test-v.+$ ]]; then
+            echo "tag must match test-v*" >&2
+            exit 1
+          fi
+
+          git fetch --force --tags origin
+          git rev-parse "refs/tags/${git_tag}^{commit}" >/dev/null
+          git_sha="$(git rev-list -n 1 "${git_tag}")"
+
+          git fetch origin main --depth=1
+          git merge-base --is-ancestor "${git_sha}" origin/main
+
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          repo="${GITHUB_REPOSITORY#*/}"
+          repo="${repo,,}"
+
+          {
+            echo "git_tag=${git_tag}"
+            echo "git_sha=${git_sha}"
+            echo "frontend_image=ghcr.io/${owner}/${repo}-frontend"
+            echo "backend_image=ghcr.io/${owner}/${repo}-backend"
+          } >> "${GITHUB_OUTPUT}"
+
+  quality-gate:
+    runs-on: ubuntu-latest
+    needs: resolve-release
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve-release.outputs.git_sha }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install frontend dependencies
+        run: cd frontend && npm ci
+
+      - name: Install backend dependencies
+        run: cd backend && make setup
+
+      - name: Run P0 checks
+        run: make check-p0
+
+      - name: Install Playwright browsers
+        run: |
+          cd frontend
+          npx playwright install --with-deps
+
+      - name: Run P1 checks
+        id: p1
+        continue-on-error: true
+        run: make check-p1
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hk-test-playwright-report-${{ needs.resolve-release.outputs.git_tag }}
+          path: frontend/playwright-report
+          if-no-files-found: ignore
+
+      - name: Record P1 result
+        if: always()
+        run: |
+          echo "P1 outcome: ${{ steps.p1.outcome }}" >> "${GITHUB_STEP_SUMMARY}"
+
+  build-images:
+    runs-on: ubuntu-latest
+    needs:
+      - resolve-release
+      - quality-gate
+    environment: hk-test
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve-release.outputs.git_sha }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ secrets.HK_TEST_GHCR_USERNAME }}
+          password: ${{ secrets.HK_TEST_GHCR_TOKEN }}
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          provenance: false
+          tags: |
+            ${{ needs.resolve-release.outputs.frontend_image }}:${{ needs.resolve-release.outputs.git_tag }}
+            ${{ needs.resolve-release.outputs.frontend_image }}:latest-hk-test
+          build-args: |
+            NEXT_PUBLIC_API_BASE_URL=${{ vars.NEXT_PUBLIC_API_BASE_URL }}
+            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL }}
+            INTERNAL_API_BASE_URL=${{ vars.INTERNAL_API_BASE_URL }}
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: true
+          provenance: false
+          tags: |
+            ${{ needs.resolve-release.outputs.backend_image }}:${{ needs.resolve-release.outputs.git_tag }}
+            ${{ needs.resolve-release.outputs.backend_image }}:latest-hk-test
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs:
+      - resolve-release
+      - build-images
+    environment: hk-test
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve-release.outputs.git_sha }}
+
+      - name: Prepare deploy SSH key
+        run: |
+          mkdir -p .tmp
+          umask 077
+          printf '%s' '${{ secrets.HK_TEST_DEPLOY_SSH_PRIVATE_KEY }}' > .tmp/hk-test-deploy.key
+
+      - name: Render server env file
+        env:
+          FRONTEND_IMAGE: ${{ needs.resolve-release.outputs.frontend_image }}
+          BACKEND_IMAGE: ${{ needs.resolve-release.outputs.backend_image }}
+          RELEASE_TAG: ${{ needs.resolve-release.outputs.git_tag }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL }}
+          INTERNAL_API_BASE_URL: ${{ vars.INTERNAL_API_BASE_URL }}
+          PUBLIC_ASSET_BASE_URL: ${{ vars.PUBLIC_ASSET_BASE_URL }}
+          BYTEDANCE_IMAGE_API_KEY: ${{ secrets.BYTEDANCE_IMAGE_API_KEY }}
+          FAL_API_KEY: ${{ secrets.FAL_API_KEY }}
+          LITELLM_MASTER_KEY: ${{ secrets.LITELLM_MASTER_KEY }}
+          JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
+          GF_SECURITY_ADMIN_PASSWORD: ${{ secrets.GF_SECURITY_ADMIN_PASSWORD }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          RESPONSES_API_KEY: ${{ secrets.RESPONSES_API_KEY }}
+          RESPONSES_API_URL: ${{ vars.RESPONSES_API_URL }}
+        run: |
+          mkdir -p .tmp
+          cat > .tmp/hk-test.env <<EOF
+          COMPOSE_PROJECT_NAME=aitool-hk-test
+          RELEASE_TAG=${RELEASE_TAG}
+          FRONTEND_IMAGE=${FRONTEND_IMAGE}
+          BACKEND_IMAGE=${BACKEND_IMAGE}
+          FRONTEND_HOST_PORT=3010
+          BACKEND_HOST_PORT=8011
+          LITELLM_HOST_PORT=4000
+          LOKI_HOST_PORT=3100
+          GRAFANA_HOST_PORT=3001
+          POSTGRES_HOST_PORT=5433
+          REDIS_HOST_PORT=6380
+          DATABASE_URL=postgresql+asyncpg://user:pass@db:5432/toolwebsite
+          REDIS_URL=redis://redis:6379/0
+          POSTGRES_USER=user
+          POSTGRES_PASSWORD=pass
+          POSTGRES_DB=toolwebsite
+          NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
+          NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL}
+          INTERNAL_API_BASE_URL=${INTERNAL_API_BASE_URL}
+          PUBLIC_ASSET_BASE_URL=${PUBLIC_ASSET_BASE_URL}
+          CORS_ORIGINS=["http://103.183.3.74","http://localhost:3010","http://localhost:3001"]
+          DEFAULT_MODEL=gpt-5.4
+          IMAGE_PROMPT_HELPER_MODEL=image-helper
+          FAL_API_BASE_URL=https://fal.run
+          FAL_API_KEY=${FAL_API_KEY}
+          BYTEDANCE_IMAGE_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
+          BYTEDANCE_IMAGE_API_URL=
+          BYTEDANCE_IMAGE_API_KEY=${BYTEDANCE_IMAGE_API_KEY}
+          IMAGE_PROVIDER_TIMEOUT_SECONDS=120
+          PUBLIC_ASSET_DIR=.runtime/public-assets
+          PUBLIC_ASSET_TTL_SECONDS=3600
+          LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY}
+          JWT_SECRET_KEY=${JWT_SECRET_KEY}
+          GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD}
+          OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+          OPENAI_API_KEY=${OPENAI_API_KEY}
+          ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+          DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+          RESPONSES_API_URL=${RESPONSES_API_URL}
+          RESPONSES_API_KEY=${RESPONSES_API_KEY}
+          EOF
+
+      - name: Sync release bundle to server
+        env:
+          SERVER_HOST: ${{ vars.SERVER_HOST }}
+          SERVER_PORT: ${{ vars.SERVER_PORT }}
+          SERVER_USER: ${{ vars.SERVER_USER }}
+        run: |
+          rsync -az --delete \
+            --exclude '.git/' \
+            --exclude '.github/' \
+            --exclude '.tmp/' \
+            --exclude '.env' \
+            --exclude '.runtime/' \
+            --exclude '.venv/' \
+            --exclude 'node_modules/' \
+            --exclude 'frontend/.next/' \
+            --exclude 'frontend/playwright-report/' \
+            --exclude 'frontend/test-results/' \
+            --exclude 'backend/.venv/' \
+            --exclude 'V0Code/' \
+            --exclude 'test.db' \
+            -e "ssh -i .tmp/hk-test-deploy.key -o StrictHostKeyChecking=no -p ${SERVER_PORT}" \
+            ./ "${SERVER_USER}@${SERVER_HOST}:/opt/toolwebsite/current/"
+
+      - name: Upload server env file
+        env:
+          SERVER_HOST: ${{ vars.SERVER_HOST }}
+          SERVER_PORT: ${{ vars.SERVER_PORT }}
+          SERVER_USER: ${{ vars.SERVER_USER }}
+        run: |
+          scp -i .tmp/hk-test-deploy.key -o StrictHostKeyChecking=no -P "${SERVER_PORT}" \
+            .tmp/hk-test.env \
+            "${SERVER_USER}@${SERVER_HOST}:/opt/toolwebsite/current/.env"
+
+      - name: Run remote deployment
+        env:
+          SERVER_HOST: ${{ vars.SERVER_HOST }}
+          SERVER_PORT: ${{ vars.SERVER_PORT }}
+          SERVER_USER: ${{ vars.SERVER_USER }}
+          RELEASE_TAG: ${{ needs.resolve-release.outputs.git_tag }}
+        run: |
+          ssh -i .tmp/hk-test-deploy.key -o StrictHostKeyChecking=no -p "${SERVER_PORT}" \
+            "${SERVER_USER}@${SERVER_HOST}" \
+            "cd /opt/toolwebsite/current && bash deploy/hk-test/deploy.sh '${RELEASE_TAG}'"

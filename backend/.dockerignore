@@ -1,0 +1,10 @@
+.pytest_cache
+.ruff_cache
+.venv
+.runtime
+__pycache__
+*.db
+*.pyc
+htmlcov
+dist
+build

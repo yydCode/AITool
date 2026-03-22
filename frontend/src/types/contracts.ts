@@ -24,6 +24,7 @@ export interface ToolSummary {
   name: string;
   description: string;
   category: string;
+  mode: string;
   is_active: boolean;
   sort_order: number;
 }
@@ -36,9 +37,13 @@ export interface ToolDetail extends ToolSummary {
 export interface UsageRecord {
   id: string;
   tool_slug: string;
+  provider: string;
   model: string;
   input_tokens: number;
   output_tokens: number;
+  image_count: number;
+  resolution: string | null;
+  routing_mode: string;
   cost: number;
   latency_ms: number;
   status: string;
@@ -51,9 +56,26 @@ export interface UsageListResponse {
   total: number;
 }
 
+export interface ToolAssetInput {
+  url: string;
+  mime_type?: string;
+  filename?: string;
+  width?: number;
+  height?: number;
+  size_bytes?: number;
+}
+
+export interface ToolAsset extends ToolAssetInput {
+  role: "input" | "mask" | "output";
+}
+
 export interface ToolExecuteRequest {
   input: {
-    prompt: string;
+    prompt?: string;
+    negative_prompt?: string;
+    input_asset?: ToolAssetInput;
+    mask_asset?: ToolAssetInput;
+    tool_options?: Record<string, unknown>;
   };
   model?: string;
 }
@@ -74,10 +96,18 @@ export interface SSEDoneEvent {
   usage: {
     input_tokens: number;
     output_tokens: number;
+    image_count: number;
+    resolution: string | null;
     cost: number;
   };
   latency_ms: number;
   status: "success" | "error";
+  output_assets: ToolAsset[];
+  provider_trace?: {
+    provider: "bytedance" | "fal" | "openrouter";
+    provider_model: string;
+    routing_mode: "primary" | "fallback" | "benchmark";
+  } | null;
 }
 
 export interface SSEErrorEvent {

@@ -9,9 +9,18 @@ interface PageConfig {
 }
 
 const PAGES_TO_VERIFY: PageConfig[] = [
-  { path: "/", name: "homepage", requiredElements: ["h1", "nav"] },
-  { path: "/tools", name: "tools-list", requiredElements: ["[data-testid='tool-card']"] },
-  { path: "/tools/text-generator", name: "tool-detail", requiredElements: ["[data-testid='tool-output']"] },
+  { path: "/", name: "homepage-en", requiredElements: ["h1", "nav", "footer", "#image-tools"] },
+  { path: "/zh-cn", name: "homepage-zh", requiredElements: ["h1", "nav", "footer", "#image-tools"] },
+  { path: "/pricing", name: "pricing-en", requiredElements: ["h1", "nav", "footer"] },
+  { path: "/zh-cn/pricing", name: "pricing-zh", requiredElements: ["h1", "nav", "footer"] },
+  { path: "/tools", name: "workspace-en", requiredElements: ["h1", "nav", "footer", "[data-testid='tool-card']"] },
+  { path: "/zh-cn/tools", name: "workspace-zh", requiredElements: ["h1", "nav", "footer", "[data-testid='tool-card']"] },
+  { path: "/tools/background-remover", name: "tool-detail-en", requiredElements: ["h1", "nav", "footer", "#workspace", "[data-testid='tool-output']"] },
+  { path: "/zh-cn/tools/background-remover", name: "tool-detail-zh", requiredElements: ["h1", "nav", "footer", "#workspace", "[data-testid='tool-output']"] },
+  { path: "/login", name: "login-en", requiredElements: ["form", "h1", "nav", "footer"] },
+  { path: "/zh-cn/login", name: "login-zh", requiredElements: ["form", "h1", "nav", "footer"] },
+  { path: "/register", name: "register-en", requiredElements: ["form", "h1", "nav", "footer"] },
+  { path: "/zh-cn/register", name: "register-zh", requiredElements: ["form", "h1", "nav", "footer"] },
 ];
 
 for (const pageConfig of PAGES_TO_VERIFY) {
@@ -34,3 +43,8 @@ for (const pageConfig of PAGES_TO_VERIFY) {
     expect(state.title, `[Codex 指令]: 页面 ${pageConfig.name} 的 <title> 为空，请检查 SEO 配置。`).toBeTruthy();
   });
 }
+
+test("文本工具公开页返回 404", async ({ page }) => {
+  const response = await page.goto("/tools/text-generator");
+  expect(response?.status()).toBe(404);
+});

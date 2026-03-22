@@ -1,13 +1,19 @@
-import { AuthForm } from "@/components/auth/auth-form";
+import type { Metadata } from "next";
 
-export default function RegisterPage() {
-  return (
-    <section className="mx-auto max-w-md rounded-xl border border-zinc-200 bg-white p-6 shadow-sm">
-      <h1 className="text-2xl font-semibold text-zinc-900">注册</h1>
-      <p className="mt-2 text-sm text-zinc-600">创建账号后即可使用首批工具。</p>
-      <div className="mt-6">
-        <AuthForm mode="register" />
-      </div>
-    </section>
-  );
+import { AuthPageView } from "@/components/marketing/page-views";
+import { getLocaleMessages } from "@/config/marketing";
+import { buildMetadata } from "@/lib/seo";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    ...buildMetadata("en", getLocaleMessages("en").auth.register.seo),
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
+
+export default async function RegisterPage() {
+  return <AuthPageView locale="en" mode="register" />;
 }

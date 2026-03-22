@@ -1,0 +1,705 @@
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowRight, CheckCircle2, Eraser, ImageIcon, ImageUp, Layers3, ScissorsSquare, Sparkles } from "lucide-react";
+
+import { AuthForm } from "@/components/auth/auth-form";
+import { LandingShell } from "@/components/layout/landing-shell";
+import { WorkbenchShell } from "@/components/layout/workbench-shell";
+import { getLocaleMessages, getToolMarketingEntry } from "@/config/marketing";
+import { getToolStageCopy, getToolStageMedia, v0Gallery } from "@/config/tool-media";
+import { getV0SiteCopy, getV0ToolCopy, type V0BentoCard, type V0ExampleCard, type V0ToolCardCopy } from "@/config/v0-content";
+import { localizePath } from "@/lib/i18n";
+import { filterPublicImageTools, PUBLIC_IMAGE_TOOL_SLUGS } from "@/lib/public-tools";
+import { absoluteUrl } from "@/lib/seo";
+import { fetchToolDetail, fetchTools } from "@/services/tools";
+import type { ToolSummary } from "@/types/contracts";
+import type { Locale } from "@/types/marketing";
+
+import { StructuredData } from "./structured-data";
+import { PricingPlans } from "./pricing-plans";
+import { Reveal } from "./reveal";
+import { SmoothScroll } from "./smooth-scroll";
+import { HomeHeroShowcase } from "./home-hero-showcase";
+import { ToolExecutionPanel } from "../tools/tool-execution-panel";
+
+const iconMap = {
+  "background-remover": ScissorsSquare,
+  "image-upscaler": ImageUp,
+  "magic-eraser": Eraser,
+  "change-background": Layers3,
+  "watermark-remover": Sparkles,
+  "cleanup-suite": ScissorsSquare,
+  "detail-recovery": ImageUp,
+  "scene-restage": Layers3,
+  "single-workbench": Sparkles,
+  "seo-surface": ImageIcon,
+} satisfies Record<string, typeof Sparkles>;
+
+function StageImage({
+  src,
+  alt,
+  className,
+  imageClassName,
+  priority = false,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  imageClassName?: string;
+  priority?: boolean;
+}) {
+  return (
+    <div className={["relative overflow-hidden rounded-[28px] border border-zinc-800 bg-zinc-900/70", className].filter(Boolean).join(" ")}>
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        unoptimized
+        priority={priority}
+        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 60vw, 40vw"
+        className={["object-cover", imageClassName].filter(Boolean).join(" ")}
+      />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,11,0.02)_0%,rgba(5,7,11,0.18)_38%,rgba(5,7,11,0.78)_100%)]" />
+    </div>
+  );
+}
+
+function SectionHeading({ eyebrow, title, description, center = false }: { eyebrow: string; title: string; description: string; center?: boolean }) {
+  return (
+    <div className={center ? "mx-auto max-w-3xl space-y-4 text-center" : "space-y-4"}>
+      <p className="v0-eyebrow">{eyebrow}</p>
+      <h2 className="text-pretty text-4xl font-semibold leading-[0.94] tracking-[-0.065em] text-white sm:text-[3.5rem]" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
+        {title}
+      </h2>
+      <p className="max-w-[760px] text-base leading-8 text-zinc-400">{description}</p>
+    </div>
+  );
+}
+
+function BentoCard({ card }: { card: V0BentoCard }) {
+  const Icon = iconMap[card.id as keyof typeof iconMap] ?? Sparkles;
+  const wide = card.id === "cleanup-suite" || card.id === "single-workbench";
+
+  return (
+    <article className={`group relative rounded-[30px] border border-zinc-800 bg-zinc-900/70 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-zinc-700 ${wide ? "md:col-span-2" : ""}`}>
+      <div className="mb-8 flex items-start justify-between gap-5">
+        <div>
+          <div className="mb-4 grid h-11 w-11 place-items-center rounded-2xl bg-cyan-500/10 text-cyan-300">
+            <Icon className="h-5 w-5" strokeWidth={1.6} />
+          </div>
+          <p className="v0-eyebrow">{card.eyebrow}</p>
+          <h3 className="mt-4 max-w-[540px] text-2xl font-semibold leading-[1.03] tracking-[-0.05em] text-white">{card.title}</h3>
+          <p className="mt-3 max-w-[600px] text-sm leading-7 text-zinc-400">{card.description}</p>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {card.points.map((point) => (
+          <span key={point} className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-300">
+            {point}
+          </span>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+function ExampleCard({ item, imageIndex }: { item: V0ExampleCard; imageIndex: number }) {
+  const image = v0Gallery[(imageIndex + 1) % v0Gallery.length] ?? v0Gallery[0];
+
+  return (
+    <article className="overflow-hidden rounded-[30px] border border-zinc-800 bg-zinc-900/70 p-4 shadow-[0_28px_90px_-56px_rgba(0,0,0,0.58)] backdrop-blur-xl">
+      <StageImage src={image.src} alt={image.alt} className="aspect-[1.12/0.92] rounded-[24px]" imageClassName="scale-[1.04]" />
+      <div className="mt-4 space-y-3">
+        <span className="inline-flex rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-300">
+          {item.tag}
+        </span>
+        <h3 className="text-xl font-semibold tracking-[-0.04em] text-white">{item.title}</h3>
+        <p className="text-sm leading-7 text-zinc-400">{item.description}</p>
+      </div>
+    </article>
+  );
+}
+
+function ToolCard({
+  locale,
+  tool,
+  isActive,
+}: {
+  locale: Locale;
+  tool: V0ToolCardCopy;
+  isActive: boolean;
+}) {
+  const media = getToolStageMedia(tool.slug);
+  const Icon = iconMap[tool.slug] ?? Sparkles;
+  const messages = getLocaleMessages(locale);
+
+  return (
+    <article data-testid="tool-card" data-tool-slug={tool.slug} className="group overflow-hidden rounded-[30px] border border-zinc-800 bg-zinc-900/70 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-zinc-700">
+      <div className="relative overflow-hidden rounded-[24px] border border-zinc-800 bg-zinc-900/80">
+        <div className="relative aspect-[1.08/0.96] overflow-hidden">
+          <Image
+            src={media.primary.src}
+            alt={media.primary.alt}
+            fill
+            unoptimized
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover transition duration-500 group-hover:scale-[1.04]"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,11,0.02)_0%,rgba(5,7,11,0.16)_42%,rgba(5,7,11,0.88)_100%)]" />
+          <div className="absolute left-4 right-4 top-4 flex items-center justify-between gap-3">
+            <span className="rounded-full border border-zinc-700 bg-zinc-900/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-300">
+              {tool.eyebrow}
+            </span>
+            <span className="rounded-full border border-zinc-700 bg-zinc-900/80 px-3 py-1 text-[11px] font-medium text-zinc-300">
+              {isActive ? messages.common.activeLabel : messages.common.inactiveLabel}
+            </span>
+          </div>
+          <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4">
+            <div>
+              <p className="text-2xl font-semibold tracking-[-0.05em] text-white">{tool.title}</p>
+              <p className="mt-2 max-w-[26rem] text-sm leading-7 text-zinc-300/90">{tool.description}</p>
+            </div>
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-zinc-700 bg-zinc-900/80 text-white">
+              <Icon className="h-5 w-5" />
+            </span>
+          </div>
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {tool.tags.map((tag) => (
+          <span key={tag} className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-300">
+            {tag}
+          </span>
+        ))}
+      </div>
+      <div className="mt-5 flex items-center justify-between gap-4">
+        <span className="text-xs uppercase tracking-[0.18em] text-zinc-500">{getToolStageCopy(locale, tool.slug).overlayLabel}</span>
+        <Link href={localizePath(locale, `/tools/${tool.slug}`)} className="v0-btn v0-btn-secondary">
+          {tool.ctaLabel}
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+function WorkspaceHeroStage({ locale }: { locale: Locale }) {
+  const copy = getV0SiteCopy(locale).workspace;
+  const images = [v0Gallery[1], v0Gallery[3], v0Gallery[4]];
+
+  return (
+    <Reveal className="v0-gradient-border v0-grid-backdrop rounded-[36px] border border-zinc-800 p-3 shadow-[0_34px_90px_-60px_rgba(0,0,0,0.68)] backdrop-blur-2xl lg:p-4">
+      <div className="grid gap-4 xl:grid-cols-[1.18fr_0.82fr]">
+        <StageImage src={images[0].src} alt={images[0].alt} className="aspect-[1.7/1] min-h-[300px]" imageClassName="scale-[1.03]" />
+        <div className="grid gap-4">
+          <div className="rounded-[28px] border border-zinc-800 bg-zinc-900/80 p-5 backdrop-blur-xl">
+            <p className="v0-eyebrow">Recommended flow</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-white" style={{ fontFamily: "var(--font-instrument-sans), sans-serif" }}>
+              {copy.quickStartTitle}
+            </h2>
+            <p className="mt-3 text-sm leading-7 text-zinc-400">{copy.quickStartDescription}</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {images.slice(1).map((image, index) => (
+              <StageImage key={image.src} src={image.src} alt={image.alt} className="aspect-[1/1.02] min-h-[180px]" imageClassName={index === 0 ? "scale-[1.04]" : "scale-[1.06] grayscale-[0.08]"} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </Reveal>
+  );
+}
+
+function AuthPreviewPanel({ locale, mode }: { locale: Locale; mode: "login" | "register" }) {
+  const copy = getV0SiteCopy(locale).auth[mode];
+  const visual = mode === "login" ? v0Gallery[2] : v0Gallery[4];
+
+  return (
+    <div className="v0-gradient-border rounded-[36px] border border-zinc-800 bg-zinc-900/70 p-4 shadow-[0_40px_120px_-70px_rgba(0,0,0,0.72)] backdrop-blur-2xl lg:p-5">
+      <StageImage src={visual.src} alt={visual.alt} className="aspect-[1.28/1] rounded-[28px]" imageClassName="scale-[1.03]" />
+      <div className="mt-5 px-2 pb-2">
+        <p className="v0-eyebrow">{copy.badge}</p>
+        <h2 className="mt-4 max-w-[560px] text-pretty text-4xl font-semibold leading-[0.98] tracking-[-0.055em] text-white sm:text-[3rem]" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
+          {copy.title}
+        </h2>
+        <p className="mt-4 max-w-[620px] text-base leading-8 text-zinc-400">{copy.description}</p>
+        <div className="mt-8 grid gap-4">
+          {copy.bullets.map((item) => (
+            <div key={item} className="flex items-start gap-3 rounded-[22px] border border-zinc-800 bg-zinc-900/80 px-4 py-4">
+              <span className="mt-0.5 grid h-6 w-6 place-items-center rounded-full border border-zinc-800 bg-zinc-900 text-white">
+                <CheckCircle2 className="h-4 w-4" />
+              </span>
+              <p className="text-sm leading-7 text-zinc-300">{item}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function buildToolCards(locale: Locale, tools: ToolSummary[]): Array<V0ToolCardCopy & { isActive: boolean }> {
+  const filtered = filterPublicImageTools(tools);
+
+  return [...filtered]
+    .sort((left, right) => PUBLIC_IMAGE_TOOL_SLUGS.indexOf(left.slug as (typeof PUBLIC_IMAGE_TOOL_SLUGS)[number]) - PUBLIC_IMAGE_TOOL_SLUGS.indexOf(right.slug as (typeof PUBLIC_IMAGE_TOOL_SLUGS)[number]))
+    .flatMap((tool) => {
+      const copy = getV0ToolCopy(locale, tool.slug);
+      if (!copy) {
+        return [];
+      }
+      return [{ ...copy, isActive: tool.is_active }];
+    });
+}
+
+export async function HomePageView({ locale }: { locale: Locale }) {
+  const siteCopy = getV0SiteCopy(locale);
+  const seoMessages = getLocaleMessages(locale);
+  const tools = buildToolCards(locale, await fetchTools());
+  const websiteUrl = absoluteUrl(localizePath(locale, "/"));
+
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: "AITOOL Studio",
+      url: websiteUrl,
+      description: seoMessages.home.seo.description,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "AITOOL Studio",
+      url: websiteUrl,
+      inLanguage: seoMessages.htmlLang,
+      description: seoMessages.home.seo.description,
+    },
+  ];
+
+  return (
+    <SmoothScroll>
+      <LandingShell locale={locale}>
+        <StructuredData data={structuredData} />
+
+        <section className="v0-section pb-16 pt-10 md:pt-14 lg:pt-18">
+          <div className="mx-auto grid w-full max-w-6xl gap-8">
+            <Reveal className="mx-auto max-w-5xl space-y-6 text-center">
+              <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/80 px-4 py-2 text-sm text-zinc-300">
+                <Sparkles className="h-4 w-4 text-cyan-400" />
+                <span>{siteCopy.home.badge}</span>
+              </div>
+              <h1 className="text-pretty text-5xl font-bold tracking-tight text-white sm:text-6xl lg:text-7xl" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
+                {siteCopy.home.title}
+              </h1>
+              <p className="mx-auto max-w-3xl text-lg leading-8 text-zinc-400">{siteCopy.home.description}</p>
+              <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+                <Link href={localizePath(locale, siteCopy.home.primaryCta.href)} className="v0-btn v0-btn-primary v0-shimmer px-8 py-3 text-base">
+                  {siteCopy.home.primaryCta.label}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link href={localizePath(locale, siteCopy.home.secondaryCta.href)} className="v0-btn v0-btn-secondary px-8 py-3 text-base">
+                  {siteCopy.home.secondaryCta.label}
+                </Link>
+              </div>
+            </Reveal>
+
+            <HomeHeroShowcase locale={locale} />
+          </div>
+        </section>
+
+        <section id="features" className="v0-section pt-2">
+          <div className="mx-auto grid w-full max-w-6xl gap-6">
+            <Reveal>
+              <SectionHeading eyebrow="Feature grid" title={siteCopy.home.bentoTitle} description={siteCopy.home.bentoDescription} center />
+            </Reveal>
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {siteCopy.home.bentoCards.map((card) => (
+                <Reveal key={card.id}>
+                  <BentoCard card={card} />
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="image-tools" className="v0-section pt-2">
+          <div className="mx-auto grid w-full max-w-6xl gap-6">
+            <Reveal>
+              <SectionHeading eyebrow="Tool set" title={siteCopy.home.toolSectionTitle} description={siteCopy.home.toolSectionDescription} />
+            </Reveal>
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {tools.map((tool) => (
+                <Reveal key={tool.slug}>
+                  <ToolCard locale={locale} tool={tool} isActive={tool.isActive} />
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="examples" className="v0-section pt-2">
+          <div className="mx-auto grid w-full max-w-6xl gap-6">
+            <Reveal>
+              <SectionHeading eyebrow="Examples" title={siteCopy.home.examplesTitle} description={siteCopy.home.examplesDescription} />
+            </Reveal>
+            <div className="grid gap-5 md:grid-cols-3">
+              {siteCopy.home.examples.map((item, index) => (
+                <Reveal key={item.title}>
+                  <ExampleCard item={item} imageIndex={index} />
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="v0-section pb-10 pt-2 md:pb-16">
+          <Reveal className="mx-auto max-w-5xl rounded-[36px] border border-zinc-800 bg-zinc-900/80 px-6 py-10 text-center shadow-[0_40px_120px_-72px_rgba(0,0,0,0.72)] backdrop-blur-2xl lg:px-8 lg:py-12">
+            <h2 className="text-pretty text-4xl font-bold tracking-tight text-white sm:text-5xl" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
+              {siteCopy.home.finalTitle}
+            </h2>
+            <p className="mx-auto mt-4 max-w-3xl text-lg leading-8 text-zinc-400">{siteCopy.home.finalDescription}</p>
+            <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
+              <Link href={localizePath(locale, siteCopy.home.primaryCta.href)} className="v0-btn v0-btn-primary v0-shimmer px-8 py-3 text-base">
+                {siteCopy.home.primaryCta.label}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link href={localizePath(locale, siteCopy.home.secondaryCta.href)} className="v0-btn v0-btn-secondary px-8 py-3 text-base">
+                {siteCopy.home.secondaryCta.label}
+              </Link>
+            </div>
+          </Reveal>
+        </section>
+      </LandingShell>
+    </SmoothScroll>
+  );
+}
+
+export function PricingPageView({ locale }: { locale: Locale }) {
+  const siteCopy = getV0SiteCopy(locale);
+  const seoMessages = getLocaleMessages(locale);
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: seoMessages.pricing.seo.title,
+    description: seoMessages.pricing.seo.description,
+    url: absoluteUrl(localizePath(locale, seoMessages.pricing.seo.path)),
+    inLanguage: seoMessages.htmlLang,
+  };
+
+  return (
+    <SmoothScroll>
+      <LandingShell locale={locale}>
+        <StructuredData data={structuredData} />
+
+        <section className="v0-section pb-10 pt-10 md:pt-14 lg:pt-18">
+          <div className="mx-auto grid w-full max-w-6xl gap-8">
+            <Reveal className="mx-auto max-w-4xl space-y-5 text-center">
+              <div className="inline-flex items-center rounded-full border border-zinc-800 bg-zinc-900/80 px-4 py-2 text-sm text-zinc-300">
+                {siteCopy.pricing.badge}
+              </div>
+              <h1 className="text-pretty text-5xl font-bold tracking-tight text-white sm:text-6xl" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
+                {siteCopy.pricing.title}
+              </h1>
+              <p className="text-lg leading-8 text-zinc-400">{siteCopy.pricing.description}</p>
+            </Reveal>
+
+            <PricingPlans locale={locale} content={siteCopy.pricing} />
+          </div>
+        </section>
+
+        <section className="v0-section pt-2">
+          <div className="mx-auto grid w-full max-w-6xl gap-6">
+            <Reveal>
+              <SectionHeading eyebrow="FAQ" title={siteCopy.pricing.faqTitle} description={siteCopy.pricing.faqDescription} />
+            </Reveal>
+            <div className="grid gap-4 lg:grid-cols-3">
+              {siteCopy.pricing.faq.map((item) => (
+                <Reveal key={item.question}>
+                  <article className="rounded-[28px] border border-zinc-800 bg-zinc-900/70 p-5 backdrop-blur-xl">
+                    <h3 className="text-lg font-semibold text-white">{item.question}</h3>
+                    <p className="mt-3 text-sm leading-7 text-zinc-400">{item.answer}</p>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="v0-section pb-10 pt-2 md:pb-16">
+          <Reveal className="mx-auto max-w-5xl rounded-[36px] border border-zinc-800 bg-zinc-900/80 px-6 py-10 text-center shadow-[0_40px_120px_-72px_rgba(0,0,0,0.72)] backdrop-blur-2xl lg:px-8 lg:py-12">
+            <h2 className="text-pretty text-4xl font-bold tracking-tight text-white sm:text-5xl" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
+              {siteCopy.pricing.finalTitle}
+            </h2>
+            <p className="mx-auto mt-4 max-w-3xl text-lg leading-8 text-zinc-400">{siteCopy.pricing.finalDescription}</p>
+            <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
+              <Link href={localizePath(locale, "/register")} className="v0-btn v0-btn-primary v0-shimmer px-8 py-3 text-base">
+                {locale === "zh-CN" ? "创建账户" : "Create account"}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link href={localizePath(locale, "/tools")} className="v0-btn v0-btn-secondary px-8 py-3 text-base">
+                {locale === "zh-CN" ? "打开工作台" : "Open workspace"}
+              </Link>
+            </div>
+          </Reveal>
+        </section>
+      </LandingShell>
+    </SmoothScroll>
+  );
+}
+
+export async function WorkspaceHomePageView({ locale }: { locale: Locale }) {
+  const siteCopy = getV0SiteCopy(locale);
+  const seoMessages = getLocaleMessages(locale);
+  const toolCards = buildToolCards(locale, await fetchTools());
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: seoMessages.workspaceHome.seo.title,
+    description: seoMessages.workspaceHome.seo.description,
+    url: absoluteUrl(localizePath(locale, seoMessages.workspaceHome.seo.path)),
+    inLanguage: seoMessages.htmlLang,
+  };
+
+  return (
+    <WorkbenchShell locale={locale}>
+      <StructuredData data={structuredData} />
+
+      <section className="v0-section pt-8 md:pt-10">
+        <div className="mx-auto grid w-full max-w-6xl gap-8">
+          <Reveal className="max-w-4xl space-y-5">
+            <div className="inline-flex items-center rounded-full border border-zinc-800 bg-zinc-900/80 px-4 py-2 text-sm text-zinc-300">
+              {siteCopy.workspace.badge}
+            </div>
+            <h1 className="max-w-[860px] text-pretty text-5xl font-bold tracking-tight text-white sm:text-6xl" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
+              {siteCopy.workspace.title}
+            </h1>
+            <p className="max-w-[760px] text-lg leading-8 text-zinc-400">{siteCopy.workspace.description}</p>
+            <div className="flex flex-wrap gap-3">
+              <Link href={localizePath(locale, siteCopy.workspace.primaryCta.href)} className="v0-btn v0-btn-primary v0-shimmer">
+                {siteCopy.workspace.primaryCta.label}
+              </Link>
+              <Link href={localizePath(locale, siteCopy.workspace.secondaryCta.href)} className="v0-btn v0-btn-secondary">
+                {siteCopy.workspace.secondaryCta.label}
+              </Link>
+            </div>
+          </Reveal>
+
+          <WorkspaceHeroStage locale={locale} />
+        </div>
+      </section>
+
+      <section className="v0-section pt-2">
+        <div className="mx-auto grid w-full max-w-6xl gap-6">
+          <Reveal>
+            <SectionHeading eyebrow="Modes" title={locale === "zh-CN" ? "先选模式，再进入执行" : "Pick the mode, then enter the run"} description={siteCopy.workspace.quickStartDescription} />
+          </Reveal>
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {toolCards.map((tool) => (
+              <Reveal key={tool.slug}>
+                <ToolCard locale={locale} tool={tool} isActive={tool.isActive} />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="v0-section pt-2">
+        <div className="mx-auto grid w-full max-w-6xl gap-5 lg:grid-cols-[0.95fr_1.05fr]">
+          <Reveal className="rounded-[32px] border border-zinc-800 bg-zinc-900/80 p-6 shadow-[0_30px_100px_-64px_rgba(0,0,0,0.68)] backdrop-blur-2xl lg:p-7">
+            <SectionHeading eyebrow="Quick start" title={siteCopy.workspace.quickStartTitle} description={siteCopy.workspace.quickStartDescription} />
+          </Reveal>
+          <div className="grid gap-4">
+            {siteCopy.workspace.quickSteps.map((step, index) => (
+              <Reveal key={step}>
+                <div className="rounded-[28px] border border-zinc-800 bg-zinc-900/70 p-5 backdrop-blur-xl">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">0{index + 1}</p>
+                  <p className="mt-3 text-base leading-7 text-zinc-300">{step}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="v0-section pb-8 pt-2">
+        <div className="mx-auto grid w-full max-w-6xl gap-6">
+          <Reveal>
+            <SectionHeading eyebrow="Examples" title={siteCopy.workspace.examplesTitle} description={siteCopy.workspace.examplesDescription} />
+          </Reveal>
+          <div className="grid gap-5 md:grid-cols-3">
+            {siteCopy.workspace.examples.map((item, index) => (
+              <Reveal key={item.title}>
+                <ExampleCard item={item} imageIndex={index + 2} />
+              </Reveal>
+            ))}
+          </div>
+          <Reveal className="rounded-[34px] border border-zinc-800 bg-zinc-900/80 px-6 py-8 shadow-[0_30px_100px_-64px_rgba(0,0,0,0.7)] backdrop-blur-2xl lg:px-7">
+            <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+              <div className="space-y-3">
+                <p className="v0-eyebrow">Ready to work</p>
+                <h2 className="max-w-[760px] text-pretty text-4xl font-semibold leading-[0.98] tracking-[-0.05em] text-white sm:text-[3.1rem]" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
+                  {siteCopy.workspace.finalTitle}
+                </h2>
+                <p className="max-w-[760px] text-base leading-8 text-zinc-400">{siteCopy.workspace.finalDescription}</p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link href={localizePath(locale, siteCopy.workspace.primaryCta.href)} className="v0-btn v0-btn-primary v0-shimmer">
+                  {siteCopy.workspace.primaryCta.label}
+                </Link>
+                <Link href={localizePath(locale, siteCopy.workspace.secondaryCta.href)} className="v0-btn v0-btn-secondary">
+                  {siteCopy.workspace.secondaryCta.label}
+                </Link>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+    </WorkbenchShell>
+  );
+}
+
+export async function ToolsDirectoryPageView({ locale }: { locale: Locale }) {
+  return <WorkspaceHomePageView locale={locale} />;
+}
+
+export async function ToolLandingPageView({ locale, slug }: { locale: Locale; slug: string }) {
+  const seoMessages = getLocaleMessages(locale);
+  const marketingEntry = getToolMarketingEntry(locale, slug);
+  const toolCopy = getV0ToolCopy(locale, slug);
+
+  if (!marketingEntry || !toolCopy) {
+    notFound();
+  }
+
+  const tool = await fetchToolDetail(slug);
+
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: marketingEntry.hero.title,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      description: marketingEntry.seo.description,
+      inLanguage: seoMessages.htmlLang,
+      url: absoluteUrl(localizePath(locale, marketingEntry.seo.path)),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: seoMessages.common.toolsBreadcrumb,
+          item: absoluteUrl(localizePath(locale, "/tools")),
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: marketingEntry.breadcrumbLabel,
+          item: absoluteUrl(localizePath(locale, marketingEntry.seo.path)),
+        },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: toolCopy.faq.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
+        },
+      })),
+    },
+  ];
+
+  return (
+    <WorkbenchShell locale={locale}>
+      <StructuredData data={structuredData} />
+
+      <section className="v0-workspace-section pb-2 pt-4 md:pt-5">
+        <div className="mx-auto grid w-full max-w-6xl gap-2">
+          <Link href={localizePath(locale, "/tools")} className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+            <span>{seoMessages.common.toolsBreadcrumb}</span>
+            <span>/</span>
+            <span>{toolCopy.title}</span>
+          </Link>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-3xl font-semibold tracking-[-0.04em] text-white sm:text-[2.6rem]" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
+              {toolCopy.title}
+            </h1>
+            <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/54">
+              {toolCopy.eyebrow}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <div data-testid="tool-output">
+        <ToolExecutionPanel
+          locale={locale}
+          tool={tool}
+          categoryValue={toolCopy.eyebrow}
+        />
+      </div>
+
+      <section className="v0-workspace-section pb-8 pt-5">
+        <div className="mx-auto grid w-full max-w-6xl gap-4">
+          <Reveal>
+            <h2 className="text-2xl font-semibold tracking-[-0.03em] text-white">{locale === "zh-CN" ? "FAQ" : "FAQ"}</h2>
+          </Reveal>
+          <div className="grid gap-4">
+            {toolCopy.faq.map((item) => (
+              <Reveal key={item.question}>
+                <details className="rounded-[24px] border border-zinc-800 bg-zinc-900/70 p-5 backdrop-blur-xl">
+                  <summary className="cursor-pointer list-none text-base font-semibold text-white">{item.question}</summary>
+                  <p className="mt-3 text-sm leading-7 text-zinc-400">{item.answer}</p>
+                </details>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+    </WorkbenchShell>
+  );
+}
+
+export function AuthPageView({ locale, mode }: { locale: Locale; mode: "login" | "register" }) {
+  const content = getLocaleMessages(locale).auth[mode];
+  const authCopy = getV0SiteCopy(locale).auth[mode];
+
+  return (
+    <LandingShell locale={locale}>
+      <section className="v0-section pb-10 pt-10 md:pt-14 lg:pt-18">
+        <div className="mx-auto grid w-full max-w-6xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+          <AuthPreviewPanel locale={locale} mode={mode} />
+
+          <Reveal className="rounded-[36px] border border-zinc-800 bg-zinc-900/80 p-6 shadow-[0_40px_120px_-70px_rgba(0,0,0,0.72)] backdrop-blur-2xl lg:p-8">
+            <p className="v0-eyebrow">{authCopy.badge}</p>
+            <h1 className="mt-4 text-pretty text-4xl font-semibold leading-[0.98] tracking-[-0.055em] text-white sm:text-[3rem]" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
+              {authCopy.title}
+            </h1>
+            <p className="mt-4 text-base leading-8 text-zinc-400">{authCopy.description}</p>
+
+            <div className="v0-divider my-6" />
+
+            <AuthForm mode={mode} locale={locale} copy={content.form} />
+
+            <div className="mt-6 flex items-center justify-between gap-3 rounded-[22px] border border-zinc-800 bg-zinc-900/80 px-4 py-3 text-sm text-zinc-400">
+              <span>{content.switchPrompt}</span>
+              <Link href={localizePath(locale, content.switchCta.href)} className="font-semibold text-white transition hover:text-zinc-200">
+                {content.switchCta.label}
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+    </LandingShell>
+  );
+}

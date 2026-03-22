@@ -1,0 +1,8 @@
+.next
+.runtime
+node_modules
+npm-debug.log
+playwright-report
+test-results
+coverage
+tsconfig.tsbuildinfo

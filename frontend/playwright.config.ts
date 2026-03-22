@@ -1,3 +1,5 @@
+const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3011";
+
 const config = {
     testDir: './e2e',
     fullyParallel: true,
@@ -6,7 +8,7 @@ const config = {
     workers: process.env.CI ? 1 : undefined,
     reporter: 'html',
     use: {
-      baseURL: 'http://localhost:3001',
+      baseURL,
       trace: 'on-first-retry',
       screenshot: 'only-on-failure',
     },

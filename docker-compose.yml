@@ -4,26 +4,44 @@
 services:
   # === 应用层 ===
   frontend:
-    build: ./frontend
-    ports: ["3000:3000"]
+    build:
+      context: ./frontend
+      args:
+        NODE_BASE_IMAGE: ${NODE_BASE_IMAGE:-docker.m.daocloud.io/library/node:20-alpine}
+    ports: ["${FRONTEND_HOST_PORT:-3010}:3010"]
     environment:
-      - NEXT_PUBLIC_API_BASE_URL=http://backend:8000
+      - NEXT_PUBLIC_API_BASE_URL=http://localhost:${BACKEND_HOST_PORT:-8000}
+      - INTERNAL_API_BASE_URL=http://backend:8000
+      - NEXT_PUBLIC_SITE_URL=http://localhost:${FRONTEND_HOST_PORT:-3010}
     depends_on: [backend]
     logging: &json-logging
       driver: "json-file"
       options: { max-size: "10m", max-file: "3" }
 
   backend:
-    build: ./backend
-    ports: ["8000:8000"]
+    build:
+      context: ./backend
+      args:
+        PYTHON_BASE_IMAGE: ${PYTHON_BASE_IMAGE:-docker.m.daocloud.io/library/python:3.12-slim}
+    ports: ["${BACKEND_HOST_PORT:-8000}:8000"]
     environment:
       - DATABASE_URL=${DATABASE_URL}
       - REDIS_URL=${REDIS_URL}
       - LITELLM_BASE_URL=http://llm-proxy:4000
       - LITELLM_API_KEY=${LITELLM_MASTER_KEY}
+      - CORS_ORIGINS=["http://localhost:${FRONTEND_HOST_PORT:-3010}","http://localhost:${GRAFANA_HOST_PORT:-3001}"]
       - DEFAULT_MODEL=gpt-5.4
       - RESPONSES_API_URL=${RESPONSES_API_URL:-}
       - RESPONSES_API_KEY=${RESPONSES_API_KEY:-}
+      - FAL_API_KEY=${FAL_API_KEY:-}
+      - FAL_API_BASE_URL=${FAL_API_BASE_URL:-https://fal.run}
+      - BYTEDANCE_IMAGE_BASE_URL=${BYTEDANCE_IMAGE_BASE_URL:-https://ark.cn-beijing.volces.com/api/v3}
+      - BYTEDANCE_IMAGE_API_URL=${BYTEDANCE_IMAGE_API_URL:-}
+      - BYTEDANCE_IMAGE_API_KEY=${BYTEDANCE_IMAGE_API_KEY:-}
+      - IMAGE_PROVIDER_TIMEOUT_SECONDS=${IMAGE_PROVIDER_TIMEOUT_SECONDS:-120}
+      - PUBLIC_ASSET_BASE_URL=${PUBLIC_ASSET_BASE_URL:-}
+      - PUBLIC_ASSET_DIR=${PUBLIC_ASSET_DIR:-.runtime/public-assets}
+      - PUBLIC_ASSET_TTL_SECONDS=${PUBLIC_ASSET_TTL_SECONDS:-3600}
       - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-this-in-production}
       - LOG_FORMAT=json
     depends_on: [db, redis, llm-proxy]
@@ -31,8 +49,8 @@ services:
 
   # === AI 层 ===
   llm-proxy:
-    image: ghcr.io/berriai/litellm:main-stable
-    ports: ["4000:4000"]
+    image: ${LITELLM_IMAGE:-ghcr.io/berriai/litellm:main-stable}
+    ports: ["${LITELLM_HOST_PORT:-4000}:4000"]
     volumes:
       - ./litellm/config.yaml:/app/config.yaml
     environment:
@@ -45,15 +63,15 @@ services:
 
   # === 可观测性层 ===
   loki:
-    image: grafana/loki:latest
-    ports: ["3100:3100"]
+    image: ${LOKI_IMAGE:-docker.m.daocloud.io/grafana/loki:latest}
+    ports: ["${LOKI_HOST_PORT:-3100}:3100"]
     volumes:
       - ./observability/loki-config.yaml:/etc/loki/config.yaml
       - loki-data:/loki
     command: -config.file=/etc/loki/config.yaml
 
   promtail:
-    image: grafana/promtail:latest
+    image: ${PROMTAIL_IMAGE:-docker.m.daocloud.io/grafana/promtail:latest}
     volumes:
       - ./observability/promtail-config.yaml:/etc/promtail/config.yaml
       - /var/run/docker.sock:/var/run/docker.sock:ro
@@ -61,8 +79,8 @@ services:
     depends_on: [loki]
 
   grafana:
-    image: grafana/grafana:latest
-    ports: ["3001:3000"]
+    image: ${GRAFANA_IMAGE:-docker.m.daocloud.io/grafana/grafana:latest}
+    ports: ["${GRAFANA_HOST_PORT:-3001}:3000"]
     volumes:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning
       - grafana-data:/var/lib/grafana
@@ -72,8 +90,8 @@ services:
 
   # === 数据层 ===
   db:
-    image: postgres:16-alpine
-    ports: ["5432:5432"]
+    image: ${POSTGRES_IMAGE:-docker.m.daocloud.io/library/postgres:16-alpine}
+    ports: ["${POSTGRES_HOST_PORT:-5433}:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     environment:
       - POSTGRES_USER=${POSTGRES_USER:-user}
@@ -81,8 +99,8 @@ services:
       - POSTGRES_DB=${POSTGRES_DB:-toolwebsite}
 
   redis:
-    image: redis:7-alpine
-    ports: ["6379:6379"]
+    image: ${REDIS_IMAGE:-docker.m.daocloud.io/library/redis:7-alpine}
+    ports: ["${REDIS_HOST_PORT:-6380}:6379"]
     volumes: [redisdata:/data]
 
 volumes:

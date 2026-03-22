@@ -2,6 +2,14 @@ import { UserProfile } from "@/types/contracts";
 
 const TOKEN_KEY = "tool_website_token";
 const USER_KEY = "tool_website_user";
+export const AUTH_STORAGE_EVENT = "toolwebsite-auth-change";
+
+function notifyAuthStorageChanged(): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  window.dispatchEvent(new Event(AUTH_STORAGE_EVENT));
+}
 
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") {
@@ -16,6 +24,7 @@ export function setStoredAuth(token: string, user: UserProfile): void {
   }
   window.localStorage.setItem(TOKEN_KEY, token);
   window.localStorage.setItem(USER_KEY, JSON.stringify(user));
+  notifyAuthStorageChanged();
 }
 
 export function getStoredUser(): UserProfile | null {
@@ -39,4 +48,5 @@ export function clearStoredAuth(): void {
   }
   window.localStorage.removeItem(TOKEN_KEY);
   window.localStorage.removeItem(USER_KEY);
+  notifyAuthStorageChanged();
 }

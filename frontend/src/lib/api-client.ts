@@ -9,18 +9,27 @@ export class ApiError extends Error {
   }
 }
 
+function getApiBaseUrl(): string {
+  if (typeof window === "undefined") {
+    return env.internalApiBaseUrl;
+  }
+
+  return env.apiBaseUrl;
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
   token?: string,
 ): Promise<T> {
+  const apiBaseUrl = getApiBaseUrl();
   const headers = new Headers(options.headers ?? {});
   headers.set("Content-Type", "application/json");
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(`${env.apiBaseUrl}${path}`, {
+  const response = await fetch(`${apiBaseUrl}${path}`, {
     ...options,
     headers,
     cache: "no-store",

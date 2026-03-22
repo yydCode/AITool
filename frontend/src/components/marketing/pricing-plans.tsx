@@ -100,7 +100,7 @@ export function PricingPlans({ locale, content }: { locale: Locale; content: V0S
 
               <a
                 href={localizePath(locale, plan.cta.href)}
-                className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-semibold transition ${plan.highlighted ? "shimmer-btn bg-white text-zinc-950 hover:bg-zinc-200" : "border border-zinc-700 bg-zinc-800 text-white hover:bg-zinc-700"}`}
+                className={`mt-8 w-full ${plan.highlighted ? "v0-btn v0-btn-primary v0-shimmer" : "v0-btn v0-btn-secondary"}`}
               >
                 {plan.cta.label}
               </a>

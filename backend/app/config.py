@@ -1,12 +1,38 @@
 """应用配置与环境变量."""
 
+import json
+from json import JSONDecodeError
 from pathlib import Path
+from typing import Annotated, Any
 
-from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 _BACKEND_DIR = Path(__file__).resolve().parents[1]
 _REPO_ROOT_DIR = _BACKEND_DIR.parent
+
+
+def _parse_cors_origins(value: Any) -> Any:
+    """兼容 JSON 字符串和 compose 去引号后的列表字符串."""
+
+    if not isinstance(value, str):
+        return value
+
+    normalized = value.strip()
+    if normalized == "":
+        return []
+
+    try:
+        parsed = json.loads(normalized)
+    except JSONDecodeError:
+        trimmed = normalized.strip("[]")
+        parts = [part.strip().strip("\"'") for part in trimmed.split(",")]
+        return [part for part in parts if part]
+
+    if isinstance(parsed, list):
+        return [str(item) for item in parsed]
+
+    return [str(parsed)]
 
 
 class Settings(BaseSettings):
@@ -56,7 +82,9 @@ class Settings(BaseSettings):
     AUTO_CREATE_TABLES: bool = True
 
     # CORS
-    CORS_ORIGINS: list[str] = Field(default_factory=lambda: ["http://localhost:3010", "http://localhost:3001"])
+    CORS_ORIGINS: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["http://localhost:3010", "http://localhost:3001"]
+    )
 
     # 日志
     LOG_FORMAT: str = "json"  # "json" 或 "colored"
@@ -68,6 +96,13 @@ class Settings(BaseSettings):
         ),
         extra="ignore",
     )
+
+    @field_validator("CORS_ORIGINS", mode="before")
+    @classmethod
+    def parse_cors_origins(cls, value: Any) -> Any:
+        """允许 Docker Compose 环境变量中的非 JSON 列表格式."""
+
+        return _parse_cors_origins(value)
 
 
 settings = Settings()

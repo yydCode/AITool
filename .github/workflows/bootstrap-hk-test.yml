@@ -23,7 +23,10 @@ jobs:
         run: |
           mkdir -p .tmp
           umask 077
-          printf '%s' '${{ secrets.HK_TEST_DEPLOY_SSH_PRIVATE_KEY }}' > .tmp/hk-test-deploy.key
+          cat > .tmp/hk-test-deploy.key <<'EOF'
+          ${{ secrets.HK_TEST_DEPLOY_SSH_PRIVATE_KEY }}
+          EOF
+          chmod 600 .tmp/hk-test-deploy.key
           ssh-keygen -y -f .tmp/hk-test-deploy.key > .tmp/hk-test-deploy.pub
 
       - name: Render bootstrap env file

@@ -31,15 +31,23 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y nginx
 
-if [[ ! -f /etc/docker/daemon.json ]]; then
-  install -d -m 755 /etc/docker
-  cat > /etc/docker/daemon.json <<'EOF'
+install -d -m 755 /etc/systemd/resolved.conf.d
+cat > /etc/systemd/resolved.conf.d/toolwebsite-dns.conf <<'EOF'
+[Resolve]
+DNS=1.1.1.1 223.5.5.5 8.8.8.8 223.6.6.6
+FallbackDNS=1.0.0.1 8.8.4.4
+EOF
+
+install -d -m 755 /etc/docker
+cat > /etc/docker/daemon.json <<'EOF'
 {
-  "dns": ["1.1.1.1", "8.8.8.8", "223.5.5.5", "223.6.6.6"]
+  "dns": ["1.1.1.1", "223.5.5.5", "8.8.8.8", "223.6.6.6"]
 }
 EOF
-  systemctl restart docker
-fi
+
+ln -sf /run/systemd/resolve/resolv.conf /etc/resolv.conf
+systemctl restart systemd-resolved
+systemctl restart docker
 
 if ! id -u "${DEPLOY_USER}" >/dev/null 2>&1; then
   useradd --create-home --shell /bin/bash "${DEPLOY_USER}"

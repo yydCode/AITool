@@ -68,7 +68,7 @@ new-tool:           ## 打印「添加新工具」标准流程
 	@cat docs/guides/new-tool.md
 
 smoke-bytedance:    ## 运行字节官方图片 API 烟雾测试（示例: make smoke-bytedance ARGS="--image-file /tmp/demo.png"）
-	cd backend && .venv/bin/python scripts/smoke_bytedance_image.py $(ARGS)
+	cd backend && PYTHONPATH=. .venv/bin/python scripts/smoke_bytedance_image.py $(ARGS)
 
 help:               ## 显示所有可用命令
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'

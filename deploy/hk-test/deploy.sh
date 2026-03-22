@@ -88,7 +88,7 @@ wait_for_public_endpoints() {
 }
 
 run_smoke_test() {
-  compose exec -T backend python scripts/smoke_bytedance_image.py \
+  compose exec -T -e PYTHONPATH=/app backend python scripts/smoke_bytedance_image.py \
     --tool-slug magic-eraser \
     --image-url "${SMOKE_IMAGE_URL}" > /tmp/bytedance-smoke.json
   grep -q '"provider": "bytedance"' /tmp/bytedance-smoke.json

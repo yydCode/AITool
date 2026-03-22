@@ -27,10 +27,6 @@ if [[ ! -f "${NGINX_TEMPLATE}" ]]; then
   exit 1
 fi
 
-export DEBIAN_FRONTEND=noninteractive
-apt-get update
-apt-get install -y nginx
-
 install -d -m 755 /etc/systemd/resolved.conf.d
 cat > /etc/systemd/resolved.conf.d/toolwebsite-dns.conf <<'EOF'
 [Resolve]
@@ -48,6 +44,10 @@ EOF
 ln -sf /run/systemd/resolve/resolv.conf /etc/resolv.conf
 systemctl restart systemd-resolved
 systemctl restart docker
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y nginx
 
 if ! id -u "${DEPLOY_USER}" >/dev/null 2>&1; then
   useradd --create-home --shell /bin/bash "${DEPLOY_USER}"
@@ -87,10 +87,14 @@ nginx -t
 systemctl enable nginx
 systemctl restart nginx
 
-runuser -u "${DEPLOY_USER}" -- env \
-  HOME="${DEPLOY_HOME}" \
-  GHCR_USERNAME="${GHCR_USERNAME}" \
-  GHCR_TOKEN="${GHCR_TOKEN}" \
-  bash -lc 'printf "%s" "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin'
+if [[ -n "${GHCR_USERNAME:-}" && -n "${GHCR_TOKEN:-}" ]]; then
+  if ! runuser -u "${DEPLOY_USER}" -- env \
+    HOME="${DEPLOY_HOME}" \
+    GHCR_USERNAME="${GHCR_USERNAME}" \
+    GHCR_TOKEN="${GHCR_TOKEN}" \
+    bash -lc 'printf "%s" "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin'; then
+    echo "warning: bootstrap ghcr login failed; deploy workflow will load images directly" >&2
+  fi
+fi
 
 echo "bootstrap completed for ${SERVER_NAME}"

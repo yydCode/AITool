@@ -76,9 +76,15 @@ EOF
 
 perform_deploy() {
   export RELEASE_TAG="${TARGET_TAG}"
-  # Keep app releases deterministic: only advance the two app images on tag deploys.
-  compose pull frontend backend || return 1
-  compose up -d --remove-orphans --no-build || return 1
+  local up_args=(-d --remove-orphans --no-build)
+  # Runner-side image loading can bypass flaky outbound registry access on the host.
+  if [[ "${SKIP_IMAGE_PULL:-0}" == "1" ]]; then
+    up_args+=(--pull never)
+  else
+    # Keep app releases deterministic: only advance the two app images on tag deploys.
+    compose pull frontend backend || return 1
+  fi
+  compose up "${up_args[@]}" || return 1
   ./scripts/check-health.sh || return 1
   verify_public_endpoints || return 1
   run_smoke_test || return 1

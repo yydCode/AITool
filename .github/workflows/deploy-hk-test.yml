@@ -135,8 +135,8 @@ jobs:
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
-          username: ${{ secrets.HK_TEST_GHCR_USERNAME }}
-          password: ${{ secrets.HK_TEST_GHCR_TOKEN }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push frontend image
         uses: docker/build-push-action@v6
@@ -282,6 +282,19 @@ jobs:
           scp -i .tmp/hk-test-deploy.key -o StrictHostKeyChecking=no -P "${SERVER_PORT}" \
             .tmp/hk-test.env \
             "${SERVER_USER}@${SERVER_HOST}:/opt/toolwebsite/current/.env"
+
+      - name: Log in server to GHCR
+        env:
+          SERVER_HOST: ${{ vars.SERVER_HOST }}
+          SERVER_PORT: ${{ vars.SERVER_PORT }}
+          SERVER_USER: ${{ vars.SERVER_USER }}
+          GHCR_USERNAME: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "${GHCR_TOKEN}" | \
+            ssh -i .tmp/hk-test-deploy.key -o StrictHostKeyChecking=no -p "${SERVER_PORT}" \
+              "${SERVER_USER}@${SERVER_HOST}" \
+              "docker login ghcr.io -u '${GHCR_USERNAME}' --password-stdin"
 
       - name: Run remote deployment
         env:

@@ -68,7 +68,11 @@ async def test_bytedance_provider_uses_official_payload(monkeypatch: pytest.Monk
                 role="input",
                 mime_type="image/png",
             ),
-            tool_options={"seed": 7, "guidance_scale": 4.5},
+            tool_options={
+                "seed": 7,
+                "guidance_scale": 4.5,
+                "optimize_prompt_options": {"mode": "standard"},
+            },
         ),
         provider_model="doubao-seedream-4-0-250828",
         routing_mode="primary",
@@ -83,6 +87,7 @@ async def test_bytedance_provider_uses_official_payload(monkeypatch: pytest.Monk
     assert capture["json"]["size"] == "1024x1024"
     assert capture["json"]["seed"] == 7
     assert capture["json"]["guidance_scale"] == 4.5
+    assert capture["json"]["optimize_prompt_options"] == {"mode": "standard"}
     assert capture["json"]["watermark"] is False
 
     assert result.provider == "bytedance"

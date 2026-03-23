@@ -30,7 +30,9 @@ export function getToolWorkspaceCopy(locale: Locale, slug: string): ToolWorkspac
     case "background-remover":
       return {
         fileLabel: zh ? "上传待抠图图片" : "Upload the image to isolate",
-        fileHint: zh ? "适合商品图、人像和需要透明背景的素材。" : "Best for products, portraits, and assets that need transparent backgrounds.",
+        fileHint: zh
+          ? "适合商品图、人像和需要主体隔离或白底电商图的素材。"
+          : "Best for products, portraits, and assets that need subject isolation or a clean studio-white background.",
         option: {
           key: "output_format",
           label: zh ? "导出格式" : "Output format",
@@ -40,10 +42,12 @@ export function getToolWorkspaceCopy(locale: Locale, slug: string): ToolWorkspac
             { value: "webp", label: "WebP" },
           ],
         },
-        resultTitle: zh ? "抠图结果" : "Cutout result",
-        resultEmpty: zh ? "执行后会在这里显示透明背景结果图。" : "The transparent-background result will appear here after execution.",
+        resultTitle: zh ? "主体隔离结果" : "Isolated subject result",
+        resultEmpty: zh
+          ? "执行后会在这里显示主体隔离或白底影棚化结果图。"
+          : "The isolated subject or white-background studio version will appear here after execution.",
         compareTitle: zh ? "原图与结果" : "Before and after",
-        downloadLabel: zh ? "下载结果" : "Download result",
+        downloadLabel: zh ? "下载隔离结果" : "Download isolated result",
       };
     case "image-upscaler":
       return {
@@ -66,14 +70,22 @@ export function getToolWorkspaceCopy(locale: Locale, slug: string): ToolWorkspac
     case "magic-eraser":
       return {
         fileLabel: zh ? "上传需要消除元素的图片" : "Upload the image to clean up",
-        fileHint: zh ? "描述想要移除的物体、文字或局部杂物。" : "Describe the object, text, or distraction that should disappear.",
+        fileHint: zh
+          ? "请明确描述要移除的目标，并注明其他人物、背景和构图保持原图不变。"
+          : "Be explicit about what should be removed, and state that the rest of the people, background, and framing should stay unchanged.",
         promptLabel: zh ? "移除说明" : "Removal instruction",
-        promptPlaceholder: zh ? "例如：移除桌面上的咖啡杯，补全桌面纹理。" : "Example: remove the coffee cup on the table and reconstruct the tabletop texture.",
-        promptHint: zh ? "提示越具体，越容易得到自然的修补边缘。" : "The more specific the request, the easier it is to get natural edges and reconstruction.",
-        resultTitle: zh ? "修复结果" : "Cleaned result",
-        resultEmpty: zh ? "执行后会在这里显示局部消除后的图片。" : "The cleaned image will appear here after execution.",
-        compareTitle: zh ? "局部修复前后" : "Cleanup before and after",
-        downloadLabel: zh ? "下载修复图" : "Download cleaned image",
+        promptPlaceholder: zh
+          ? "例如：移除画面左侧穿白色衣服的人，其他人物、桌面、背景、光线和构图保持不变。"
+          : "Example: remove the person in white on the left, while keeping the other people, table, background, lighting, and framing unchanged.",
+        promptHint: zh
+          ? "尽量写清目标的位置、外观和“其他区域保持原图不变”的约束。"
+          : "Include the target's position, appearance, and a clear constraint that everything else should remain unchanged.",
+        resultTitle: zh ? "局部移除结果" : "Localized removal result",
+        resultEmpty: zh
+          ? "执行后会在这里显示只针对目标区域做处理、尽量保持原构图的结果图。"
+          : "The localized result will appear here after execution with the rest of the image kept as close to the original as possible.",
+        compareTitle: zh ? "局部移除前后" : "Localized removal before and after",
+        downloadLabel: zh ? "下载局部移除结果" : "Download localized result",
       };
     case "change-background":
       return {

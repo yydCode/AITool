@@ -122,6 +122,10 @@ class ByteDanceImageProvider(ImageProvider):
         if sequential_image_generation is not None:
             payload["sequential_image_generation"] = sequential_image_generation
 
+        optimize_prompt_options = _optimize_prompt_options_or_none(request.tool_options.get("optimize_prompt_options"))
+        if optimize_prompt_options is not None:
+            payload["optimize_prompt_options"] = optimize_prompt_options
+
         if request.mask_asset is not None:
             logger.warning(
                 "bytedance_mask_asset_ignored",
@@ -246,6 +250,16 @@ def _float_or_none(value: Any) -> float | None:
             return float(value)
         except ValueError:
             return None
+    return None
+
+
+def _optimize_prompt_options_or_none(value: Any) -> dict[str, str] | None:
+    if not isinstance(value, dict):
+        return None
+
+    mode = value.get("mode")
+    if isinstance(mode, str) and mode:
+        return {"mode": mode}
     return None
 
 

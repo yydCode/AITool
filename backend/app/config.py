@@ -65,6 +65,7 @@ class Settings(BaseSettings):
     BYTEDANCE_IMAGE_API_URL: str | None = None
     BYTEDANCE_IMAGE_API_KEY: str | None = None
     IMAGE_PROVIDER_TIMEOUT_SECONDS: int = 120
+    EXPERIMENT_ALL_IMAGE_TOOLS_WITH_BYTEDANCE: bool = False
     PUBLIC_ASSET_BASE_URL: str | None = None
     PUBLIC_ASSET_DIR: str = ".runtime/public-assets"
     PUBLIC_ASSET_TTL_SECONDS: int = 60 * 60

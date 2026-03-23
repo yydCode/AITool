@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, cast
 from urllib.parse import urlparse
 
+import pytest
 from fastapi.testclient import TestClient
 from pytest import MonkeyPatch
 from sqlalchemy import select
@@ -15,7 +16,12 @@ from sqlalchemy import select
 from app.config import settings
 from app.core.database import AsyncSessionLocal
 from app.models import User
-from app.services.providers import ExecutionAsset, ImageExecutionResult, ProviderNotConfiguredError
+from app.services.providers import (
+    ExecutionAsset,
+    ImageExecutionResult,
+    ProviderExecutionError,
+    ProviderNotConfiguredError,
+)
 
 
 async def _set_user_credits(email: str, credits: int) -> None:
@@ -90,6 +96,22 @@ def test_tools_list_and_detail(client: TestClient) -> None:
     payload = detail.json()
     assert payload["mode"] == "image"
     assert payload["default_model"] == "fal-ai/bria/background/remove"
+
+
+def test_tool_detail_uses_bytedance_model_when_experiment_enabled(
+    client: TestClient,
+    monkeypatch: MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "EXPERIMENT_ALL_IMAGE_TOOLS_WITH_BYTEDANCE", True)
+
+    detail = client.get("/api/v1/tools/background-remover")
+    assert detail.status_code == 200
+    payload = detail.json()
+    assert payload["default_model"] == "doubao-seedream-4-0-250828"
+
+    upscaler_detail = client.get("/api/v1/tools/image-upscaler")
+    assert upscaler_detail.status_code == 200
+    assert upscaler_detail.json()["default_model"] == "doubao-seedream-4-0-250828"
 
 
 def test_execute_background_remover_success(client: TestClient, monkeypatch: MonkeyPatch) -> None:
@@ -184,16 +206,16 @@ def test_execute_image_tool_falls_back_to_fal(client: TestClient, monkeypatch: M
     assert provider_trace["routing_mode"] == "fallback"
 
 
-def test_execute_image_tool_uses_original_prompt_when_helper_fails(
+def test_execute_magic_eraser_uses_strict_prompt_without_helper(
     client: TestClient,
     monkeypatch: MonkeyPatch,
 ) -> None:
-    token = _register_and_get_token(client, email="helper-fallback@example.com")
-    captured: dict[str, str] = {}
+    token = _register_and_get_token(client, email="magic-strict@example.com")
+    captured: dict[str, Any] = {}
 
-    async def fail_helper(self: object, **_: object) -> object:
+    async def unexpected_helper(self: object, **_: object) -> object:
         del self
-        raise RuntimeError("helper unavailable")
+        raise AssertionError("magic-eraser should not invoke the prompt helper")
 
     async def fake_bytedance_execute(
         self: object,
@@ -205,6 +227,8 @@ def test_execute_image_tool_uses_original_prompt_when_helper_fails(
         del self
         request_payload = cast(Any, request)
         captured["prompt"] = str(request_payload.prompt)
+        captured["size"] = str(request_payload.tool_options["size"])
+        captured["optimize_prompt_options"] = request_payload.tool_options["optimize_prompt_options"]
         return ImageExecutionResult(
             output_assets=[ExecutionAsset(url="https://cdn.example.com/magic-eraser.png", role="output")],
             provider="bytedance",
@@ -217,24 +241,158 @@ def test_execute_image_tool_uses_original_prompt_when_helper_fails(
 
     monkeypatch.setattr(
         "app.services.providers.llm_helper_provider.LLMHelperProvider.rewrite_prompt",
-        fail_helper,
+        unexpected_helper,
     )
     monkeypatch.setattr(
         "app.services.providers.bytedance_image_provider.ByteDanceImageProvider.execute",
         fake_bytedance_execute,
     )
 
+    payload = _image_request(prompt="Remove the person wearing white clothes")
+    cast(dict[str, object], payload["input"])["input_asset"] = {
+        "url": "https://example.com/magic-eraser-input.png",
+        "mime_type": "image/png",
+        "filename": "magic-eraser-input.png",
+        "width": 1536,
+        "height": 1024,
+    }
+
     with client.stream(
         "POST",
         "/api/v1/tools/magic-eraser/execute",
         headers={"Authorization": f"Bearer {token}"},
-        json=_image_request(prompt="Remove the coffee cup"),
+        json=payload,
     ) as response:
         assert response.status_code == 200
         events = _parse_sse_lines(list(response.iter_lines()))
 
     assert [event for event, _ in events] == ["start", "done"]
-    assert captured["prompt"] == "Remove the coffee cup"
+    assert "Remove only the user-specified target person or object from the image." in captured["prompt"]
+    assert "Keep every other visible person, object, background element" in captured["prompt"]
+    assert "Do not crop, zoom, reframe, resize, rotate, redraw" in captured["prompt"]
+    assert "Target to remove: Remove the person wearing white clothes" in captured["prompt"]
+    assert captured["size"] == "1536x1024"
+    assert captured["optimize_prompt_options"] == {"mode": "standard"}
+
+
+def test_execute_magic_eraser_adds_mask_scope_instruction(
+    client: TestClient,
+    monkeypatch: MonkeyPatch,
+) -> None:
+    token = _register_and_get_token(client, email="magic-mask@example.com")
+    captured: dict[str, str] = {}
+
+    async def fake_bytedance_execute(
+        self: object,
+        *,
+        request: object,
+        provider_model: str,
+        routing_mode: str,
+    ) -> ImageExecutionResult:
+        del self, provider_model, routing_mode
+        request_payload = cast(Any, request)
+        captured["prompt"] = str(request_payload.prompt)
+        return ImageExecutionResult(
+            output_assets=[ExecutionAsset(url="https://cdn.example.com/magic-eraser-mask.png", role="output")],
+            provider="bytedance",
+            provider_model="doubao-seedream-4-0-250828",
+            routing_mode="primary",
+            cost=0.03,
+            image_count=1,
+            resolution="1024x1024",
+        )
+
+    monkeypatch.setattr(
+        "app.services.providers.bytedance_image_provider.ByteDanceImageProvider.execute",
+        fake_bytedance_execute,
+    )
+
+    payload = _image_request(prompt="Remove the person wearing white clothes")
+    cast(dict[str, object], payload["input"])["mask_asset"] = {
+        "url": "https://example.com/mask.png",
+        "mime_type": "image/png",
+        "filename": "mask.png",
+    }
+
+    with client.stream(
+        "POST",
+        "/api/v1/tools/magic-eraser/execute",
+        headers={"Authorization": f"Bearer {token}"},
+        json=payload,
+    ) as response:
+        assert response.status_code == 200
+        events = _parse_sse_lines(list(response.iter_lines()))
+
+    assert [event for event, _ in events] == ["start", "done"]
+    assert (
+        "Restrict all edits strictly to the masked region. Do not modify pixels outside the mask." in captured["prompt"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("width", "height", "expected_size"),
+    [
+        (1536, 1024, "1536x1024"),
+        (1024, 1536, "1024x1536"),
+        (400, 400, "960x960"),
+        (None, None, "1536x1536"),
+    ],
+)
+def test_execute_magic_eraser_uses_bytedance_size_preset(
+    client: TestClient,
+    monkeypatch: MonkeyPatch,
+    width: int | None,
+    height: int | None,
+    expected_size: str,
+) -> None:
+    email_slug = expected_size.replace("x", "-")
+    token = _register_and_get_token(client, email=f"magic-size-{email_slug}@example.com")
+    captured: dict[str, Any] = {}
+
+    async def fake_bytedance_execute(
+        self: object,
+        *,
+        request: object,
+        provider_model: str,
+        routing_mode: str,
+    ) -> ImageExecutionResult:
+        del self, provider_model, routing_mode
+        request_payload = cast(Any, request)
+        captured["size"] = str(request_payload.tool_options["size"])
+        captured["optimize_prompt_options"] = request_payload.tool_options["optimize_prompt_options"]
+        return ImageExecutionResult(
+            output_assets=[ExecutionAsset(url="https://cdn.example.com/magic-eraser-size.png", role="output")],
+            provider="bytedance",
+            provider_model="doubao-seedream-4-0-250828",
+            routing_mode="primary",
+            cost=0.03,
+            image_count=1,
+            resolution=captured["size"],
+        )
+
+    monkeypatch.setattr(
+        "app.services.providers.bytedance_image_provider.ByteDanceImageProvider.execute",
+        fake_bytedance_execute,
+    )
+
+    payload = _image_request(prompt="Remove the coffee cup")
+    input_asset = cast(dict[str, object], cast(dict[str, object], payload["input"])["input_asset"])
+    if width is not None and height is not None:
+        input_asset["width"] = width
+        input_asset["height"] = height
+
+    with client.stream(
+        "POST",
+        "/api/v1/tools/magic-eraser/execute",
+        headers={"Authorization": f"Bearer {token}"},
+        json=payload,
+    ) as response:
+        assert response.status_code == 200
+        events = _parse_sse_lines(list(response.iter_lines()))
+
+    assert [event for event, _ in events] == ["start", "done"]
+    assert captured["size"] == expected_size
+    assert captured["optimize_prompt_options"] == {"mode": "standard"}
 
 
 def test_execute_image_tool_returns_error_event_when_provider_is_unavailable(
@@ -405,6 +563,366 @@ def test_execute_tool_insufficient_credits(client: TestClient) -> None:
 
     assert events[0][0] == "error"
     assert events[0][1]["code"] == "INSUFFICIENT_CREDITS"
+
+
+def test_execute_background_remover_uses_bytedance_in_experiment_mode(
+    client: TestClient,
+    monkeypatch: MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "EXPERIMENT_ALL_IMAGE_TOOLS_WITH_BYTEDANCE", True)
+    token = _register_and_get_token(client, email="bd-background@example.com")
+    captured: dict[str, Any] = {}
+
+    async def fake_bytedance_execute(
+        self: object,
+        *,
+        request: object,
+        provider_model: str,
+        routing_mode: str,
+    ) -> ImageExecutionResult:
+        del self
+        request_payload = cast(Any, request)
+        captured["prompt"] = str(request_payload.prompt)
+        captured["size"] = str(request_payload.tool_options["size"])
+        captured["optimize_prompt_options"] = request_payload.tool_options["optimize_prompt_options"]
+        return ImageExecutionResult(
+            output_assets=[ExecutionAsset(url="https://cdn.example.com/background.png", role="output")],
+            provider="bytedance",
+            provider_model=provider_model,
+            routing_mode=cast(Any, routing_mode),
+            cost=0.03,
+            image_count=1,
+            resolution=captured["size"],
+        )
+
+    monkeypatch.setattr(
+        "app.services.providers.bytedance_image_provider.ByteDanceImageProvider.execute",
+        fake_bytedance_execute,
+    )
+
+    payload = _image_request()
+    cast(dict[str, object], payload["input"])["input_asset"] = {
+        "url": "https://example.com/input.png",
+        "mime_type": "image/png",
+        "filename": "input.png",
+        "width": 700,
+        "height": 900,
+    }
+
+    with client.stream(
+        "POST",
+        "/api/v1/tools/background-remover/execute",
+        headers={"Authorization": f"Bearer {token}"},
+        json=payload,
+    ) as response:
+        assert response.status_code == 200
+        events = _parse_sse_lines(list(response.iter_lines()))
+
+    assert [event for event, _ in events] == ["start", "done"]
+    done_event = events[-1][1]
+    assert cast(dict[str, object], done_event["provider_trace"])["provider"] == "bytedance"
+    assert "Remove only the background and keep the subject unchanged." in captured["prompt"]
+    assert "Never truncate or omit connected subject parts." in captured["prompt"]
+    assert "Do not redraw, beautify, relight, restyle, crop, duplicate, deform" in captured["prompt"]
+    assert "Do not add borders, frames, paper textures, decorative backdrops" in captured["prompt"]
+    assert captured["size"] == "1600x2048"
+    assert captured["optimize_prompt_options"] == {"mode": "standard"}
+
+
+def test_execute_background_remover_experiment_scales_small_images_to_valid_bytedance_size(
+    client: TestClient,
+    monkeypatch: MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "EXPERIMENT_ALL_IMAGE_TOOLS_WITH_BYTEDANCE", True)
+    token = _register_and_get_token(client, email="bd-background-small@example.com")
+    captured: dict[str, str] = {}
+
+    async def fake_bytedance_execute(
+        self: object,
+        *,
+        request: object,
+        provider_model: str,
+        routing_mode: str,
+    ) -> ImageExecutionResult:
+        del self, provider_model, routing_mode
+        request_payload = cast(Any, request)
+        captured["size"] = str(request_payload.tool_options["size"])
+        return ImageExecutionResult(
+            output_assets=[ExecutionAsset(url="https://cdn.example.com/background-small.png", role="output")],
+            provider="bytedance",
+            provider_model="doubao-seedream-4-0-250828",
+            routing_mode="primary",
+            cost=0.03,
+            image_count=1,
+            resolution=captured["size"],
+        )
+
+    monkeypatch.setattr(
+        "app.services.providers.bytedance_image_provider.ByteDanceImageProvider.execute",
+        fake_bytedance_execute,
+    )
+
+    payload = _image_request()
+    cast(dict[str, object], payload["input"])["input_asset"] = {
+        "url": "https://example.com/input-small.png",
+        "mime_type": "image/png",
+        "filename": "input-small.png",
+        "width": 400,
+        "height": 400,
+    }
+
+    with client.stream(
+        "POST",
+        "/api/v1/tools/background-remover/execute",
+        headers={"Authorization": f"Bearer {token}"},
+        json=payload,
+    ) as response:
+        assert response.status_code == 200
+        events = _parse_sse_lines(list(response.iter_lines()))
+
+    assert [event for event, _ in events] == ["start", "done"]
+    assert captured["size"] == "2048x2048"
+
+
+def test_execute_background_remover_experiment_uses_quality_fallback_size_without_dimensions(
+    client: TestClient,
+    monkeypatch: MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "EXPERIMENT_ALL_IMAGE_TOOLS_WITH_BYTEDANCE", True)
+    token = _register_and_get_token(client, email="bd-background-fallback-size@example.com")
+    captured: dict[str, str] = {}
+
+    async def fake_bytedance_execute(
+        self: object,
+        *,
+        request: object,
+        provider_model: str,
+        routing_mode: str,
+    ) -> ImageExecutionResult:
+        del self, provider_model, routing_mode
+        request_payload = cast(Any, request)
+        captured["size"] = str(request_payload.tool_options["size"])
+        return ImageExecutionResult(
+            output_assets=[ExecutionAsset(url="https://cdn.example.com/background-fallback.png", role="output")],
+            provider="bytedance",
+            provider_model="doubao-seedream-4-0-250828",
+            routing_mode="primary",
+            cost=0.03,
+            image_count=1,
+            resolution=captured["size"],
+        )
+
+    monkeypatch.setattr(
+        "app.services.providers.bytedance_image_provider.ByteDanceImageProvider.execute",
+        fake_bytedance_execute,
+    )
+
+    with client.stream(
+        "POST",
+        "/api/v1/tools/background-remover/execute",
+        headers={"Authorization": f"Bearer {token}"},
+        json=_image_request(),
+    ) as response:
+        assert response.status_code == 200
+        events = _parse_sse_lines(list(response.iter_lines()))
+
+    assert [event for event, _ in events] == ["start", "done"]
+    assert captured["size"] == "2048x2048"
+
+
+def test_execute_background_remover_experiment_retries_bytedance_download_timeout(
+    client: TestClient,
+    monkeypatch: MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "EXPERIMENT_ALL_IMAGE_TOOLS_WITH_BYTEDANCE", True)
+    token = _register_and_get_token(client, email="bd-background-retry@example.com")
+    calls = {"count": 0}
+
+    async def fake_sleep(_: float) -> None:
+        return None
+
+    async def flaky_bytedance_execute(
+        self: object,
+        *,
+        request: object,
+        provider_model: str,
+        routing_mode: str,
+    ) -> ImageExecutionResult:
+        del self, request, provider_model, routing_mode
+        calls["count"] += 1
+        if calls["count"] == 1:
+            raise ProviderExecutionError(
+                '{"error":{"code":"InvalidParameter","message":"Timeout while downloading '
+                'url=http://103.183.3.74/api/v1/public-assets/demo.png"}}'
+            )
+        return ImageExecutionResult(
+            output_assets=[ExecutionAsset(url="https://cdn.example.com/background-retry.png", role="output")],
+            provider="bytedance",
+            provider_model="doubao-seedream-4-0-250828",
+            routing_mode="primary",
+            cost=0.03,
+            image_count=1,
+            resolution="960x960",
+        )
+
+    monkeypatch.setattr("app.services.tool_service.asyncio.sleep", fake_sleep)
+    monkeypatch.setattr(
+        "app.services.providers.bytedance_image_provider.ByteDanceImageProvider.execute",
+        flaky_bytedance_execute,
+    )
+
+    payload = _image_request()
+    cast(dict[str, object], payload["input"])["input_asset"] = {
+        "url": "https://example.com/input-small.png",
+        "mime_type": "image/png",
+        "filename": "input-small.png",
+        "width": 400,
+        "height": 400,
+    }
+
+    with client.stream(
+        "POST",
+        "/api/v1/tools/background-remover/execute",
+        headers={"Authorization": f"Bearer {token}"},
+        json=payload,
+    ) as response:
+        assert response.status_code == 200
+        events = _parse_sse_lines(list(response.iter_lines()))
+
+    assert [event for event, _ in events] == ["start", "done"]
+    assert calls["count"] == 2
+
+
+def test_execute_image_upscaler_uses_bytedance_in_experiment_mode(
+    client: TestClient,
+    monkeypatch: MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "EXPERIMENT_ALL_IMAGE_TOOLS_WITH_BYTEDANCE", True)
+    token = _register_and_get_token(client, email="bd-upscaler@example.com")
+    captured: dict[str, str] = {}
+
+    async def fake_bytedance_execute(
+        self: object,
+        *,
+        request: object,
+        provider_model: str,
+        routing_mode: str,
+    ) -> ImageExecutionResult:
+        del self
+        request_payload = cast(Any, request)
+        captured["prompt"] = str(request_payload.prompt)
+        captured["size"] = str(request_payload.tool_options["size"])
+        return ImageExecutionResult(
+            output_assets=[ExecutionAsset(url="https://cdn.example.com/upscaled-bd.png", role="output")],
+            provider="bytedance",
+            provider_model=provider_model,
+            routing_mode=cast(Any, routing_mode),
+            cost=0.04,
+            image_count=1,
+            resolution=captured["size"],
+        )
+
+    monkeypatch.setattr(
+        "app.services.providers.bytedance_image_provider.ByteDanceImageProvider.execute",
+        fake_bytedance_execute,
+    )
+
+    payload = _image_request(tool_options={"scale": 4})
+    cast(dict[str, object], payload["input"])["input_asset"] = {
+        "url": "https://example.com/input.png",
+        "mime_type": "image/png",
+        "filename": "input.png",
+        "width": 512,
+        "height": 256,
+    }
+
+    with client.stream(
+        "POST",
+        "/api/v1/tools/image-upscaler/execute",
+        headers={"Authorization": f"Bearer {token}"},
+        json=payload,
+    ) as response:
+        assert response.status_code == 200
+        events = _parse_sse_lines(list(response.iter_lines()))
+
+    assert [event for event, _ in events] == ["start", "done"]
+    done_event = events[-1][1]
+    assert cast(dict[str, object], done_event["provider_trace"])["provider"] == "bytedance"
+    assert "Enhance clarity and sharpness" in captured["prompt"]
+    assert "approximate 4x upscale" in captured["prompt"]
+    assert captured["size"] == "2048x1024"
+
+
+def test_execute_image_tool_experiment_disables_fallback(
+    client: TestClient,
+    monkeypatch: MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "EXPERIMENT_ALL_IMAGE_TOOLS_WITH_BYTEDANCE", True)
+    token = _register_and_get_token(client, email="bd-no-fallback@example.com")
+    captured: dict[str, str] = {}
+
+    async def unexpected_helper(self: object, **_: object) -> object:
+        del self
+        raise AssertionError("magic-eraser should not invoke the prompt helper in experiment mode")
+
+    async def fail_bytedance(
+        self: object,
+        *,
+        request: object,
+        provider_model: str,
+        routing_mode: str,
+    ) -> ImageExecutionResult:
+        del self
+        request_payload = cast(Any, request)
+        captured["prompt"] = str(request_payload.prompt)
+        captured["size"] = str(request_payload.tool_options["size"])
+        del provider_model, routing_mode
+        raise ProviderNotConfiguredError("BYTEDANCE_IMAGE_API_KEY is not configured")
+
+    async def unexpected_fal_execute(self: object, **_: object) -> ImageExecutionResult:
+        del self
+        raise AssertionError("fal fallback should be disabled in bytedance-all experiment mode")
+
+    monkeypatch.setattr(
+        "app.services.providers.llm_helper_provider.LLMHelperProvider.rewrite_prompt",
+        unexpected_helper,
+    )
+    monkeypatch.setattr(
+        "app.services.providers.bytedance_image_provider.ByteDanceImageProvider.execute",
+        fail_bytedance,
+    )
+    monkeypatch.setattr(
+        "app.services.providers.fal_image_provider.FalImageProvider.execute",
+        unexpected_fal_execute,
+    )
+
+    with client.stream(
+        "POST",
+        "/api/v1/tools/magic-eraser/execute",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "input": {
+                "input_asset": {
+                    "url": "https://example.com/magic-eraser-input.png",
+                    "mime_type": "image/png",
+                    "filename": "magic-eraser-input.png",
+                    "width": 1024,
+                    "height": 1536,
+                },
+                "prompt": "Remove the coffee cup",
+                "tool_options": {},
+            }
+        },
+    ) as response:
+        assert response.status_code == 200
+        events = _parse_sse_lines(list(response.iter_lines()))
+
+    assert [event for event, _ in events] == ["start", "error"]
+    assert "Remove only the user-specified target person or object from the image." in captured["prompt"]
+    assert "Target to remove: Remove the coffee cup" in captured["prompt"]
+    assert captured["size"] == "1024x1536"
+    assert events[-1][1]["code"] == "IMAGE_PROVIDER_FAILED"
+    assert events[-1][1]["message"] == "BYTEDANCE_IMAGE_API_KEY is not configured"
 
 
 def test_usage_list_after_image_execution(client: TestClient, monkeypatch: MonkeyPatch) -> None:

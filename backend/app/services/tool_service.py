@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import time
 from collections.abc import AsyncGenerator
+from copy import deepcopy
 from datetime import UTC, datetime
-from math import ceil
+from math import ceil, sqrt
 from typing import Any, cast
 
 import structlog
@@ -42,6 +44,57 @@ from app.services.public_asset_service import PublicAssetService
 from app.services.sse import encode_sse_event
 
 logger = structlog.get_logger()
+
+_BYTEDANCE_EXPERIMENT_MODEL = "doubao-seedream-4-0-250828"
+_ALL_IMAGE_TOOL_SLUGS = frozenset(
+    {
+        "background-remover",
+        "image-upscaler",
+        "magic-eraser",
+        "change-background",
+        "watermark-remover",
+    }
+)
+_EXPERIMENTAL_BACKGROUND_REMOVER_PROMPT = (
+    "Isolate the main subject from the original background. Remove only the background and keep the subject unchanged. "
+    "Preserve the subject identity, pose, proportions, framing, colors, materials, textures, logos, labels, "
+    "and all readable text. "
+    "Preserve difficult boundaries and fine details including hair strands, fur, eyelashes, soft shadows, "
+    "semi-transparent or transparent areas, reflections, thin lines, handles, holes, lace, glass edges, "
+    "and glossy contours. "
+    "Keep the full subject complete, including all attached accessories and thin extensions such as straps, "
+    "handles, cords, ribbons, loops, and dangling parts. Never truncate or omit connected subject parts. "
+    "Do not redraw, beautify, relight, restyle, crop, duplicate, deform, or invent any part of the subject. "
+    "Place the isolated subject on a seamless, uniform pure white or very light neutral studio background with natural "
+    "edge separation and a polished ecommerce cutout look. "
+    "Do not add borders, frames, paper textures, decorative backdrops, props, surfaces, or extra objects."
+)
+_EXPERIMENTAL_UPSCALER_PROMPT = (
+    "Enhance clarity and sharpness, preserve the original composition, subject identity, colors, "
+    "and style, and improve fine details naturally without adding new objects or changing framing."
+)
+_EXPERIMENTAL_UPSCALER_DEFAULT_SIZE_BY_SCALE = {2: "1536x1536", 4: "2048x2048"}
+_EXPERIMENTAL_BACKGROUND_REMOVER_FALLBACK_SIZE = "2048x2048"
+_EXPERIMENTAL_BACKGROUND_REMOVER_MIN_LONG_EDGE = 2048
+_EXPERIMENTAL_BACKGROUND_REMOVER_MIN_SHORT_EDGE = 1152
+_BYTEDANCE_MIN_PIXELS = 921_600
+_BYTEDANCE_MIN_DIMENSION = 512
+_BYTEDANCE_MAX_DIMENSION = 4096
+_BYTEDANCE_SIZE_STEP = 64
+_BYTEDANCE_TRANSIENT_RETRY_ATTEMPTS = 2
+_BYTEDANCE_TRANSIENT_RETRY_DELAY_SECONDS = 1.0
+_EXPERIMENTAL_BACKGROUND_REMOVER_OPTIMIZE_PROMPT_OPTIONS = {"mode": "standard"}
+_STRICT_MAGIC_ERASER_PROMPT = (
+    "Remove only the user-specified target person or object from the image. "
+    "Keep every other visible person, object, background element, readable text, logo, material, color, "
+    "lighting detail, shadow, reflection, perspective, framing, and composition unchanged. "
+    "Do not crop, zoom, reframe, resize, rotate, redraw, relight, recolor, restyle, beautify, erase extra "
+    "content, duplicate subjects, or invent new objects. "
+    "Reconstruct only the area previously occupied by the removed target by extending the immediately surrounding "
+    "original scene, structures, and textures so the edit remains local and natural."
+)
+_MAGIC_ERASER_FALLBACK_SIZE = "1536x1536"
+_MAGIC_ERASER_OPTIMIZE_PROMPT_OPTIONS = {"mode": "standard"}
 
 IMAGE_TOOL_DEFINITIONS: tuple[dict[str, Any], ...] = (
     {
@@ -133,8 +186,8 @@ IMAGE_TOOL_DEFINITIONS: tuple[dict[str, Any], ...] = (
                 "primary_model": "doubao-seedream-4-0-250828",
                 "fallback_provider": "fal",
                 "fallback_model": "fal-ai/bytedance/seedream/v5/lite/edit",
-                "helper_enabled": True,
-                "default_prompt": "Remove the unwanted object and reconstruct the scene naturally.",
+                "helper_enabled": False,
+                "default_prompt": _STRICT_MAGIC_ERASER_PROMPT,
                 "default_tool_options": {"output_format": "png"},
             },
         },
@@ -143,8 +196,7 @@ IMAGE_TOOL_DEFINITIONS: tuple[dict[str, Any], ...] = (
         "slug": "change-background",
         "name": "Change Background",
         "description": (
-            "Swap backgrounds for product photography and polished marketing images "
-            "without rebuilding the subject."
+            "Swap backgrounds for product photography and polished marketing images without rebuilding the subject."
         ),
         "category": "image",
         "sort_order": 4,
@@ -600,34 +652,57 @@ class ToolService:
                 request=request,
                 request_base_url=request_base_url,
             )
-            try:
-                return await provider.execute(
-                    request=prepared_request,
-                    provider_model=provider_model,
-                    routing_mode=routing_mode,
-                )
-            except ProviderNotConfiguredError as exc:
-                attempt_errors.append((provider_name, exc))
-                last_error = exc
-                logger.warning(
-                    "image_provider_not_configured",
-                    level="warning",
-                    tool_slug=tool_slug,
-                    provider=provider_name,
-                    routing_mode=routing_mode,
-                    error=str(exc),
-                )
-            except ProviderExecutionError as exc:
-                attempt_errors.append((provider_name, exc))
-                last_error = exc
-                logger.warning(
-                    "image_provider_failed",
-                    level="warning",
-                    tool_slug=tool_slug,
-                    provider=provider_name,
-                    routing_mode=routing_mode,
-                    error=str(exc),
-                )
+            max_provider_attempts = self._max_provider_attempts(provider_name)
+            for provider_attempt in range(1, max_provider_attempts + 1):
+                try:
+                    return await provider.execute(
+                        request=prepared_request,
+                        provider_model=provider_model,
+                        routing_mode=routing_mode,
+                    )
+                except ProviderNotConfiguredError as exc:
+                    attempt_errors.append((provider_name, exc))
+                    last_error = exc
+                    logger.warning(
+                        "image_provider_not_configured",
+                        level="warning",
+                        tool_slug=tool_slug,
+                        provider=provider_name,
+                        routing_mode=routing_mode,
+                        error=str(exc),
+                    )
+                    break
+                except ProviderExecutionError as exc:
+                    retryable = self._should_retry_provider_execution_error(
+                        provider_name=provider_name,
+                        error=exc,
+                    )
+                    if retryable and provider_attempt < max_provider_attempts:
+                        logger.warning(
+                            "image_provider_retrying",
+                            level="warning",
+                            tool_slug=tool_slug,
+                            provider=provider_name,
+                            routing_mode=routing_mode,
+                            provider_attempt=provider_attempt,
+                            max_provider_attempts=max_provider_attempts,
+                            retry_delay_seconds=_BYTEDANCE_TRANSIENT_RETRY_DELAY_SECONDS,
+                            error=str(exc),
+                        )
+                        await asyncio.sleep(_BYTEDANCE_TRANSIENT_RETRY_DELAY_SECONDS)
+                        continue
+
+                    attempt_errors.append((provider_name, exc))
+                    last_error = exc
+                    logger.warning(
+                        "image_provider_failed",
+                        level="warning",
+                        tool_slug=tool_slug,
+                        provider=provider_name,
+                        routing_mode=routing_mode,
+                        error=str(exc),
+                    )
+                    break
 
         if last_error is not None:
             raise ProviderExecutionError(
@@ -680,7 +755,7 @@ class ToolService:
         prompt = payload.input.prompt or cast(str | None, execution_config.get("default_prompt"))
         tool_options = cast(dict[str, Any], execution_config.get("default_tool_options", {})).copy()
         tool_options.update(payload.input.tool_options)
-        return ImageExecutionRequest(
+        request = ImageExecutionRequest(
             tool_slug=tool.slug,
             prompt=prompt,
             negative_prompt=payload.input.negative_prompt,
@@ -708,6 +783,11 @@ class ToolService:
             ),
             tool_options=tool_options,
         )
+        return self._adapt_image_request_for_tool(
+            tool=tool,
+            request=request,
+            user_prompt=payload.input.prompt,
+        )
 
     def _prepare_image_request_for_provider(
         self,
@@ -731,7 +811,7 @@ class ToolService:
             if request.mask_asset is not None
             else None
         )
-        return ImageExecutionRequest(
+        prepared_request = ImageExecutionRequest(
             tool_slug=request.tool_slug,
             prompt=request.prompt,
             negative_prompt=request.negative_prompt,
@@ -739,6 +819,7 @@ class ToolService:
             mask_asset=mask_asset,
             tool_options=request.tool_options,
         )
+        return self._adapt_bytedance_request_for_tool(request=prepared_request)
 
     def _summarize_image_routing_failure(
         self,
@@ -775,6 +856,222 @@ class ToolService:
 
         joined = "; ".join(f"{provider_name}: {error}" for provider_name, error in attempt_errors)
         return joined
+
+    def _adapt_image_request_for_tool(
+        self,
+        *,
+        tool: Tool,
+        request: ImageExecutionRequest,
+        user_prompt: str | None,
+    ) -> ImageExecutionRequest:
+        if tool.slug == "magic-eraser":
+            return ImageExecutionRequest(
+                tool_slug=request.tool_slug,
+                prompt=self._compose_magic_eraser_prompt(
+                    user_prompt=user_prompt,
+                    has_mask=request.mask_asset is not None,
+                ),
+                negative_prompt=request.negative_prompt,
+                input_asset=request.input_asset,
+                mask_asset=request.mask_asset,
+                tool_options=request.tool_options,
+            )
+
+        if not self._is_all_image_tools_bytedance_experiment_enabled(tool):
+            return request
+
+        if tool.slug == "background-remover":
+            tool_options = request.tool_options.copy()
+            tool_options["size"] = self._resolve_bytedance_background_remover_size(input_asset=request.input_asset)
+            tool_options["optimize_prompt_options"] = deepcopy(_EXPERIMENTAL_BACKGROUND_REMOVER_OPTIMIZE_PROMPT_OPTIONS)
+            return ImageExecutionRequest(
+                tool_slug=request.tool_slug,
+                prompt=self._compose_experimental_background_prompt(request.prompt),
+                negative_prompt=request.negative_prompt,
+                input_asset=request.input_asset,
+                mask_asset=request.mask_asset,
+                tool_options=tool_options,
+            )
+
+        if tool.slug == "image-upscaler":
+            tool_options = request.tool_options.copy()
+            scale = self._coerce_upscale_scale(tool_options.get("scale"))
+            tool_options["size"] = self._resolve_bytedance_size(
+                input_asset=request.input_asset,
+                scale=scale,
+                fallback_size=_EXPERIMENTAL_UPSCALER_DEFAULT_SIZE_BY_SCALE.get(scale, "1536x1536"),
+            )
+            return ImageExecutionRequest(
+                tool_slug=request.tool_slug,
+                prompt=self._compose_experimental_upscaler_prompt(request.prompt, scale=scale),
+                negative_prompt=request.negative_prompt,
+                input_asset=request.input_asset,
+                mask_asset=request.mask_asset,
+                tool_options=tool_options,
+            )
+
+        return request
+
+    def _adapt_bytedance_request_for_tool(
+        self,
+        *,
+        request: ImageExecutionRequest,
+    ) -> ImageExecutionRequest:
+        if request.tool_slug != "magic-eraser":
+            return request
+
+        tool_options = request.tool_options.copy()
+        if "size" not in tool_options:
+            tool_options["size"] = self._resolve_bytedance_size(
+                input_asset=request.input_asset,
+                fallback_size=_MAGIC_ERASER_FALLBACK_SIZE,
+            )
+        if "optimize_prompt_options" not in tool_options:
+            tool_options["optimize_prompt_options"] = deepcopy(_MAGIC_ERASER_OPTIMIZE_PROMPT_OPTIONS)
+
+        return ImageExecutionRequest(
+            tool_slug=request.tool_slug,
+            prompt=request.prompt,
+            negative_prompt=request.negative_prompt,
+            input_asset=request.input_asset,
+            mask_asset=request.mask_asset,
+            tool_options=tool_options,
+        )
+
+    @staticmethod
+    def _compose_experimental_background_prompt(prompt: str | None) -> str:
+        if not prompt:
+            return _EXPERIMENTAL_BACKGROUND_REMOVER_PROMPT
+        return f"{_EXPERIMENTAL_BACKGROUND_REMOVER_PROMPT} Additional instruction: {prompt}"
+
+    @staticmethod
+    def _compose_magic_eraser_prompt(*, user_prompt: str | None, has_mask: bool) -> str:
+        normalized_prompt = (user_prompt or "").strip()
+        prompt_parts = [_STRICT_MAGIC_ERASER_PROMPT]
+        if has_mask:
+            prompt_parts.append(
+                "Restrict all edits strictly to the masked region. Do not modify pixels outside the mask."
+            )
+        if normalized_prompt:
+            prompt_parts.append(f"Target to remove: {normalized_prompt}")
+        elif has_mask:
+            prompt_parts.append("Target to remove: only the content inside the masked region.")
+        return " ".join(prompt_parts)
+
+    @staticmethod
+    def _compose_experimental_upscaler_prompt(prompt: str | None, *, scale: int) -> str:
+        base_prompt = (
+            f"{_EXPERIMENTAL_UPSCALER_PROMPT} Target an output that feels like an approximate {scale}x upscale."
+        )
+        if not prompt:
+            return base_prompt
+        return f"{base_prompt} Additional instruction: {prompt}"
+
+    @staticmethod
+    def _coerce_upscale_scale(value: Any) -> int:
+        if value in {2, 4}:
+            return cast(int, value)
+        return 2
+
+    def _resolve_bytedance_size(
+        self,
+        *,
+        input_asset: ExecutionAsset,
+        fallback_size: str,
+        scale: int = 1,
+    ) -> str:
+        if input_asset.width is None or input_asset.height is None:
+            return fallback_size
+
+        return self._normalize_bytedance_size(
+            width=input_asset.width * scale,
+            height=input_asset.height * scale,
+        )
+
+    def _resolve_bytedance_background_remover_size(
+        self,
+        *,
+        input_asset: ExecutionAsset,
+    ) -> str:
+        if input_asset.width is None or input_asset.height is None:
+            return _EXPERIMENTAL_BACKGROUND_REMOVER_FALLBACK_SIZE
+
+        return self._normalize_bytedance_quality_size(
+            width=input_asset.width,
+            height=input_asset.height,
+            min_long_edge=_EXPERIMENTAL_BACKGROUND_REMOVER_MIN_LONG_EDGE,
+            min_short_edge=_EXPERIMENTAL_BACKGROUND_REMOVER_MIN_SHORT_EDGE,
+        )
+
+    @staticmethod
+    def _normalize_bytedance_size(*, width: int, height: int) -> str:
+        normalized_width = ToolService._normalize_bytedance_dimension(width)
+        normalized_height = ToolService._normalize_bytedance_dimension(height)
+
+        pixels = normalized_width * normalized_height
+        if pixels < _BYTEDANCE_MIN_PIXELS:
+            scale = sqrt(_BYTEDANCE_MIN_PIXELS / pixels)
+            normalized_width = ToolService._normalize_bytedance_dimension(normalized_width * scale)
+            normalized_height = ToolService._normalize_bytedance_dimension(normalized_height * scale)
+
+        while normalized_width * normalized_height < _BYTEDANCE_MIN_PIXELS:
+            if normalized_width <= normalized_height and normalized_width < _BYTEDANCE_MAX_DIMENSION:
+                normalized_width = min(_BYTEDANCE_MAX_DIMENSION, normalized_width + _BYTEDANCE_SIZE_STEP)
+                continue
+            if normalized_height < _BYTEDANCE_MAX_DIMENSION:
+                normalized_height = min(_BYTEDANCE_MAX_DIMENSION, normalized_height + _BYTEDANCE_SIZE_STEP)
+                continue
+            break
+
+        return f"{normalized_width}x{normalized_height}"
+
+    @staticmethod
+    def _normalize_bytedance_quality_size(
+        *,
+        width: int,
+        height: int,
+        min_long_edge: int,
+        min_short_edge: int,
+    ) -> str:
+        long_edge = max(width, height)
+        short_edge = min(width, height)
+        scale = max(min_long_edge / long_edge, min_short_edge / short_edge, 1.0)
+
+        scaled_width = width * scale
+        scaled_height = height * scale
+        max_scaled_edge = max(scaled_width, scaled_height)
+        if max_scaled_edge > _BYTEDANCE_MAX_DIMENSION:
+            scale_down = _BYTEDANCE_MAX_DIMENSION / max_scaled_edge
+            scaled_width *= scale_down
+            scaled_height *= scale_down
+
+        normalized_width = ToolService._normalize_bytedance_dimension(scaled_width)
+        normalized_height = ToolService._normalize_bytedance_dimension(scaled_height)
+        return f"{normalized_width}x{normalized_height}"
+
+    @staticmethod
+    def _normalize_bytedance_dimension(value: float) -> int:
+        clamped = max(_BYTEDANCE_MIN_DIMENSION, min(_BYTEDANCE_MAX_DIMENSION, value))
+        rounded_up = int(ceil(clamped / _BYTEDANCE_SIZE_STEP) * _BYTEDANCE_SIZE_STEP)
+        return max(_BYTEDANCE_MIN_DIMENSION, min(_BYTEDANCE_MAX_DIMENSION, rounded_up))
+
+    @staticmethod
+    def _max_provider_attempts(provider_name: ProviderName) -> int:
+        if provider_name == "bytedance":
+            return _BYTEDANCE_TRANSIENT_RETRY_ATTEMPTS
+        return 1
+
+    @staticmethod
+    def _should_retry_provider_execution_error(
+        *,
+        provider_name: ProviderName,
+        error: ProviderExecutionError,
+    ) -> bool:
+        if provider_name != "bytedance":
+            return False
+
+        message = str(error).lower()
+        return "timeout while downloading url=" in message
 
     def _resolve_image_provider(self, provider_name: ProviderName) -> FalImageProvider | ByteDanceImageProvider:
         if provider_name == "fal":
@@ -827,9 +1124,64 @@ class ToolService:
     def _estimate_tokens(text: str) -> int:
         return max(1, ceil(len(text) / 4))
 
-    @staticmethod
-    def _get_execution_config(tool: Tool) -> dict[str, Any]:
-        execution = tool.config.get("execution")
+    def _get_effective_tool_config(self, tool: Tool) -> dict[str, Any]:
+        config = deepcopy(tool.config)
+        if not isinstance(config, dict):
+            return {}
+
+        if not self._is_all_image_tools_bytedance_experiment_enabled(tool):
+            return config
+
+        execution = config.get("execution")
+        if not isinstance(execution, dict):
+            execution = {}
+
+        execution.update(
+            {
+                "primary_provider": "bytedance",
+                "primary_model": _BYTEDANCE_EXPERIMENT_MODEL,
+                "fallback_provider": None,
+                "fallback_model": None,
+            }
+        )
+
+        if tool.slug == "background-remover":
+            execution.update(
+                {
+                    "helper_enabled": False,
+                    "default_prompt": _EXPERIMENTAL_BACKGROUND_REMOVER_PROMPT,
+                    "default_tool_options": {
+                        "output_format": "png",
+                        "optimize_prompt_options": deepcopy(_EXPERIMENTAL_BACKGROUND_REMOVER_OPTIMIZE_PROMPT_OPTIONS),
+                    },
+                }
+            )
+        elif tool.slug == "image-upscaler":
+            execution.update(
+                {
+                    "helper_enabled": False,
+                    "default_prompt": self._compose_experimental_upscaler_prompt(None, scale=2),
+                    "default_tool_options": {"scale": 2},
+                }
+            )
+        elif tool.slug == "magic-eraser":
+            execution.update(
+                {
+                    "helper_enabled": False,
+                    "default_prompt": _STRICT_MAGIC_ERASER_PROMPT,
+                    "default_tool_options": {"output_format": "png"},
+                }
+            )
+
+        config["execution"] = execution
+        config["default_model"] = _BYTEDANCE_EXPERIMENT_MODEL
+        return config
+
+    def _is_all_image_tools_bytedance_experiment_enabled(self, tool: Tool) -> bool:
+        return settings.EXPERIMENT_ALL_IMAGE_TOOLS_WITH_BYTEDANCE and tool.slug in _ALL_IMAGE_TOOL_SLUGS
+
+    def _get_execution_config(self, tool: Tool) -> dict[str, Any]:
+        execution = self._get_effective_tool_config(tool).get("execution")
         if isinstance(execution, dict):
             return execution
         return {}
@@ -846,8 +1198,8 @@ class ToolService:
             sort_order=tool.sort_order,
         )
 
-    @staticmethod
-    def _to_detail(tool: Tool) -> ToolDetail:
+    def _to_detail(self, tool: Tool) -> ToolDetail:
+        effective_config = self._get_effective_tool_config(tool)
         return ToolDetail(
             slug=tool.slug,
             name=tool.name,
@@ -856,8 +1208,8 @@ class ToolService:
             mode=str(tool.config.get("mode", "text")),
             is_active=tool.is_active,
             sort_order=tool.sort_order,
-            input_schema=cast(dict[str, Any], tool.config.get("input_schema", {})),
-            default_model=str(tool.config.get("default_model", settings.DEFAULT_MODEL)),
+            input_schema=cast(dict[str, Any], effective_config.get("input_schema", {})),
+            default_model=str(effective_config.get("default_model", settings.DEFAULT_MODEL)),
         )
 
     @staticmethod

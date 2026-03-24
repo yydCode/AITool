@@ -100,6 +100,12 @@ def _png_data_url(
     return f"data:image/png;base64,{encoded}"
 
 
+def _data_url_from_bytes(payload: bytes, *, mime_type: str = "image/png") -> str:
+    """把任意字节负载包装成 data URL, 用于覆盖大体积本地上传场景。"""
+    encoded = base64.b64encode(payload).decode("ascii")
+    return f"data:{mime_type};base64,{encoded}"
+
+
 def test_tools_list_and_detail(client: TestClient) -> None:
     response = client.get("/api/v1/tools")
     assert response.status_code == 200
@@ -540,6 +546,70 @@ def test_execute_bytedance_promotes_data_url_to_public_asset(
     assert asset_response.status_code == 200
     assert asset_response.content == b"hello"
     assert asset_response.headers["content-type"].startswith("image/png")
+
+
+def test_execute_magic_eraser_accepts_large_data_url_input(
+    client: TestClient,
+    monkeypatch: MonkeyPatch,
+) -> None:
+    token = _register_and_get_token(client, email="large-data-url@example.com")
+    monkeypatch.setattr(settings, "PUBLIC_ASSET_BASE_URL", None)
+    captured: dict[str, str] = {}
+
+    async def fake_bytedance_execute(
+        self: object,
+        *,
+        request: object,
+        provider_model: str,
+        routing_mode: str,
+    ) -> ImageExecutionResult:
+        del self, provider_model, routing_mode
+        request_payload = cast(Any, request)
+        captured["input_url"] = str(request_payload.input_asset.url)
+        return ImageExecutionResult(
+            output_assets=[ExecutionAsset(url="https://cdn.example.com/large-data-url.png", role="output")],
+            provider="bytedance",
+            provider_model="doubao-seedream-4-0-250828",
+            routing_mode="primary",
+            cost=0.05,
+            image_count=1,
+            resolution=None,
+        )
+
+    monkeypatch.setattr(
+        "app.services.providers.bytedance_image_provider.ByteDanceImageProvider.execute",
+        fake_bytedance_execute,
+    )
+
+    # 这里故意构造一个超过旧版 250000 字符上限的 data URL,
+    # 用来锁住“本地大图上传不能在 schema 层直接 422”这个回归问题。
+    large_data_url = _data_url_from_bytes(b"x" * 200_000)
+    assert len(large_data_url) > 250_000
+
+    payload = {
+        "input": {
+            "prompt": "Remove the selected subject only",
+            "input_asset": {
+                "url": large_data_url,
+                "mime_type": "image/png",
+                "filename": "large-upload.png",
+                "width": 2048,
+                "height": 1365,
+            },
+        }
+    }
+
+    with client.stream(
+        "POST",
+        "/api/v1/tools/magic-eraser/execute",
+        headers={"Authorization": f"Bearer {token}"},
+        json=payload,
+    ) as response:
+        assert response.status_code == 200
+        events = _parse_sse_lines(list(response.iter_lines()))
+
+    assert [event for event, _ in events] == ["start", "done"]
+    assert captured["input_url"] == large_data_url
 
 
 def test_execute_bytedance_keeps_data_url_for_local_base_url(

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { env } from "@/config/env";
-import { getStoredToken } from "@/lib/auth-storage";
+import { clearStoredAuth, getStoredToken } from "@/lib/auth-storage";
 import {
   SSEDoneEvent,
   SSEErrorEvent,
@@ -95,6 +95,22 @@ export function useToolExecution(toolSlug: string, messages: ToolExecutionMessag
       }
 
       if (!response.ok || !response.body) {
+        /**
+         * 工具执行返回 401 时，最常见原因是浏览器里残留了失效 token。
+         *
+         * 这里主动清理本地登录态，避免用户继续带着无效 Bearer token 重试，
+         * 并统一回到“请重新登录”的提示，而不是只看到生硬的 401 状态码。
+         */
+        if (response.status === 401) {
+          clearStoredAuth();
+          setState((prev) => ({
+            ...prev,
+            isStreaming: false,
+            error: messages.loginRequired,
+          }));
+          return;
+        }
+
         setState((prev) => ({
           ...prev,
           isStreaming: false,

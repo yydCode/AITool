@@ -71,15 +71,15 @@ export function getToolWorkspaceCopy(locale: Locale, slug: string): ToolWorkspac
       return {
         fileLabel: zh ? "上传需要消除元素的图片" : "Upload the image to clean up",
         fileHint: zh
-          ? "请明确描述要移除的目标，并注明其他人物、背景和构图保持原图不变。"
-          : "Be explicit about what should be removed, and state that the rest of the people, background, and framing should stay unchanged.",
+          ? "上传后可通过涂抹或框选锁定消除范围，再用提示词说明要移除的目标，并约束其他区域保持原图不变。"
+          : "After upload, use brush or box selection to lock the erase area, then describe the target to remove while keeping the rest of the image unchanged.",
         promptLabel: zh ? "移除说明" : "Removal instruction",
         promptPlaceholder: zh
-          ? "例如：移除画面左侧穿白色衣服的人，其他人物、桌面、背景、光线和构图保持不变。"
-          : "Example: remove the person in white on the left, while keeping the other people, table, background, lighting, and framing unchanged.",
+          ? "例如：移除画面左侧穿白色衣服的人；如果已做涂抹或框选，只处理选区内目标，其他人物、桌面、背景、光线和构图保持不变。"
+          : "Example: remove the person in white on the left; if a brush or box mask is already set, only edit that selected region and keep the other people, table, background, lighting, and framing unchanged.",
         promptHint: zh
-          ? "尽量写清目标的位置、外观和“其他区域保持原图不变”的约束。"
-          : "Include the target's position, appearance, and a clear constraint that everything else should remain unchanged.",
+          ? "建议先框出大致范围，再用涂抹补齐细节边缘；提示词里继续写清目标位置、外观和“其他区域保持原图不变”。"
+          : "Use a box for the rough area first, then refine edges with the brush. In the prompt, still describe the target position and that everything else must remain unchanged.",
         resultTitle: zh ? "局部移除结果" : "Localized removal result",
         resultEmpty: zh
           ? "执行后会在这里显示只针对目标区域做处理、尽量保持原构图的结果图。"

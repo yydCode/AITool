@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
+from io import BytesIO
 from pathlib import Path
 from typing import Any, cast
 from urllib.parse import urlparse
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image, ImageDraw
 from pytest import MonkeyPatch
 from sqlalchemy import select
 
@@ -76,6 +79,25 @@ def _image_request(prompt: str | None = None, tool_options: dict[str, Any] | Non
     if prompt is not None:
         cast(dict[str, object], payload["input"])["prompt"] = prompt
     return payload
+
+
+def _png_data_url(
+    *,
+    size: tuple[int, int],
+    color: tuple[int, int, int, int] | int,
+    mode: str = "RGBA",
+    rectangle: tuple[int, int, int, int] | None = None,
+    rectangle_fill: tuple[int, int, int, int] | int | None = None,
+) -> str:
+    image = Image.new(mode, size, color)
+    if rectangle is not None and rectangle_fill is not None:
+        drawer = ImageDraw.Draw(image)
+        drawer.rectangle(rectangle, fill=rectangle_fill)
+
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+    encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
+    return f"data:image/png;base64,{encoded}"
 
 
 def test_tools_list_and_detail(client: TestClient) -> None:
@@ -193,7 +215,7 @@ def test_execute_image_tool_falls_back_to_fal(client: TestClient, monkeypatch: M
 
     with client.stream(
         "POST",
-        "/api/v1/tools/magic-eraser/execute",
+        "/api/v1/tools/change-background/execute",
         headers={"Authorization": f"Bearer {token}"},
         json=_image_request(prompt="Remove the coffee cup"),
     ) as response:
@@ -280,7 +302,7 @@ def test_execute_magic_eraser_adds_mask_scope_instruction(
     monkeypatch: MonkeyPatch,
 ) -> None:
     token = _register_and_get_token(client, email="magic-mask@example.com")
-    captured: dict[str, str] = {}
+    captured: dict[str, Any] = {}
 
     async def fake_bytedance_execute(
         self: object,
@@ -292,8 +314,20 @@ def test_execute_magic_eraser_adds_mask_scope_instruction(
         del self, provider_model, routing_mode
         request_payload = cast(Any, request)
         captured["prompt"] = str(request_payload.prompt)
+        captured["mask_asset"] = request_payload.mask_asset
+        captured["width"] = request_payload.input_asset.width
+        captured["height"] = request_payload.input_asset.height
+        cropped_size = (
+            cast(int, request_payload.input_asset.width),
+            cast(int, request_payload.input_asset.height),
+        )
         return ImageExecutionResult(
-            output_assets=[ExecutionAsset(url="https://cdn.example.com/magic-eraser-mask.png", role="output")],
+            output_assets=[
+                ExecutionAsset(
+                    url=_png_data_url(size=cropped_size, color=(255, 80, 80, 255)),
+                    role="output",
+                )
+            ],
             provider="bytedance",
             provider_model="doubao-seedream-4-0-250828",
             routing_mode="primary",
@@ -308,10 +342,25 @@ def test_execute_magic_eraser_adds_mask_scope_instruction(
     )
 
     payload = _image_request(prompt="Remove the person wearing white clothes")
+    cast(dict[str, object], payload["input"])["input_asset"] = {
+        "url": _png_data_url(size=(200, 200), color=(240, 240, 240, 255)),
+        "mime_type": "image/png",
+        "filename": "magic-eraser-input.png",
+        "width": 200,
+        "height": 200,
+    }
     cast(dict[str, object], payload["input"])["mask_asset"] = {
-        "url": "https://example.com/mask.png",
+        "url": _png_data_url(
+            size=(200, 200),
+            color=0,
+            mode="L",
+            rectangle=(70, 50, 130, 140),
+            rectangle_fill=255,
+        ),
         "mime_type": "image/png",
         "filename": "mask.png",
+        "width": 200,
+        "height": 200,
     }
 
     with client.stream(
@@ -327,6 +376,10 @@ def test_execute_magic_eraser_adds_mask_scope_instruction(
     assert (
         "Restrict all edits strictly to the masked region. Do not modify pixels outside the mask." in captured["prompt"]
     )
+    assert captured["mask_asset"] is None
+    assert captured["width"] < 200
+    assert captured["height"] < 200
+    assert cast(dict[str, object], events[-1][1]["provider_trace"])["provider"] == "bytedance"
 
 
 @pytest.mark.parametrize(

@@ -27,6 +27,10 @@ from app.schemas.common import (
 )
 from app.schemas.tool import ToolDetail, ToolExecuteRequest, ToolSummary
 from app.services.llm_service import LLMService, ModelUnavailableError
+from app.services.magic_eraser_image_service import (
+    MagicEraserCompositePlan,
+    MagicEraserImageService,
+)
 from app.services.providers import (
     ByteDanceImageProvider,
     ExecutionAsset,
@@ -184,8 +188,8 @@ IMAGE_TOOL_DEFINITIONS: tuple[dict[str, Any], ...] = (
             "execution": {
                 "primary_provider": "bytedance",
                 "primary_model": "doubao-seedream-4-0-250828",
-                "fallback_provider": "fal",
-                "fallback_model": "fal-ai/bytedance/seedream/v5/lite/edit",
+                "fallback_provider": None,
+                "fallback_model": None,
                 "helper_enabled": False,
                 "default_prompt": _STRICT_MAGIC_ERASER_PROMPT,
                 "default_tool_options": {"output_format": "png"},
@@ -290,6 +294,7 @@ class ToolService:
         self.fal_provider = FalImageProvider()
         self.bytedance_provider = ByteDanceImageProvider()
         self.llm_helper = LLMHelperProvider(self.llm_service)
+        self.magic_eraser_image_service = MagicEraserImageService()
         self.public_asset_service = PublicAssetService()
 
     async def ensure_bootstrap_tools(self) -> None:
@@ -626,6 +631,13 @@ class ToolService:
     ) -> ImageExecutionResult:
         execution_config = self._get_execution_config(tool)
         tool_slug = tool.slug
+        prepared_request = request
+        composite_plan: MagicEraserCompositePlan | None = None
+        if tool.slug == "magic-eraser" and request.mask_asset is not None:
+            prepared_magic_eraser = await self.magic_eraser_image_service.prepare_local_edit(request)
+            if prepared_magic_eraser is not None:
+                prepared_request, composite_plan = prepared_magic_eraser
+
         attempts: list[tuple[ProviderName, str, RoutingMode]] = []
         attempt_errors: list[tuple[ProviderName, Exception]] = []
         primary_provider = cast(ProviderName, execution_config.get("primary_provider", "fal"))
@@ -647,19 +659,25 @@ class ToolService:
         last_error: Exception | None = None
         for provider_name, provider_model, routing_mode in attempts:
             provider = self._resolve_image_provider(provider_name)
-            prepared_request = self._prepare_image_request_for_provider(
+            provider_request = self._prepare_image_request_for_provider(
                 provider_name=provider_name,
-                request=request,
+                request=prepared_request,
                 request_base_url=request_base_url,
             )
             max_provider_attempts = self._max_provider_attempts(provider_name)
             for provider_attempt in range(1, max_provider_attempts + 1):
                 try:
-                    return await provider.execute(
-                        request=prepared_request,
+                    result = await provider.execute(
+                        request=provider_request,
                         provider_model=provider_model,
                         routing_mode=routing_mode,
                     )
+                    if composite_plan is not None and provider_name == "bytedance":
+                        return await self.magic_eraser_image_service.composite_result(
+                            plan=composite_plan,
+                            provider_result=result,
+                        )
+                    return result
                 except ProviderNotConfiguredError as exc:
                     attempt_errors.append((provider_name, exc))
                     last_error = exc

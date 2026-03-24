@@ -4,11 +4,18 @@ import Image, { type ImageLoaderProps } from "next/image";
 import { Download, ImagePlus, Sparkles } from "lucide-react";
 import { type ChangeEvent, type FormEvent, useState } from "react";
 
+import { MagicEraserMaskEditor } from "@/components/tools/magic-eraser-mask-editor";
 import { getToolStageCopy, getToolStageMedia } from "@/config/tool-media";
 import { getLocaleMessages } from "@/config/marketing";
 import { useToolExecution } from "@/hooks/use-tool-execution";
+import {
+  createEmptyMagicEraserMask,
+  createMagicEraserMaskAsset,
+  hasMagicEraserMask,
+} from "@/lib/magic-eraser-mask";
 import { getToolWorkspaceCopy } from "@/lib/tool-workspace";
 import type { ToolAssetInput, ToolDetail } from "@/types/contracts";
+import type { MagicEraserMaskDefinition } from "@/types/magic-eraser-mask";
 import type { Locale } from "@/types/marketing";
 
 interface ToolExecutionPanelProps {
@@ -144,10 +151,14 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
   const execution = messages.execution;
   const workspace = getToolWorkspaceCopy(locale, tool.slug);
   const isZh = locale === "zh-CN";
+  const isMagicEraser = tool.slug === "magic-eraser";
   const [prompt, setPrompt] = useState("");
   const [inputAsset, setInputAsset] = useState<ToolAssetInput | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [optionValue, setOptionValue] = useState(workspace.option?.defaultValue ?? "");
+  const [magicEraserMask, setMagicEraserMask] = useState<MagicEraserMaskDefinition>(
+    createEmptyMagicEraserMask(),
+  );
   const { execute, output, outputAssets, isStreaming, error, requestId, latencyMs, usage, providerTrace } = useToolExecution(
     tool.slug,
     execution.messages,
@@ -156,6 +167,7 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
   const combinedError = fileError ?? error;
   const isImageTool = tool.mode === "image";
   const primaryOutput = outputAssets[0] ?? null;
+  const hasMaskSelection = hasMagicEraserMask(magicEraserMask);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -168,9 +180,27 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
       }
 
       const toolOptions = workspace.option ? { [workspace.option.key]: normalizeOptionValue(optionValue) } : {};
+      let maskAsset: ToolAssetInput | undefined;
+
+      if (isMagicEraser) {
+        try {
+          maskAsset = (
+            await createMagicEraserMaskAsset(inputAsset, magicEraserMask)
+          ) ?? undefined;
+        } catch {
+          setFileError(
+            locale === "zh-CN"
+              ? "消除范围生成失败，请重新框选或刷新页面后重试。"
+              : "We could not build the erase mask. Please redraw the selection and try again.",
+          );
+          return;
+        }
+      }
+
       await execute(
         {
           input_asset: inputAsset,
+          mask_asset: maskAsset,
           prompt: workspace.promptLabel ? prompt || undefined : undefined,
           tool_options: toolOptions,
         },
@@ -186,6 +216,7 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
     const file = event.target.files?.[0];
     if (!file) {
       setInputAsset(null);
+      setMagicEraserMask(createEmptyMagicEraserMask());
       return;
     }
 
@@ -193,6 +224,7 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
       setFileError(null);
       const asset = await fileToAsset(file);
       setInputAsset(asset);
+      setMagicEraserMask(createEmptyMagicEraserMask());
     } catch {
       setFileError(locale === "zh-CN" ? "图片读取失败，请重新选择文件。" : "We could not read the file. Please choose another image.");
     }
@@ -260,6 +292,23 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
 
                       {workspace.promptHint ? <p className="text-sm leading-7 text-white/42">{workspace.promptHint}</p> : null}
 
+                      {isMagicEraser ? (
+                        inputAsset ? (
+                          <MagicEraserMaskEditor
+                            locale={locale}
+                            asset={inputAsset}
+                            value={magicEraserMask}
+                            onChange={setMagicEraserMask}
+                          />
+                        ) : (
+                          <div className="rounded-[24px] border border-dashed border-white/12 bg-white/[0.03] p-4 text-sm leading-7 text-white/46">
+                            {locale === "zh-CN"
+                              ? "上传图片后，可在这里通过涂抹或框选精确指定要消除的范围。"
+                              : "After uploading an image, you can paint or draw a box here to define the exact erase area."}
+                          </div>
+                        )
+                      ) : null}
+
                       {workspace.option ? (
                         <div className="grid gap-3">
                           <p className="text-sm font-medium text-white/82">{workspace.option.label}</p>
@@ -316,7 +365,19 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
                     {isStreaming ? execution.submitRunning : execution.submitIdle}
                     <Sparkles className="h-4 w-4" />
                   </button>
-                  <span className="text-sm text-white/46">{locale === "zh-CN" ? "上传后会在右侧看到结果舞台。" : "Your result stage will appear on the right after execution."}</span>
+                  <span className="text-sm text-white/46">
+                    {isMagicEraser
+                      ? hasMaskSelection
+                        ? (locale === "zh-CN"
+                          ? "已带上精确选区，执行时会优先按选中范围做局部移除。"
+                          : "A precise selection is ready, so execution will prioritize localized removal inside the selected area.")
+                        : (locale === "zh-CN"
+                          ? "如不选区，将仅根据提示词做局部移除判断。"
+                          : "Without a mask, the removal will rely on the prompt only.")
+                      : (locale === "zh-CN"
+                        ? "上传后会在右侧看到结果舞台。"
+                        : "Your result stage will appear on the right after execution.")}
+                  </span>
                 </div>
               </form>
 

@@ -1,0 +1,384 @@
+"use client";
+
+import Image, { type ImageLoaderProps } from "next/image";
+import { type Dispatch, type PointerEvent, type SetStateAction, useMemo, useRef, useState } from "react";
+
+import type { ToolAssetInput } from "@/types/contracts";
+import type { Locale } from "@/types/marketing";
+import type {
+  MagicEraserMaskDefinition,
+  MagicEraserMaskRectangle,
+  NormalizedMaskPoint,
+} from "@/types/magic-eraser-mask";
+import {
+  DEFAULT_MAGIC_ERASER_BRUSH_SIZE_PX,
+  appendPointToMaskStroke,
+  createMaskRectangle,
+  createMaskStroke,
+  hasMagicEraserMask,
+  normalizeMaskPoint,
+  toNormalizedBrushWidth,
+} from "@/lib/magic-eraser-mask";
+
+const passthroughLoader = ({ src }: ImageLoaderProps) => src;
+
+type MaskMode = "brush" | "box";
+
+interface MagicEraserMaskEditorProps {
+  locale: Locale;
+  asset: ToolAssetInput;
+  value: MagicEraserMaskDefinition;
+  onChange: Dispatch<SetStateAction<MagicEraserMaskDefinition>>;
+}
+
+interface ActiveBoxDraft {
+  id: string;
+  start: NormalizedMaskPoint;
+}
+
+/**
+ * Magic Eraser 的局部选区编辑器。
+ *
+ * 这个组件只负责交互与可视化，不直接生成 `mask_asset`，
+ * 这样可以把“用户如何选区”和“如何导出遮罩文件”两件事拆开维护。
+ */
+export function MagicEraserMaskEditor({
+  locale,
+  asset,
+  value,
+  onChange,
+}: MagicEraserMaskEditorProps) {
+  const isZh = locale === "zh-CN";
+  const [mode, setMode] = useState<MaskMode>("brush");
+  const [brushSizePx, setBrushSizePx] = useState(DEFAULT_MAGIC_ERASER_BRUSH_SIZE_PX);
+  const [draftRectangle, setDraftRectangle] = useState<MagicEraserMaskRectangle | null>(null);
+  const strokeIdRef = useRef<string | null>(null);
+  const boxDraftRef = useRef<ActiveBoxDraft | null>(null);
+  const sequenceRef = useRef(0);
+
+  const viewportWidth = asset.width ?? 1200;
+  const viewportHeight = asset.height ?? 1200;
+  const hasSelection = hasMagicEraserMask(value);
+
+  const helperCopy = useMemo(
+    () => ({
+      title: isZh ? "消除范围" : "Erase area",
+      subtitle: isZh
+        ? "支持涂抹和框选。白色遮罩区域表示会被局部移除并重建，其他区域尽量保持原图不变。"
+        : "Use brush or box selection. White masked regions are the only areas that should be removed and rebuilt.",
+      brush: isZh ? "涂抹" : "Brush",
+      box: isZh ? "框选" : "Box",
+      brushSize: isZh ? "笔刷大小" : "Brush size",
+      undo: isZh ? "撤销一步" : "Undo",
+      clear: isZh ? "清空选区" : "Clear",
+      ready: isZh ? "已选择范围" : "Mask ready",
+      idle: isZh ? "未选择范围" : "No mask yet",
+      hint: isZh
+        ? "建议先框出大致区域，再用涂抹补细节。头发、衣角、桌边这类复杂边缘可以用小笔刷补齐。"
+        : "Start with a box for the rough region, then refine edges like hair, fabric, and table borders with the brush.",
+    }),
+    [isZh],
+  );
+
+  const nextShapeId = (): string => {
+    sequenceRef.current += 1;
+    return `mask-shape-${sequenceRef.current}`;
+  };
+
+  /**
+   * 统一把指针位置映射到遮罩坐标。
+   *
+   * 所有模式都复用这套坐标归一化逻辑，避免不同交互模式计算不一致。
+   */
+  const readPointFromEvent = (event: PointerEvent<HTMLDivElement>): NormalizedMaskPoint => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return normalizeMaskPoint(event.clientX, event.clientY, rect);
+  };
+
+  const beginBrushStroke = (event: PointerEvent<HTMLDivElement>): void => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const point = normalizeMaskPoint(event.clientX, event.clientY, rect);
+    const stroke = createMaskStroke(
+      nextShapeId(),
+      point,
+      toNormalizedBrushWidth(brushSizePx, rect.width, rect.height),
+    );
+
+    strokeIdRef.current = stroke.id;
+    onChange((previous) => ({
+      shapes: [...previous.shapes, stroke],
+    }));
+  };
+
+  const extendBrushStroke = (event: PointerEvent<HTMLDivElement>): void => {
+    const strokeId = strokeIdRef.current;
+    if (!strokeId) {
+      return;
+    }
+
+    const point = readPointFromEvent(event);
+    onChange((previous) => ({
+      shapes: previous.shapes.map((shape) => {
+        if (shape.kind !== "stroke" || shape.id !== strokeId) {
+          return shape;
+        }
+        return appendPointToMaskStroke(shape, point);
+      }),
+    }));
+  };
+
+  const beginBoxSelection = (event: PointerEvent<HTMLDivElement>): void => {
+    const start = readPointFromEvent(event);
+    boxDraftRef.current = {
+      id: nextShapeId(),
+      start,
+    };
+    setDraftRectangle(createMaskRectangle(boxDraftRef.current.id, start, start));
+  };
+
+  const extendBoxSelection = (event: PointerEvent<HTMLDivElement>): void => {
+    if (!boxDraftRef.current) {
+      return;
+    }
+
+    setDraftRectangle(
+      createMaskRectangle(boxDraftRef.current.id, boxDraftRef.current.start, readPointFromEvent(event)),
+    );
+  };
+
+  const finishBoxSelection = (event: PointerEvent<HTMLDivElement>): void => {
+    if (!boxDraftRef.current) {
+      return;
+    }
+
+    const rectangle = createMaskRectangle(
+      boxDraftRef.current.id,
+      boxDraftRef.current.start,
+      readPointFromEvent(event),
+    );
+    boxDraftRef.current = null;
+    setDraftRectangle(null);
+
+    if (!rectangle) {
+      return;
+    }
+
+    onChange((previous) => ({
+      shapes: [...previous.shapes, rectangle],
+    }));
+  };
+
+  /**
+   * 用统一的 pointer 事件同时兼容鼠标、触控笔和触屏。
+   */
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>): void => {
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+
+    if (mode === "brush") {
+      beginBrushStroke(event);
+      return;
+    }
+
+    beginBoxSelection(event);
+  };
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>): void => {
+    if (mode === "brush") {
+      extendBrushStroke(event);
+      return;
+    }
+
+    extendBoxSelection(event);
+  };
+
+  const handlePointerUp = (event: PointerEvent<HTMLDivElement>): void => {
+    if (mode === "brush") {
+      strokeIdRef.current = null;
+    } else {
+      finishBoxSelection(event);
+    }
+
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  const handlePointerCancel = (event: PointerEvent<HTMLDivElement>): void => {
+    strokeIdRef.current = null;
+    boxDraftRef.current = null;
+    setDraftRectangle(null);
+
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  const handleUndo = (): void => {
+    onChange((previous) => ({
+      shapes: previous.shapes.slice(0, -1),
+    }));
+  };
+
+  const handleClear = (): void => {
+    onChange({ shapes: [] });
+    setDraftRectangle(null);
+    strokeIdRef.current = null;
+    boxDraftRef.current = null;
+  };
+
+  return (
+    <section className="rounded-[24px] border border-white/10 bg-white/[0.03] p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold text-white">{helperCopy.title}</p>
+          <p className="mt-2 text-sm leading-7 text-white/52">{helperCopy.subtitle}</p>
+        </div>
+        <span className="rounded-full border border-white/10 bg-white/6 px-3 py-1 text-[11px] font-semibold text-white/68">
+          {hasSelection ? helperCopy.ready : helperCopy.idle}
+        </span>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={[
+            "rounded-full border px-4 py-2 text-xs font-semibold transition",
+            mode === "brush"
+              ? "border-white bg-white text-zinc-950"
+              : "border-white/10 bg-white/6 text-white/72 hover:bg-white/10",
+          ].join(" ")}
+          onClick={() => setMode("brush")}
+        >
+          {helperCopy.brush}
+        </button>
+        <button
+          type="button"
+          className={[
+            "rounded-full border px-4 py-2 text-xs font-semibold transition",
+            mode === "box"
+              ? "border-white bg-white text-zinc-950"
+              : "border-white/10 bg-white/6 text-white/72 hover:bg-white/10",
+          ].join(" ")}
+          onClick={() => setMode("box")}
+        >
+          {helperCopy.box}
+        </button>
+        <button
+          type="button"
+          className="rounded-full border border-white/10 bg-white/6 px-4 py-2 text-xs font-semibold text-white/72 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-45"
+          onClick={handleUndo}
+          disabled={!hasSelection}
+        >
+          {helperCopy.undo}
+        </button>
+        <button
+          type="button"
+          className="rounded-full border border-white/10 bg-white/6 px-4 py-2 text-xs font-semibold text-white/72 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-45"
+          onClick={handleClear}
+          disabled={!hasSelection && !draftRectangle}
+        >
+          {helperCopy.clear}
+        </button>
+      </div>
+
+      <div className="mt-4 grid gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="text-xs font-semibold uppercase tracking-[0.16em] text-white/42">
+            {helperCopy.brushSize}
+          </label>
+          <input
+            type="range"
+            min="16"
+            max="120"
+            step="4"
+            value={brushSizePx}
+            onChange={(event) => setBrushSizePx(Number(event.target.value))}
+            className="h-2 w-full max-w-xs cursor-pointer accent-white"
+          />
+          <span className="rounded-full border border-white/10 bg-white/6 px-3 py-1 text-xs font-semibold text-white/68">
+            {brushSizePx}px
+          </span>
+        </div>
+
+        <div
+          className="relative overflow-hidden rounded-[22px] border border-white/10 bg-[rgba(5,8,13,0.92)] touch-none"
+          style={{ aspectRatio: `${viewportWidth} / ${viewportHeight}` }}
+        >
+          <Image
+            loader={passthroughLoader}
+            unoptimized
+            src={asset.url}
+            alt={isZh ? "Magic Eraser 选区预览" : "Magic Eraser mask preview"}
+            fill
+            sizes="(max-width: 1024px) 100vw, 480px"
+            className="object-cover"
+            draggable={false}
+          />
+          <div
+            className="absolute inset-0 cursor-crosshair"
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerCancel}
+          />
+          <svg
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            viewBox={`0 0 ${viewportWidth} ${viewportHeight}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            {value.shapes.map((shape) => {
+              if (shape.kind === "rectangle") {
+                return (
+                  <rect
+                    key={shape.id}
+                    x={shape.x * viewportWidth}
+                    y={shape.y * viewportHeight}
+                    width={shape.width * viewportWidth}
+                    height={shape.height * viewportHeight}
+                    fill="rgba(255,255,255,0.34)"
+                    stroke="rgba(255,255,255,0.92)"
+                    strokeWidth={2}
+                  />
+                );
+              }
+
+              return (
+                <polyline
+                  key={shape.id}
+                  points={shape.points
+                    .map((point) => `${point.x * viewportWidth},${point.y * viewportHeight}`)
+                    .join(" ")}
+                  fill="none"
+                  stroke="rgba(255,255,255,0.92)"
+                  strokeWidth={Math.max(
+                    2,
+                    shape.normalizedWidth * Math.min(viewportWidth, viewportHeight),
+                  )}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              );
+            })}
+
+            {draftRectangle ? (
+              <rect
+                x={draftRectangle.x * viewportWidth}
+                y={draftRectangle.y * viewportHeight}
+                width={draftRectangle.width * viewportWidth}
+                height={draftRectangle.height * viewportHeight}
+                fill="rgba(255,255,255,0.26)"
+                stroke="rgba(255,255,255,0.96)"
+                strokeDasharray="10 6"
+                strokeWidth={2}
+              />
+            ) : null}
+          </svg>
+        </div>
+
+        <p className="text-sm leading-7 text-white/42">{helperCopy.hint}</p>
+      </div>
+    </section>
+  );
+}

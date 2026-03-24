@@ -44,6 +44,7 @@ from app.services.providers import (
     ProviderNotConfiguredError,
     RoutingMode,
 )
+from app.services.public_asset_image_optimizer import PublicAssetOptimizationProfile
 from app.services.public_asset_service import PublicAssetService
 from app.services.sse import encode_sse_event
 
@@ -817,14 +818,20 @@ class ToolService:
         if provider_name != "bytedance":
             return request
 
-        input_asset = self.public_asset_service.ensure_public_asset(
+        optimization_profile = self._resolve_public_asset_optimization_profile(
+            provider_name=provider_name,
+            request=request,
+        )
+        input_asset = self.public_asset_service.ensure_public_asset_with_profile(
             asset=request.input_asset,
             request_base_url=request_base_url,
+            optimization_profile=optimization_profile,
         )
         mask_asset = (
-            self.public_asset_service.ensure_public_asset(
+            self.public_asset_service.ensure_public_asset_with_profile(
                 asset=request.mask_asset,
                 request_base_url=request_base_url,
+                optimization_profile=optimization_profile,
             )
             if request.mask_asset is not None
             else None
@@ -975,6 +982,22 @@ class ToolService:
         elif has_mask:
             prompt_parts.append("Target to remove: only the content inside the masked region.")
         return " ".join(prompt_parts)
+
+    @staticmethod
+    def _resolve_public_asset_optimization_profile(
+        *,
+        provider_name: ProviderName,
+        request: ImageExecutionRequest,
+    ) -> PublicAssetOptimizationProfile:
+        """根据工具特性选择临时公开资源压缩档位。
+
+        `magic-eraser` 已经先做局部裁剪, 再把结果贴回原图。
+        因此它给 ByteDance 下载的只是局部视窗图, 可以接受更激进的压缩,
+        用更小的公开文件换取更高的跨公网回拉成功率。
+        """
+        if provider_name == "bytedance" and request.tool_slug == "magic-eraser":
+            return "aggressive"
+        return "balanced"
 
     @staticmethod
     def _compose_experimental_upscaler_prompt(prompt: str | None, *, scale: int) -> str:

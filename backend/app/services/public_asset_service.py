@@ -15,6 +15,10 @@ import structlog
 
 from app.config import settings
 from app.services.providers.models import ExecutionAsset, ProviderExecutionError
+from app.services.public_asset_image_optimizer import (
+    PublicAssetOptimizationProfile,
+    optimize_public_asset_image,
+)
 
 logger = structlog.get_logger()
 
@@ -34,6 +38,24 @@ class PublicAssetService:
 
     def ensure_public_asset(self, *, asset: ExecutionAsset, request_base_url: str | None) -> ExecutionAsset:
         """必要时把 data URL 落地为临时文件并生成公开 URL."""
+        return self.ensure_public_asset_with_profile(
+            asset=asset,
+            request_base_url=request_base_url,
+            optimization_profile="balanced",
+        )
+
+    def ensure_public_asset_with_profile(
+        self,
+        *,
+        asset: ExecutionAsset,
+        request_base_url: str | None,
+        optimization_profile: PublicAssetOptimizationProfile,
+    ) -> ExecutionAsset:
+        """必要时把 data URL 落地为临时文件并生成公开 URL.
+
+        `optimization_profile` 只影响“对外公开给模型服务回拉”的临时文件体积策略,
+        不改变业务层公开 API, 也不会污染最终返回给用户的输出图。
+        """
         if _is_http_url(asset.url):
             return asset
 
@@ -60,6 +82,7 @@ class PublicAssetService:
             data_url=asset.url,
             suggested_filename=asset.filename,
             mime_type=asset.mime_type,
+            optimization_profile=optimization_profile,
         )
         public_url = f"{public_base_url}{_PUBLIC_ASSET_ROUTE_PREFIX}/{filename}"
         logger.info(
@@ -67,13 +90,15 @@ class PublicAssetService:
             filename=filename,
             public_url=public_url,
             size_bytes=size_bytes,
+            optimization_profile=optimization_profile,
         )
         return replace(
             asset,
             url=public_url,
-            mime_type=asset.mime_type or detected_mime_type,
-            size_bytes=asset.size_bytes or size_bytes,
-            filename=asset.filename or filename,
+            mime_type=detected_mime_type,
+            size_bytes=size_bytes,
+            # 这里返回真实落盘文件名, 避免优化后转码成 jpg 但元数据仍保留旧扩展名。
+            filename=filename,
         )
 
     def resolve_public_base_url(self, request_base_url: str | None) -> str | None:
@@ -109,9 +134,18 @@ class PublicAssetService:
         data_url: str,
         suggested_filename: str | None,
         mime_type: str | None,
+        optimization_profile: PublicAssetOptimizationProfile,
     ) -> tuple[str, str, int]:
         detected_mime_type, payload = _decode_data_url(data_url)
         asset_mime_type = mime_type or detected_mime_type
+        optimized_image = optimize_public_asset_image(
+            payload=payload,
+            mime_type=asset_mime_type,
+            profile=optimization_profile,
+        )
+        if optimized_image is not None:
+            payload = optimized_image.payload
+            asset_mime_type = optimized_image.mime_type
         suffix = _pick_suffix(asset_mime_type=asset_mime_type, suggested_filename=suggested_filename)
 
         self.storage_dir.mkdir(parents=True, exist_ok=True)
@@ -155,7 +189,10 @@ def _decode_data_url(value: str) -> tuple[str, bytes]:
 def _pick_suffix(*, asset_mime_type: str, suggested_filename: str | None) -> str:
     if suggested_filename:
         suffix = Path(suggested_filename).suffix
-        if suffix:
+        suggested_mime_type = mimetypes.guess_type(suggested_filename)[0]
+        # 只有当建议文件名扩展名与真实落盘 mime 一致时才复用,
+        # 否则优先让后缀反映真实格式, 避免出现“内容是 jpg 但后缀还是 png”。
+        if suffix and suggested_mime_type == asset_mime_type:
             return suffix
 
     guessed_suffix = mimetypes.guess_extension(asset_mime_type, strict=False)

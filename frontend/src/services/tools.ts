@@ -2,6 +2,7 @@ import { apiRequest, ApiError } from "@/lib/api-client";
 import { env } from "@/config/env";
 import { filterPublicImageTools } from "@/lib/public-tools";
 import { ToolDetail, ToolSummary } from "@/types/contracts";
+import type { Locale } from "@/types/marketing";
 
 const FALLBACK_TOOLS: ToolDetail[] = [
   {
@@ -100,37 +101,37 @@ function hasApiBaseUrl(): boolean {
   return Boolean(env.apiBaseUrl || env.internalApiBaseUrl);
 }
 
-export async function fetchTools(): Promise<ToolSummary[]> {
+export async function fetchTools(locale: Locale): Promise<ToolSummary[]> {
   if (!hasApiBaseUrl()) {
     return filterPublicImageTools(FALLBACK_TOOLS);
   }
   try {
-    return filterPublicImageTools(await apiRequest<ToolSummary[]>("/api/v1/tools", { method: "GET" }));
+    return filterPublicImageTools(await apiRequest<ToolSummary[]>("/api/v1/tools", { method: "GET" }, undefined, locale));
   } catch {
     return filterPublicImageTools(FALLBACK_TOOLS);
   }
 }
 
-export async function fetchToolDetail(slug: string): Promise<ToolDetail> {
+export async function fetchToolDetail(slug: string, locale: Locale): Promise<ToolDetail> {
   const fallbackTool = FALLBACK_TOOL_MAP.get(slug) ?? FALLBACK_TOOLS[0];
   if (!hasApiBaseUrl()) {
     return fallbackTool;
   }
   try {
-    return await apiRequest<ToolDetail>(`/api/v1/tools/${slug}`, { method: "GET" });
+    return await apiRequest<ToolDetail>(`/api/v1/tools/${slug}`, { method: "GET" }, undefined, locale);
   } catch {
     return fallbackTool;
   }
 }
 
-export async function fetchToolDetailOrNull(slug: string): Promise<ToolDetail | null> {
+export async function fetchToolDetailOrNull(slug: string, locale: Locale): Promise<ToolDetail | null> {
   const fallbackTool = FALLBACK_TOOL_MAP.get(slug) ?? null;
   if (!hasApiBaseUrl()) {
     return fallbackTool;
   }
 
   try {
-    return await apiRequest<ToolDetail>(`/api/v1/tools/${slug}`, { method: "GET" });
+    return await apiRequest<ToolDetail>(`/api/v1/tools/${slug}`, { method: "GET" }, undefined, locale);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       return fallbackTool;

@@ -1,4 +1,6 @@
-export type Locale = "en" | "zh-CN";
+import type { Locale as LocaleCode } from "@/i18n/locales";
+
+export type Locale = LocaleCode;
 
 export interface LocaleLink {
   label: string;

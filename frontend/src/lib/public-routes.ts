@@ -1,4 +1,5 @@
-import { getLocaleMessages, locales } from "@/config/marketing";
+import { getLocaleMessages } from "@/config/marketing";
+import { enabledLocales } from "@/i18n/locales";
 import type { Locale } from "@/types/marketing";
 
 import { localizePath } from "./i18n";
@@ -25,9 +26,9 @@ function dedupe(paths: string[]): string[] {
 }
 
 export function getIndexablePaths(): string[] {
-  return dedupe(locales.flatMap((locale) => getIndexablePathsForLocale(locale)));
+  return dedupe(enabledLocales.flatMap((locale) => getIndexablePathsForLocale(locale)));
 }
 
 export function getNoIndexPaths(): string[] {
-  return dedupe(locales.flatMap((locale) => getNoIndexPathsForLocale(locale)));
+  return dedupe(enabledLocales.flatMap((locale) => getNoIndexPathsForLocale(locale)));
 }

@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { enabledLocales, getLocaleDefinition } from "@/i18n/locales";
 import { swapLocalePath } from "@/lib/i18n";
 import type { Locale } from "@/types/marketing";
 
@@ -17,17 +18,13 @@ interface LocaleSwitcherProps {
   onNavigate?: () => void;
 }
 
-const localeLabels: Record<Locale, string> = {
-  en: "EN",
-  "zh-CN": "中文",
-};
-
 export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", onNavigate }: LocaleSwitcherProps) {
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const allLocales = ["en", "zh-CN"] as const;
+  const allLocales = enabledLocales;
   const shellClass = tone === "dark" ? "border-zinc-700 bg-zinc-900/80 text-zinc-300" : "border-zinc-700 bg-zinc-900/80 text-zinc-300";
+  const currentLocaleLabel = getLocaleDefinition(locale)?.label ?? locale;
 
   useEffect(() => {
     const handlePointerDown = (event: PointerEvent) => {
@@ -67,7 +64,7 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
         aria-haspopup="menu"
         aria-label={label}
       >
-        <span>{localeLabels[locale]}</span>
+        <span>{currentLocaleLabel}</span>
         <ChevronDown className={["h-3.5 w-3.5 transition", open ? "rotate-180" : ""].join(" ")} />
       </button>
 
@@ -85,11 +82,12 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
             {allLocales.map((targetLocale) => {
               const active = targetLocale === locale;
               const itemClass = "flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition";
+              const targetLabel = getLocaleDefinition(targetLocale)?.label ?? targetLocale;
 
               if (active) {
                 return (
                   <div key={targetLocale} className={`${itemClass} bg-zinc-900 text-white`} aria-current="true">
-                    <span>{localeLabels[targetLocale]}</span>
+                    <span>{targetLabel}</span>
                     <Check className="h-4 w-4 text-emerald-400" />
                   </div>
                 );
@@ -107,7 +105,7 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
                   className={`${itemClass} text-zinc-300 hover:bg-zinc-900 hover:text-white`}
                   role="menuitem"
                 >
-                  <span>{localeLabels[targetLocale]}</span>
+                  <span>{targetLabel}</span>
                 </Link>
               );
             })}

@@ -38,3 +38,27 @@ def test_register_duplicate_email(client: TestClient) -> None:
         json={"email": "demo@example.com", "name": "Demo2", "password": "password123"},
     )
     assert duplicated.status_code == 409
+
+
+def test_register_duplicate_email_localizes_with_accept_language(client: TestClient) -> None:
+    _register(client, email="localized@example.com")
+
+    duplicated = client.post(
+        "/api/v1/auth/register",
+        headers={"Accept-Language": "zh-CN,zh;q=0.9"},
+        json={"email": "localized@example.com", "name": "Demo2", "password": "password123"},
+    )
+    assert duplicated.status_code == 409
+    assert duplicated.json()["detail"] == "该邮箱已注册。"
+
+
+def test_register_duplicate_email_falls_back_to_english_for_unknown_locale(client: TestClient) -> None:
+    _register(client, email="fallback@example.com")
+
+    duplicated = client.post(
+        "/api/v1/auth/register",
+        headers={"X-Locale": "fr"},
+        json={"email": "fallback@example.com", "name": "Demo2", "password": "password123"},
+    )
+    assert duplicated.status_code == 409
+    assert duplicated.json()["detail"] == "This email is already registered."

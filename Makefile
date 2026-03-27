@@ -17,7 +17,7 @@ setup:              ## 一键准备开发与检查环境
 # === 检查（P0/P1 分级） ===
 check-p0:           ## P0 阻断检查：类型/Lint/单测/契约/文档
 	@echo "🔍 P0 前端检查..."
-	cd frontend && npm run check:types && npm run check:lint && npm run check:test
+	cd frontend && npm run check:types && npm run check:lint && npm run check:i18n && npm run check:test
 	@echo "🔍 P0 后端检查..."
 	cd backend && make check
 	@echo "🔍 P0 契约检查..."

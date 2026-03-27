@@ -1,9 +1,10 @@
+import { enabledLocales } from "@/i18n/locales";
+import { formatLocaleTemplate, localeMessageTemplates } from "@/i18n/message-templates";
 import type { Locale, LocaleMessages, ToolWorkbenchContent } from "@/types/marketing";
 
 import { imageToolContent } from "@/config/image-tool-content";
 
-export const locales: Locale[] = ["en", "zh-CN"];
-export const defaultLocale: Locale = "en";
+export const locales: Locale[] = enabledLocales;
 
 const sharedImages = {
   home: "/favicon.ico",
@@ -304,7 +305,11 @@ const localeMessages: Record<Locale, LocaleMessages> = {
       submitRunning: "Processing",
       outputWaiting: "Your output will appear here after the job finishes.",
       insightTitle: "Execution details",
-      usageSummary: (inputTokens: number, outputTokens: number) => `${inputTokens} input · ${outputTokens} output`,
+      usageSummary: (inputTokens: number, outputTokens: number) =>
+        formatLocaleTemplate(localeMessageTemplates.en.usageSummary, {
+          inputTokens,
+          outputTokens,
+        }),
       metricLabels: {
         requestId: "Request",
         latency: "Latency",
@@ -313,7 +318,10 @@ const localeMessages: Record<Locale, LocaleMessages> = {
       },
       messages: {
         loginRequired: "Log in before running the tool.",
-        requestFailed: (status: number) => `Request failed with status ${status}.`,
+        requestFailed: (status: number) =>
+          formatLocaleTemplate(localeMessageTemplates.en.requestFailed, {
+            status,
+          }),
         parseError: "Could not read the streamed response.",
       },
     },
@@ -382,7 +390,10 @@ const localeMessages: Record<Locale, LocaleMessages> = {
       statusLabel: "Status",
       activeLabel: "Live",
       inactiveLabel: "Paused",
-      syncedFromBackend: (count: number) => `${count} tools synced from the backend`,
+      syncedFromBackend: (count: number) =>
+        formatLocaleTemplate(localeMessageTemplates.en.syncedFromBackend, {
+          count,
+        }),
     },
   },
   "zh-CN": {
@@ -670,7 +681,11 @@ const localeMessages: Record<Locale, LocaleMessages> = {
       submitRunning: "处理中",
       outputWaiting: "任务完成后，结果会显示在这里。",
       insightTitle: "执行信息",
-      usageSummary: (inputTokens: number, outputTokens: number) => `输入 ${inputTokens} · 输出 ${outputTokens}`,
+      usageSummary: (inputTokens: number, outputTokens: number) =>
+        formatLocaleTemplate(localeMessageTemplates["zh-CN"].usageSummary, {
+          inputTokens,
+          outputTokens,
+        }),
       metricLabels: {
         requestId: "请求",
         latency: "耗时",
@@ -679,7 +694,10 @@ const localeMessages: Record<Locale, LocaleMessages> = {
       },
       messages: {
         loginRequired: "登录后才能运行该工具。",
-        requestFailed: (status: number) => `请求失败，状态码 ${status}。`,
+        requestFailed: (status: number) =>
+          formatLocaleTemplate(localeMessageTemplates["zh-CN"].requestFailed, {
+            status,
+          }),
         parseError: "无法解析流式响应。",
       },
     },
@@ -748,7 +766,10 @@ const localeMessages: Record<Locale, LocaleMessages> = {
       statusLabel: "状态",
       activeLabel: "可用",
       inactiveLabel: "暂停",
-      syncedFromBackend: (count: number) => `已从后端同步 ${count} 个工具`,
+      syncedFromBackend: (count: number) =>
+        formatLocaleTemplate(localeMessageTemplates["zh-CN"].syncedFromBackend, {
+          count,
+        }),
     },
   },
 };

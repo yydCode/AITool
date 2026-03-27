@@ -1,0 +1,14 @@
+import { describe, expect, it } from "vitest";
+
+import sitemap from "@/app/sitemap";
+
+describe("sitemap", () => {
+  it("includes language alternates for public routes", () => {
+    const entries = sitemap();
+    const homeEntry = entries.find((entry) => entry.url.endsWith("/"));
+
+    expect(homeEntry).toBeTruthy();
+    expect(homeEntry?.alternates?.languages?.["en-US"]).toContain("/");
+    expect(homeEntry?.alternates?.languages?.["zh-CN"]).toContain("/zh-cn");
+  });
+});

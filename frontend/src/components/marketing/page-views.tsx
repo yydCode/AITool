@@ -36,6 +36,29 @@ const iconMap = {
   "seo-surface": ImageIcon,
 } satisfies Record<string, typeof Sparkles>;
 
+const marketingLocaleCopy: Record<
+  Locale,
+  {
+    createAccount: string;
+    openWorkspace: string;
+    modeHeadingTitle: string;
+    faqTitle: string;
+  }
+> = {
+  en: {
+    createAccount: "Create account",
+    openWorkspace: "Open workspace",
+    modeHeadingTitle: "Pick the mode, then enter the run",
+    faqTitle: "FAQ",
+  },
+  "zh-CN": {
+    createAccount: "创建账户",
+    openWorkspace: "打开工作台",
+    modeHeadingTitle: "先选模式，再进入执行",
+    faqTitle: "FAQ",
+  },
+};
+
 function StageImage({
   src,
   alt,
@@ -256,7 +279,7 @@ function buildToolCards(locale: Locale, tools: ToolSummary[]): Array<V0ToolCardC
 export async function HomePageView({ locale }: { locale: Locale }) {
   const siteCopy = getV0SiteCopy(locale);
   const seoMessages = getLocaleMessages(locale);
-  const tools = buildToolCards(locale, await fetchTools());
+  const tools = buildToolCards(locale, await fetchTools(locale));
   const websiteUrl = absoluteUrl(localizePath(locale, "/"));
 
   const structuredData = [
@@ -435,11 +458,11 @@ export function PricingPageView({ locale }: { locale: Locale }) {
             <p className="mx-auto mt-4 max-w-3xl text-lg leading-8 text-zinc-400">{siteCopy.pricing.finalDescription}</p>
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Link href={localizePath(locale, "/register")} className="v0-btn v0-btn-primary v0-shimmer px-8 py-3 text-base">
-                {locale === "zh-CN" ? "创建账户" : "Create account"}
+                {marketingLocaleCopy[locale].createAccount}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link href={localizePath(locale, "/tools")} className="v0-btn v0-btn-secondary px-8 py-3 text-base">
-                {locale === "zh-CN" ? "打开工作台" : "Open workspace"}
+                {marketingLocaleCopy[locale].openWorkspace}
               </Link>
             </div>
           </Reveal>
@@ -452,7 +475,7 @@ export function PricingPageView({ locale }: { locale: Locale }) {
 export async function WorkspaceHomePageView({ locale }: { locale: Locale }) {
   const siteCopy = getV0SiteCopy(locale);
   const seoMessages = getLocaleMessages(locale);
-  const toolCards = buildToolCards(locale, await fetchTools());
+  const toolCards = buildToolCards(locale, await fetchTools(locale));
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -494,7 +517,7 @@ export async function WorkspaceHomePageView({ locale }: { locale: Locale }) {
       <section className="v0-section pt-2">
         <div className="mx-auto grid w-full max-w-6xl gap-6">
           <Reveal>
-            <SectionHeading eyebrow="Modes" title={locale === "zh-CN" ? "先选模式，再进入执行" : "Pick the mode, then enter the run"} description={siteCopy.workspace.quickStartDescription} />
+            <SectionHeading eyebrow="Modes" title={marketingLocaleCopy[locale].modeHeadingTitle} description={siteCopy.workspace.quickStartDescription} />
           </Reveal>
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {toolCards.map((tool) => (
@@ -574,7 +597,7 @@ export async function ToolLandingPageView({ locale, slug }: { locale: Locale; sl
     notFound();
   }
 
-  const tool = await fetchToolDetail(slug);
+  const tool = await fetchToolDetail(slug, locale);
 
   const structuredData = [
     {
@@ -652,7 +675,7 @@ export async function ToolLandingPageView({ locale, slug }: { locale: Locale; sl
       <section className="v0-workspace-section pb-8 pt-5">
         <div className="mx-auto grid w-full max-w-6xl gap-4">
           <Reveal>
-            <h2 className="text-2xl font-semibold tracking-[-0.03em] text-white">{locale === "zh-CN" ? "FAQ" : "FAQ"}</h2>
+            <h2 className="text-2xl font-semibold tracking-[-0.03em] text-white">{marketingLocaleCopy[locale].faqTitle}</h2>
           </Reveal>
           <div className="grid gap-4">
             {toolCopy.faq.map((item) => (

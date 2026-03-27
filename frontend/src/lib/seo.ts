@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { env } from "@/config/env";
+import { defaultLocale, enabledLocales } from "@/i18n/locales";
 import type { Locale, SeoEntry } from "@/types/marketing";
 
 import { localizePath, localeToHreflang, localeToOgLocale } from "./i18n";
@@ -12,6 +13,12 @@ export function absoluteUrl(pathname: string): string {
 export function buildMetadata(locale: Locale, entry: SeoEntry): Metadata {
   const canonicalPath = localizePath(locale, entry.path);
   const canonicalUrl = absoluteUrl(canonicalPath);
+  const languageAlternates = Object.fromEntries(
+    enabledLocales.map((targetLocale) => [
+      localeToHreflang(targetLocale),
+      absoluteUrl(localizePath(targetLocale, entry.path)),
+    ]),
+  );
 
   return {
     metadataBase: new URL(env.siteUrl),
@@ -21,9 +28,8 @@ export function buildMetadata(locale: Locale, entry: SeoEntry): Metadata {
     alternates: {
       canonical: canonicalUrl,
       languages: {
-        [localeToHreflang("en")]: absoluteUrl(localizePath("en", entry.path)),
-        [localeToHreflang("zh-CN")]: absoluteUrl(localizePath("zh-CN", entry.path)),
-        "x-default": absoluteUrl(localizePath("en", entry.path)),
+        ...languageAlternates,
+        "x-default": absoluteUrl(localizePath(defaultLocale, entry.path)),
       },
     },
     openGraph: {

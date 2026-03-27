@@ -2,6 +2,11 @@ import { getToolMarketingEntry, getLocaleMessages } from "@/config/marketing";
 import type { ToolDetail, ToolSummary } from "@/types/contracts";
 import type { Locale, LocalizedToolCard } from "@/types/marketing";
 
+const fallbackToolCtaLabel: Record<Locale, string> = {
+  en: "Open tool",
+  "zh-CN": "打开工具",
+};
+
 function fallbackTitle(tool: ToolSummary): string {
   return tool.name || tool.slug;
 }
@@ -21,7 +26,7 @@ export function getLocalizedToolCard(locale: Locale, tool: ToolSummary): Localiz
       title: fallbackTitle(tool),
       description: fallbackDescription(tool),
       tags: [tool.category],
-      ctaLabel: locale === "zh-CN" ? "打开工具" : "Open tool",
+      ctaLabel: fallbackToolCtaLabel[locale],
       isActive: tool.is_active,
       category: tool.category,
     };

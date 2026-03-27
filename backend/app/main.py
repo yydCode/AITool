@@ -4,12 +4,14 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1 import router as api_v1_router
 from app.config import settings
 from app.core.database import AsyncSessionLocal, engine
+from app.core.errors import validation_exception_handler_entrypoint
 from app.core.middleware import RequestIdMiddleware
 from app.logging_config import setup_logging
 from app.models import Base
@@ -52,6 +54,7 @@ app.add_middleware(
 )
 
 app.include_router(api_v1_router)
+app.add_exception_handler(RequestValidationError, validation_exception_handler_entrypoint)
 
 
 @app.get("/health")

@@ -11,6 +11,7 @@ import {
   ToolAsset,
   ToolExecuteRequest,
 } from "@/types/contracts";
+import type { Locale } from "@/types/marketing";
 
 interface ToolExecutionState {
   output: string;
@@ -29,7 +30,7 @@ interface ToolExecutionMessages {
   parseError: string;
 }
 
-export function useToolExecution(toolSlug: string, messages: ToolExecutionMessages) {
+export function useToolExecution(toolSlug: string, messages: ToolExecutionMessages, locale: Locale) {
   const [state, setState] = useState<ToolExecutionState>({
     output: "",
     outputAssets: [],
@@ -77,6 +78,8 @@ export function useToolExecution(toolSlug: string, messages: ToolExecutionMessag
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
+            "X-Locale": locale,
+            "Accept-Language": locale,
           },
           body: JSON.stringify({ input, model }),
           signal: controller.signal,
@@ -231,7 +234,7 @@ export function useToolExecution(toolSlug: string, messages: ToolExecutionMessag
         };
       });
     },
-    [messages, toolSlug],
+    [locale, messages, toolSlug],
   );
 
   return { ...state, execute };

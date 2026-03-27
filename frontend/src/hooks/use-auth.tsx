@@ -22,6 +22,7 @@ import {
   register as registerRequest,
 } from "@/services/auth";
 import { AuthPayload, UserProfile } from "@/types/contracts";
+import type { Locale } from "@/types/marketing";
 
 interface AuthContextValue {
   token: string | null;
@@ -85,19 +86,19 @@ function getAuthSnapshot(): AuthSnapshot {
   return cachedAuthSnapshot;
 }
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({ children, locale }: { children: ReactNode; locale: Locale }) {
   const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const snapshot = useSyncExternalStore(subscribeToAuthSnapshot, getAuthSnapshot, () => EMPTY_AUTH_SNAPSHOT);
 
   const login = useCallback(async (payload: AuthPayload) => {
-    const response = await loginRequest(payload);
+    const response = await loginRequest(payload, locale);
     setStoredAuth(response.access_token, response.user);
-  }, []);
+  }, [locale]);
 
   const register = useCallback(async (payload: AuthPayload) => {
-    const response = await registerRequest(payload);
+    const response = await registerRequest(payload, locale);
     setStoredAuth(response.access_token, response.user);
-  }, []);
+  }, [locale]);
 
   const logout = useCallback(() => {
     clearStoredAuth();
@@ -111,13 +112,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     try {
-      const currentUser = await fetchCurrentUser(currentToken);
+      const currentUser = await fetchCurrentUser(currentToken, locale);
       setStoredAuth(currentToken, currentUser);
     } catch {
       clearStoredAuth();
       throw new Error("failed to refresh auth user");
     }
-  }, []);
+  }, [locale]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

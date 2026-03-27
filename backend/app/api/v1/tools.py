@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
 from app.core.database import get_db_session
+from app.core.i18n import get_request_locale_from_state
 from app.models import User
 from app.schemas.tool import ToolDetail, ToolExecuteRequest, ToolSummary
 from app.services import ToolService
@@ -14,14 +15,24 @@ router = APIRouter(prefix="/api/v1/tools", tags=["tools"])
 
 
 @router.get("", response_model=list[ToolSummary])
-async def list_tools(session: AsyncSession = Depends(get_db_session)) -> list[ToolSummary]:
-    service = ToolService(session)
+async def list_tools(request: Request, session: AsyncSession = Depends(get_db_session)) -> list[ToolSummary]:
+    service = ToolService(
+        session,
+        locale=get_request_locale_from_state(getattr(request.state, "locale", None)),
+    )
     return await service.list_tools()
 
 
 @router.get("/{slug}", response_model=ToolDetail)
-async def get_tool_detail(slug: str, session: AsyncSession = Depends(get_db_session)) -> ToolDetail:
-    service = ToolService(session)
+async def get_tool_detail(
+    slug: str,
+    request: Request,
+    session: AsyncSession = Depends(get_db_session),
+) -> ToolDetail:
+    service = ToolService(
+        session,
+        locale=get_request_locale_from_state(getattr(request.state, "locale", None)),
+    )
     return await service.get_tool_detail(slug)
 
 
@@ -34,7 +45,10 @@ async def execute_tool(
     session: AsyncSession = Depends(get_db_session),
 ) -> StreamingResponse:
     request_id = getattr(request.state, "request_id", "missing-request-id")
-    service = ToolService(session)
+    service = ToolService(
+        session,
+        locale=get_request_locale_from_state(getattr(request.state, "locale", None)),
+    )
     stream = service.execute_tool_stream(
         user=user,
         tool_slug=slug,

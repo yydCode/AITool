@@ -1,10 +1,13 @@
-import { defaultLocale } from "@/config/marketing";
+import {
+  defaultLocale,
+  enabledLocales,
+  getLocaleDefinition,
+  getLocalePrefix as getLocalePrefixFromRegistryValue,
+} from "@/i18n/locales";
 import type { Locale } from "@/types/marketing";
 
-const ZH_PREFIX = "/zh-cn";
-
 export function getLocalePrefix(locale: Locale): string {
-  return locale === "zh-CN" ? ZH_PREFIX : "";
+  return getLocalePrefixFromRegistryValue(locale);
 }
 
 export function normalizePathname(pathname: string): string {
@@ -18,18 +21,32 @@ export function normalizePathname(pathname: string): string {
 
 export function getLocaleFromPathname(pathname: string): Locale {
   const normalized = normalizePathname(pathname);
-  return normalized === ZH_PREFIX || normalized.startsWith(`${ZH_PREFIX}/`) ? "zh-CN" : defaultLocale;
+  const matchedLocale = enabledLocales
+    .map((locale) => {
+      const prefix = getLocalePrefixFromRegistryValue(locale);
+      return prefix && (normalized === prefix || normalized.startsWith(`${prefix}/`)) ? locale : null;
+    })
+    .find((locale): locale is Locale => locale !== null);
+
+  return matchedLocale ?? defaultLocale;
 }
 
 export function stripLocalePrefix(pathname: string): string {
   const normalized = normalizePathname(pathname);
+  const matchedLocale = enabledLocales
+    .map((locale) => {
+      const prefix = getLocalePrefixFromRegistryValue(locale);
+      return prefix && (normalized === prefix || normalized.startsWith(`${prefix}/`)) ? locale : null;
+    })
+    .find((locale): locale is Locale => locale !== null);
 
-  if (normalized === ZH_PREFIX) {
-    return "/";
-  }
+  if (matchedLocale) {
+    const prefix = getLocalePrefixFromRegistryValue(matchedLocale);
+    if (normalized === prefix) {
+      return "/";
+    }
 
-  if (normalized.startsWith(`${ZH_PREFIX}/`)) {
-    return normalized.slice(ZH_PREFIX.length) || "/";
+    return normalized.slice(prefix.length) || "/";
   }
 
   return normalized;
@@ -51,9 +68,9 @@ export function swapLocalePath(pathname: string, locale: Locale): string {
 }
 
 export function localeToHreflang(locale: Locale): string {
-  return locale === "zh-CN" ? "zh-CN" : "en-US";
+  return getLocaleDefinition(locale)?.hreflang ?? getLocaleDefinition(defaultLocale)?.hreflang ?? "en-US";
 }
 
 export function localeToOgLocale(locale: Locale): string {
-  return locale === "zh-CN" ? "zh_CN" : "en_US";
+  return getLocaleDefinition(locale)?.ogLocale ?? getLocaleDefinition(defaultLocale)?.ogLocale ?? "en_US";
 }

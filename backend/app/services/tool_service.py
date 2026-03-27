@@ -15,6 +15,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
+from app.core.i18n import DEFAULT_LOCALE, Locale, MessageKey, translate_message
 from app.models import Tool, ToolCategory, User
 from app.repositories import ToolRepository, UsageRepository, UserRepository
 from app.schemas.common import (
@@ -286,8 +287,15 @@ TEXT_TOOL_DEFINITION: dict[str, Any] = {
 class ToolService:
     """工具执行业务编排。"""
 
-    def __init__(self, session: AsyncSession, llm_service: LLMService | None = None):
+    def __init__(
+        self,
+        session: AsyncSession,
+        llm_service: LLMService | None = None,
+        *,
+        locale: Locale = DEFAULT_LOCALE,
+    ):
         self.session = session
+        self.locale = locale
         self.tool_repo = ToolRepository(session)
         self.user_repo = UserRepository(session)
         self.usage_repo = UsageRepository(session)
@@ -297,6 +305,10 @@ class ToolService:
         self.llm_helper = LLMHelperProvider(self.llm_service)
         self.magic_eraser_image_service = MagicEraserImageService()
         self.public_asset_service = PublicAssetService()
+
+    def _message(self, message_key: MessageKey, **kwargs: str | int) -> str:
+        """统一生成当前请求语言下的用户可见消息。"""
+        return translate_message(message_key, locale=self.locale, **kwargs)
 
     async def ensure_bootstrap_tools(self) -> None:
         """初始化默认工具数据。"""
@@ -343,7 +355,7 @@ class ToolService:
         if not prompt:
             error_payload = SSEErrorEvent(
                 code="INVALID_INPUT",
-                message="prompt is required for text tools",
+                message=self._message("prompt_required_for_text_tools"),
                 request_id=request_id,
             )
             yield encode_sse_event("error", error_payload.model_dump())
@@ -370,7 +382,10 @@ class ToolService:
         """执行文本生成并返回 SSE 数据流。"""
         tool = await self._get_tool_or_404(tool_slug)
         if tool.slug != "text-generator":
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="unsupported tool")
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=self._message("unsupported_tool"),
+            )
 
         resolved_tool_slug = tool.slug
         selected_model = model or str(tool.config.get("default_model", settings.DEFAULT_MODEL))
@@ -379,7 +394,7 @@ class ToolService:
         if user.credits < reserved_credits:
             payload = SSEErrorEvent(
                 code="INSUFFICIENT_CREDITS",
-                message=f"credits not enough, need at least {reserved_credits}",
+                message=self._message("insufficient_credits", required_credits=reserved_credits),
                 request_id=request_id,
             )
             yield encode_sse_event("error", payload.model_dump())
@@ -443,7 +458,7 @@ class ToolService:
                 latency_ms=latency_ms,
             )
             yield encode_sse_event("done", done_payload.model_dump())
-        except ModelUnavailableError as exc:
+        except ModelUnavailableError:
             await self.session.rollback()
             latency_ms = int((time.perf_counter() - start_perf) * 1000)
             logger.error(
@@ -456,7 +471,7 @@ class ToolService:
             )
             error_payload = SSEErrorEvent(
                 code="MODEL_UNAVAILABLE",
-                message=f"model unavailable: {exc}",
+                message=self._message("model_unavailable"),
                 request_id=request_id,
             )
             yield encode_sse_event("error", error_payload.model_dump())
@@ -474,7 +489,7 @@ class ToolService:
             )
             error_payload = SSEErrorEvent(
                 code="TOOL_EXECUTION_FAILED",
-                message="execution failed",
+                message=self._message("execution_failed"),
                 request_id=request_id,
             )
             yield encode_sse_event("error", error_payload.model_dump())
@@ -493,7 +508,7 @@ class ToolService:
         if input_asset is None:
             error_payload = SSEErrorEvent(
                 code="INVALID_INPUT",
-                message="input_asset is required for image tools",
+                message=self._message("input_asset_required_for_image_tools"),
                 request_id=request_id,
             )
             yield encode_sse_event("error", error_payload.model_dump())
@@ -507,7 +522,7 @@ class ToolService:
         if user.credits < reserved_credits:
             error_payload = SSEErrorEvent(
                 code="INSUFFICIENT_CREDITS",
-                message=f"credits not enough, need at least {reserved_credits}",
+                message=self._message("insufficient_credits", required_credits=reserved_credits),
                 request_id=request_id,
             )
             yield encode_sse_event("error", error_payload.model_dump())
@@ -599,7 +614,7 @@ class ToolService:
             )
             error_payload = SSEErrorEvent(
                 code="IMAGE_PROVIDER_FAILED",
-                message=str(exc),
+                message=self._message("image_provider_failed"),
                 request_id=request_id,
             )
             yield encode_sse_event("error", error_payload.model_dump())
@@ -617,7 +632,7 @@ class ToolService:
             )
             error_payload = SSEErrorEvent(
                 code="TOOL_EXECUTION_FAILED",
-                message="execution failed",
+                message=self._message("execution_failed"),
                 request_id=request_id,
             )
             yield encode_sse_event("error", error_payload.model_dump())
@@ -1158,7 +1173,10 @@ class ToolService:
     async def _get_tool_or_404(self, slug: str) -> Tool:
         tool = await self.tool_repo.get_by_slug(slug)
         if tool is None or not tool.is_active:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="tool not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=self._message("tool_not_found"),
+            )
         return tool
 
     @staticmethod

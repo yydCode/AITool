@@ -8,6 +8,11 @@ import type { V0SiteCopy } from "@/config/v0-content";
 import { localizePath } from "@/lib/i18n";
 import type { Locale } from "@/types/marketing";
 
+const yearlyBillingCopy: Record<Locale, (annualPrice: number) => string> = {
+  en: (annualPrice) => `Billed annually at $${annualPrice} / year`,
+  "zh-CN": (annualPrice) => `按年计费 $${annualPrice} / 年`,
+};
+
 function BorderBeam() {
   return (
     <div className="absolute inset-0 overflow-hidden rounded-[30px] pointer-events-none">
@@ -83,7 +88,7 @@ export function PricingPlans({ locale, content }: { locale: Locale; content: V0S
                   </div>
                   {billingCycle === "yearly" && !isFree ? (
                     <p className="mt-1 text-xs text-zinc-500">
-                      {locale === "zh-CN" ? `按年计费 $${currentPrice * 12} / 年` : `Billed annually at $${currentPrice * 12} / year`}
+                      {yearlyBillingCopy[locale](currentPrice * 12)}
                     </p>
                   ) : null}
                 </div>

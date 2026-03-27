@@ -1,4 +1,5 @@
 import { env } from "@/config/env";
+import type { Locale } from "@/types/marketing";
 
 export class ApiError extends Error {
   status: number;
@@ -21,12 +22,17 @@ export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
   token?: string,
+  locale?: Locale,
 ): Promise<T> {
   const apiBaseUrl = getApiBaseUrl();
   const headers = new Headers(options.headers ?? {});
   headers.set("Content-Type", "application/json");
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
+  }
+  if (locale) {
+    headers.set("X-Locale", locale);
+    headers.set("Accept-Language", locale);
   }
 
   const response = await fetch(`${apiBaseUrl}${path}`, {

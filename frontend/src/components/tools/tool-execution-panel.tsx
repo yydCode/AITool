@@ -24,6 +24,83 @@ interface ToolExecutionPanelProps {
   categoryValue?: string;
 }
 
+const toolExecutionLocaleCopy: Record<
+  Locale,
+  {
+    inputBadge: string;
+    outputBadge: string;
+    watermarkLabel: string;
+    watermarkSample: string;
+    workspaceBadge: string;
+    uploadSettingsTitle: string;
+    uploadRequiredError: string;
+    maskBuildError: string;
+    fileReadError: string;
+    maskPlaceholder: string;
+    loaded: string;
+    waiting: string;
+    maskReadyHint: string;
+    promptOnlyHint: string;
+    resultReadyHint: string;
+    resultDescription: string;
+    inputReferenceTitle: string;
+    downloadLaneTitle: string;
+    reviewNoteTitle: string;
+    reviewNoteDescription: string;
+    extraResultsLabel: (count: number) => string;
+    outputImageCountLabel: (count: number) => string;
+  }
+> = {
+  en: {
+    inputBadge: "Input",
+    outputBadge: "Output",
+    watermarkLabel: "Watermark preview",
+    watermarkSample: "Sample watermark",
+    workspaceBadge: "Workspace",
+    uploadSettingsTitle: "Upload and settings",
+    uploadRequiredError: "Upload an image before running the tool.",
+    maskBuildError: "We could not build the erase mask. Please redraw the selection and try again.",
+    fileReadError: "We could not read the file. Please choose another image.",
+    maskPlaceholder: "After uploading an image, you can paint or draw a box here to define the exact erase area.",
+    loaded: "Loaded",
+    waiting: "Waiting",
+    maskReadyHint: "A precise selection is ready, so execution will prioritize localized removal inside the selected area.",
+    promptOnlyHint: "Without a mask, the removal will rely on the prompt only.",
+    resultReadyHint: "Your result stage will appear on the right after execution.",
+    resultDescription: "Your output appears here with preview and download controls.",
+    inputReferenceTitle: "Input reference",
+    downloadLaneTitle: "Download lane",
+    reviewNoteTitle: "Review note",
+    reviewNoteDescription: "Check the edge quality, local texture, and overall blend before downloading or moving to the next tool.",
+    extraResultsLabel: (count) => `more result${count > 1 ? "s" : ""}`,
+    outputImageCountLabel: (count) => `${count} output image${count > 1 ? "s" : ""}`,
+  },
+  "zh-CN": {
+    inputBadge: "输入",
+    outputBadge: "输出",
+    watermarkLabel: "水印预览",
+    watermarkSample: "示例水印",
+    workspaceBadge: "工作区",
+    uploadSettingsTitle: "上传与设置",
+    uploadRequiredError: "请先上传图片后再执行。",
+    maskBuildError: "消除范围生成失败，请重新框选或刷新页面后重试。",
+    fileReadError: "图片读取失败，请重新选择文件。",
+    maskPlaceholder: "上传图片后，可在这里通过涂抹或框选精确指定要消除的范围。",
+    loaded: "已加载",
+    waiting: "待上传",
+    maskReadyHint: "已带上精确选区，执行时会优先按选中范围做局部移除。",
+    promptOnlyHint: "如不选区，将仅根据提示词做局部移除判断。",
+    resultReadyHint: "上传后会在右侧看到结果舞台。",
+    resultDescription: "结果会在这里展示，支持预览和下载。",
+    inputReferenceTitle: "输入参考",
+    downloadLaneTitle: "下载区域",
+    reviewNoteTitle: "检查建议",
+    reviewNoteDescription: "先看主体边缘、局部纹理和背景融合，再决定是否下载或切换到下一步工具。",
+    extraResultsLabel: () => "个额外结果",
+    outputImageCountLabel: (count) => `${count} 张输出`,
+  },
+};
+
 const passthroughLoader = ({ src }: ImageLoaderProps) => src;
 
 function AssetCard({
@@ -56,10 +133,8 @@ function AssetCard({
 function ToolPlaceholderStage({ tool, locale }: { tool: ToolDetail; locale: Locale }) {
   const media = getToolStageMedia(tool.slug);
   const stageCopy = getToolStageCopy(locale, tool.slug);
-  const isZh = locale === "zh-CN";
-  const watermarkLabel = locale === "zh-CN" ? "水印预览" : "Watermark preview";
-  const watermarkSample = locale === "zh-CN" ? "示例水印" : "Sample watermark";
-  const overlayLabel = tool.slug === "watermark-remover" ? watermarkLabel : stageCopy.overlayLabel;
+  const localeCopy = toolExecutionLocaleCopy[locale];
+  const overlayLabel = tool.slug === "watermark-remover" ? localeCopy.watermarkLabel : stageCopy.overlayLabel;
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
@@ -69,11 +144,11 @@ function ToolPlaceholderStage({ tool, locale }: { tool: ToolDetail; locale: Loca
           <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,11,0.06)_0%,rgba(5,7,11,0.2)_36%,rgba(5,7,11,0.8)_100%)]" />
           {tool.slug === "watermark-remover" ? (
             <div className="pointer-events-none absolute inset-x-6 top-1/2 -translate-y-1/2 -rotate-[18deg] rounded-full border border-white/14 bg-black/28 px-6 py-3 text-center text-sm font-semibold uppercase tracking-[0.24em] text-white/58 backdrop-blur-md">
-              {watermarkSample}
+              {localeCopy.watermarkSample}
             </div>
           ) : null}
           <span className="absolute left-4 top-4 rounded-full border border-white/12 bg-black/28 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-white/76">
-            {isZh ? "输入" : "Input"}
+            {localeCopy.inputBadge}
           </span>
         </div>
       </div>
@@ -83,7 +158,7 @@ function ToolPlaceholderStage({ tool, locale }: { tool: ToolDetail; locale: Loca
           <Image src={media.secondary.src} alt={media.secondary.alt} fill unoptimized sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
           <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,11,0.02)_0%,rgba(5,7,11,0.12)_30%,rgba(5,7,11,0.72)_100%)]" />
           <span className="absolute left-4 top-4 rounded-full border border-emerald-400/18 bg-emerald-400/12 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-100">
-            {isZh ? "输出" : "Output"}
+            {localeCopy.outputBadge}
           </span>
           <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
             <div>
@@ -150,7 +225,7 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
   const messages = getLocaleMessages(locale);
   const execution = messages.execution;
   const workspace = getToolWorkspaceCopy(locale, tool.slug);
-  const isZh = locale === "zh-CN";
+  const localeCopy = toolExecutionLocaleCopy[locale];
   const isMagicEraser = tool.slug === "magic-eraser";
   const [prompt, setPrompt] = useState("");
   const [inputAsset, setInputAsset] = useState<ToolAssetInput | null>(null);
@@ -162,6 +237,7 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
   const { execute, output, outputAssets, isStreaming, error, requestId, latencyMs, usage, providerTrace } = useToolExecution(
     tool.slug,
     execution.messages,
+    locale,
   );
 
   const combinedError = fileError ?? error;
@@ -175,7 +251,7 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
 
     if (isImageTool) {
       if (!inputAsset) {
-        setFileError(locale === "zh-CN" ? "请先上传图片后再执行。" : "Upload an image before running the tool.");
+        setFileError(localeCopy.uploadRequiredError);
         return;
       }
 
@@ -188,11 +264,7 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
             await createMagicEraserMaskAsset(inputAsset, magicEraserMask)
           ) ?? undefined;
         } catch {
-          setFileError(
-            locale === "zh-CN"
-              ? "消除范围生成失败，请重新框选或刷新页面后重试。"
-              : "We could not build the erase mask. Please redraw the selection and try again.",
-          );
+          setFileError(localeCopy.maskBuildError);
           return;
         }
       }
@@ -226,7 +298,7 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
       setInputAsset(asset);
       setMagicEraserMask(createEmptyMagicEraserMask());
     } catch {
-      setFileError(locale === "zh-CN" ? "图片读取失败，请重新选择文件。" : "We could not read the file. Please choose another image.");
+      setFileError(localeCopy.fileReadError);
     }
   };
 
@@ -238,7 +310,7 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 px-5 py-4 lg:px-6">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full border border-white/10 bg-white/6 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-white/72">
-                  {isZh ? "工作区" : "Workspace"}
+                  {localeCopy.workspaceBadge}
                 </span>
                 <span className="rounded-full border border-white/10 bg-white/6 px-3 py-1 text-[11px] font-semibold text-white/62">
                   {categoryValue ?? tool.category}
@@ -259,7 +331,7 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
                 <div className="space-y-5">
                   <div className="space-y-2">
                     <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/34">{execution.inputTitle}</p>
-                    <h3 className="text-lg font-semibold text-white">{isZh ? "上传与设置" : "Upload and settings"}</h3>
+                    <h3 className="text-lg font-semibold text-white">{localeCopy.uploadSettingsTitle}</h3>
                     <p className="text-sm leading-7 text-white/56">{workspace.fileHint}</p>
                   </div>
 
@@ -302,9 +374,7 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
                           />
                         ) : (
                           <div className="rounded-[24px] border border-dashed border-white/12 bg-white/[0.03] p-4 text-sm leading-7 text-white/46">
-                            {locale === "zh-CN"
-                              ? "上传图片后，可在这里通过涂抹或框选精确指定要消除的范围。"
-                              : "After uploading an image, you can paint or draw a box here to define the exact erase area."}
+                            {localeCopy.maskPlaceholder}
                           </div>
                         )
                       ) : null}
@@ -336,7 +406,7 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
                         <div className="flex items-center justify-between gap-3">
                           <p className="text-[11px] font-black uppercase tracking-[0.18em] text-white/34">{workspace.compareTitle}</p>
                           <span className="rounded-full border border-white/10 bg-white/6 px-3 py-1 text-[11px] font-semibold text-white/62">
-                            {inputAsset ? (locale === "zh-CN" ? "已加载" : "Loaded") : (locale === "zh-CN" ? "待上传" : "Waiting")}
+                            {inputAsset ? localeCopy.loaded : localeCopy.waiting}
                           </span>
                         </div>
                         <div className="mt-4">
@@ -368,15 +438,9 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
                   <span className="text-sm text-white/46">
                     {isMagicEraser
                       ? hasMaskSelection
-                        ? (locale === "zh-CN"
-                          ? "已带上精确选区，执行时会优先按选中范围做局部移除。"
-                          : "A precise selection is ready, so execution will prioritize localized removal inside the selected area.")
-                        : (locale === "zh-CN"
-                          ? "如不选区，将仅根据提示词做局部移除判断。"
-                          : "Without a mask, the removal will rely on the prompt only.")
-                      : (locale === "zh-CN"
-                        ? "上传后会在右侧看到结果舞台。"
-                        : "Your result stage will appear on the right after execution.")}
+                        ? localeCopy.maskReadyHint
+                        : localeCopy.promptOnlyHint
+                      : localeCopy.resultReadyHint}
                   </span>
                 </div>
               </form>
@@ -386,7 +450,7 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
                   <div>
                     <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/34">{workspace.resultTitle}</p>
                     <p className="mt-2 text-sm leading-7 text-white/56">
-                      {isZh ? "结果会在这里展示，支持预览和下载。" : "Your output appears here with preview and download controls."}
+                      {localeCopy.resultDescription}
                     </p>
                   </div>
                   <span className="rounded-full border border-white/10 bg-white/6 px-3 py-1.5 text-xs font-semibold text-white/62">
@@ -411,14 +475,14 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
                             />
                             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,11,0.02)_0%,rgba(5,7,11,0.12)_32%,rgba(5,7,11,0.74)_100%)]" />
                             <div className="absolute left-4 top-4 rounded-full border border-emerald-400/18 bg-emerald-400/12 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-100">
-                              {isZh ? "输出" : "Output"}
+                              {localeCopy.outputBadge}
                             </div>
                           </div>
                         </div>
 
                         <div className="grid gap-4 lg:grid-cols-[0.78fr_1.22fr]">
                           <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-4">
-                            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-white/34">{isZh ? "输入参考" : "Input reference"}</p>
+                            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-white/34">{localeCopy.inputReferenceTitle}</p>
                             <div className="mt-4">
                               {inputAsset ? (
                                 <AssetCard src={inputAsset} alt={workspace.compareTitle} muted className="rounded-[20px]" />
@@ -431,7 +495,7 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
                           </div>
                           <div className="grid gap-4">
                             <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-4">
-                              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-white/34">{isZh ? "下载区域" : "Download lane"}</p>
+                              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-white/34">{localeCopy.downloadLaneTitle}</p>
                               <div className="mt-4 flex flex-wrap gap-3">
                                 <a href={primaryOutput.url} download={primaryOutput.filename ?? `${tool.slug}-result.png`} className="v0-btn v0-btn-primary">
                                   {workspace.downloadLabel}
@@ -439,17 +503,15 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
                                 </a>
                                 {outputAssets.length > 1 ? (
                                   <span className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-white/62">
-                                    +{outputAssets.length - 1} {locale === "zh-CN" ? "个额外结果" : `more result${outputAssets.length > 2 ? "s" : ""}`}
+                                    +{outputAssets.length - 1} {localeCopy.extraResultsLabel(outputAssets.length - 1)}
                                   </span>
                                 ) : null}
                               </div>
                             </div>
                             <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-4">
-                              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-white/34">{isZh ? "检查建议" : "Review note"}</p>
+                              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-white/34">{localeCopy.reviewNoteTitle}</p>
                               <p className="mt-3 text-sm leading-7 text-white/58">
-                                {isZh
-                                  ? "先看主体边缘、局部纹理和背景融合，再决定是否下载或切换到下一步工具。"
-                                  : "Check the edge quality, local texture, and overall blend before downloading or moving to the next tool."}
+                                {localeCopy.reviewNoteDescription}
                               </p>
                             </div>
                           </div>
@@ -479,7 +541,7 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
                 <MetricPill
                   label={execution.metricLabels.provider}
                   value={providerTrace ? `${providerTrace.provider} / ${providerTrace.routing_mode}` : "--"}
-                  helper={usage?.image_count ? (locale === "zh-CN" ? `${usage.image_count} 张输出` : `${usage.image_count} output image${usage.image_count > 1 ? "s" : ""}`) : null}
+                  helper={usage?.image_count ? localeCopy.outputImageCountLabel(usage.image_count) : null}
                 />
               </div>
             </div>

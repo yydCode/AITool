@@ -53,43 +53,72 @@ const toolStageMedia: Record<string, ToolStageMedia> = {
   },
 };
 
+/**
+ * 预览舞台的局部文案全部集中在这里。
+ *
+ * 这样做的目的不是把所有文案都堆回配置，而是把“工具静态舞台 copy”
+ * 从组件里抽离出来，避免组件继续出现 `locale === "zh-CN"` 这类分支。
+ */
+const toolStageCopyMap: Record<Locale, Record<string, ToolStageCopy>> = {
+  en: {
+    "background-remover": {
+      overlayLabel: "Transparent edge pass",
+      status: "Cutout ready",
+    },
+    "image-upscaler": {
+      overlayLabel: "Detail recovery pass",
+      status: "4x review",
+    },
+    "magic-eraser": {
+      overlayLabel: "Repair blend pass",
+      status: "Cleanup ready",
+    },
+    "change-background": {
+      overlayLabel: "Scene restage pass",
+      status: "Studio scene",
+    },
+    "watermark-remover": {
+      overlayLabel: "Overlay cleanup pass",
+      status: "Clean export",
+    },
+    default: {
+      overlayLabel: "Result pass",
+      status: "Preview ready",
+    },
+  },
+  "zh-CN": {
+    "background-remover": {
+      overlayLabel: "透明边缘处理",
+      status: "抠图就绪",
+    },
+    "image-upscaler": {
+      overlayLabel: "细节增强处理",
+      status: "高清复检",
+    },
+    "magic-eraser": {
+      overlayLabel: "局部修补处理",
+      status: "清理完成",
+    },
+    "change-background": {
+      overlayLabel: "场景重设处理",
+      status: "影棚场景",
+    },
+    "watermark-remover": {
+      overlayLabel: "覆盖层清理",
+      status: "干净导出",
+    },
+    default: {
+      overlayLabel: "结果处理",
+      status: "可预览",
+    },
+  },
+};
+
 export function getToolStageMedia(slug: string): ToolStageMedia {
   return toolStageMedia[slug] ?? toolStageMedia["background-remover"];
 }
 
 export function getToolStageCopy(locale: Locale, slug: string): ToolStageCopy {
-  const zh = locale === "zh-CN";
-
-  switch (slug) {
-    case "background-remover":
-      return {
-        overlayLabel: zh ? "透明边缘处理" : "Transparent edge pass",
-        status: zh ? "抠图就绪" : "Cutout ready",
-      };
-    case "image-upscaler":
-      return {
-        overlayLabel: zh ? "细节增强处理" : "Detail recovery pass",
-        status: zh ? "高清复检" : "4x review",
-      };
-    case "magic-eraser":
-      return {
-        overlayLabel: zh ? "局部修补处理" : "Repair blend pass",
-        status: zh ? "清理完成" : "Cleanup ready",
-      };
-    case "change-background":
-      return {
-        overlayLabel: zh ? "场景重设处理" : "Scene restage pass",
-        status: zh ? "影棚场景" : "Studio scene",
-      };
-    case "watermark-remover":
-      return {
-        overlayLabel: zh ? "覆盖层清理" : "Overlay cleanup pass",
-        status: zh ? "干净导出" : "Clean export",
-      };
-    default:
-      return {
-        overlayLabel: zh ? "结果处理" : "Result pass",
-        status: zh ? "可预览" : "Preview ready",
-      };
-  }
+  const localeCopy = toolStageCopyMap[locale];
+  return localeCopy[slug] ?? localeCopy.default;
 }

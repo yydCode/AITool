@@ -36,6 +36,47 @@ interface ActiveBoxDraft {
   start: NormalizedMaskPoint;
 }
 
+const maskEditorLocaleCopy: Record<
+  Locale,
+  {
+    title: string;
+    subtitle: string;
+    brush: string;
+    box: string;
+    brushSize: string;
+    undo: string;
+    clear: string;
+    ready: string;
+    idle: string;
+    hint: string;
+  }
+> = {
+  en: {
+    title: "Erase area",
+    subtitle: "Use brush or box selection. White masked regions are the only areas that should be removed and rebuilt.",
+    brush: "Brush",
+    box: "Box",
+    brushSize: "Brush size",
+    undo: "Undo",
+    clear: "Clear",
+    ready: "Mask ready",
+    idle: "No mask yet",
+    hint: "Start with a box for the rough region, then refine edges like hair, fabric, and table borders with the brush.",
+  },
+  "zh-CN": {
+    title: "消除范围",
+    subtitle: "支持涂抹和框选。白色遮罩区域表示会被局部移除并重建，其他区域尽量保持原图不变。",
+    brush: "涂抹",
+    box: "框选",
+    brushSize: "笔刷大小",
+    undo: "撤销一步",
+    clear: "清空选区",
+    ready: "已选择范围",
+    idle: "未选择范围",
+    hint: "建议先框出大致区域，再用涂抹补细节。头发、衣角、桌边这类复杂边缘可以用小笔刷补齐。",
+  },
+};
+
 /**
  * Magic Eraser 的局部选区编辑器。
  *
@@ -48,7 +89,6 @@ export function MagicEraserMaskEditor({
   value,
   onChange,
 }: MagicEraserMaskEditorProps) {
-  const isZh = locale === "zh-CN";
   const [mode, setMode] = useState<MaskMode>("brush");
   const [brushSizePx, setBrushSizePx] = useState(DEFAULT_MAGIC_ERASER_BRUSH_SIZE_PX);
   const [draftRectangle, setDraftRectangle] = useState<MagicEraserMaskRectangle | null>(null);
@@ -60,25 +100,7 @@ export function MagicEraserMaskEditor({
   const viewportHeight = asset.height ?? 1200;
   const hasSelection = hasMagicEraserMask(value);
 
-  const helperCopy = useMemo(
-    () => ({
-      title: isZh ? "消除范围" : "Erase area",
-      subtitle: isZh
-        ? "支持涂抹和框选。白色遮罩区域表示会被局部移除并重建，其他区域尽量保持原图不变。"
-        : "Use brush or box selection. White masked regions are the only areas that should be removed and rebuilt.",
-      brush: isZh ? "涂抹" : "Brush",
-      box: isZh ? "框选" : "Box",
-      brushSize: isZh ? "笔刷大小" : "Brush size",
-      undo: isZh ? "撤销一步" : "Undo",
-      clear: isZh ? "清空选区" : "Clear",
-      ready: isZh ? "已选择范围" : "Mask ready",
-      idle: isZh ? "未选择范围" : "No mask yet",
-      hint: isZh
-        ? "建议先框出大致区域，再用涂抹补细节。头发、衣角、桌边这类复杂边缘可以用小笔刷补齐。"
-        : "Start with a box for the rough region, then refine edges like hair, fabric, and table borders with the brush.",
-    }),
-    [isZh],
-  );
+  const helperCopy = useMemo(() => maskEditorLocaleCopy[locale], [locale]);
 
   const nextShapeId = (): string => {
     sequenceRef.current += 1;
@@ -309,7 +331,7 @@ export function MagicEraserMaskEditor({
             loader={passthroughLoader}
             unoptimized
             src={asset.url}
-            alt={isZh ? "Magic Eraser 选区预览" : "Magic Eraser mask preview"}
+            alt={`${helperCopy.title} preview`}
             fill
             sizes="(max-width: 1024px) 100vw, 480px"
             className="object-cover"

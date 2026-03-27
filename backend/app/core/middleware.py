@@ -8,6 +8,8 @@ from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoin
 from starlette.requests import Request
 from starlette.responses import Response
 
+from app.core.i18n import resolve_locale
+
 logger = structlog.get_logger()
 
 
@@ -17,9 +19,13 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         request_id = str(uuid.uuid4())
         request.state.request_id = request_id
+        request.state.locale = resolve_locale(
+            preferred_locale=request.headers.get("x-locale"),
+            accept_language=request.headers.get("accept-language"),
+        )
 
         structlog.contextvars.clear_contextvars()
-        structlog.contextvars.bind_contextvars(request_id=request_id)
+        structlog.contextvars.bind_contextvars(request_id=request_id, locale=request.state.locale)
 
         started_at = time.perf_counter()
         try:

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { getV0SiteCopy, getV0ToolCopy, type V0ToolSlug } from "@/config/v0-content";
 import { useOptionalAuth } from "@/hooks/use-auth";
@@ -13,6 +13,21 @@ import { PUBLIC_IMAGE_TOOL_SLUGS } from "@/lib/public-tools";
 import type { Locale } from "@/types/marketing";
 
 import { LocaleSwitcher } from "./locale-switcher";
+
+const localeFallbackCopy: Record<Locale, { imageToolEyebrow: string; imageToolsLabel: string }> = {
+  en: {
+    imageToolEyebrow: "Image tool",
+    imageToolsLabel: "Image Tools",
+  },
+  "zh-CN": {
+    imageToolEyebrow: "图片工具",
+    imageToolsLabel: "图片工具",
+  },
+};
+
+function subscribeToHydration() {
+  return () => undefined;
+}
 
 function BrandMark() {
   return (
@@ -110,6 +125,7 @@ function SharedHeader({ locale }: { locale: Locale }) {
   const copy = getV0SiteCopy(locale).navigation;
   const pathname = usePathname() || "/";
   const currentBasePath = stripLocalePrefix(pathname);
+  const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopToolsOpen, setDesktopToolsOpen] = useState(false);
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
@@ -124,13 +140,13 @@ function SharedHeader({ locale }: { locale: Locale }) {
           slug,
           href: localizePath(locale, `/tools/${slug}`),
           title: tool?.title ?? slug,
-          eyebrow: tool?.eyebrow ?? (locale === "zh-CN" ? "图片工具" : "Image tool"),
+          eyebrow: tool?.eyebrow ?? localeFallbackCopy[locale].imageToolEyebrow,
         };
       }),
     [locale],
   );
   const imageToolsLink = copy.links.find((item) => item.href === "/#image-tools");
-  const imageToolsLabel = imageToolsLink?.label ?? (locale === "zh-CN" ? "图片工具" : "Image Tools");
+  const imageToolsLabel = imageToolsLink?.label ?? localeFallbackCopy[locale].imageToolsLabel;
   const localizedImageToolsHref = localizePath(locale, "/#image-tools");
   const toolsTriggerActive = currentBasePath === "/" || currentBasePath === "/tools" || currentBasePath.startsWith("/tools/");
 
@@ -155,7 +171,7 @@ function SharedHeader({ locale }: { locale: Locale }) {
 
   return (
     <motion.header
-      initial={{ y: -100, opacity: 0 }}
+      initial={false}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className="sticky top-0 z-50 px-4 pt-4 md:px-8"
@@ -187,7 +203,7 @@ function SharedHeader({ locale }: { locale: Locale }) {
                 aria-expanded={desktopToolsOpen}
                 aria-haspopup="menu"
               >
-                {toolsTriggerActive ? (
+                {hydrated && toolsTriggerActive ? (
                   <motion.span
                     layoutId="v0-navbar-active"
                     className="absolute inset-0 rounded-full bg-zinc-800"
@@ -230,7 +246,7 @@ function SharedHeader({ locale }: { locale: Locale }) {
               if (copy.links[index]?.href === "/#image-tools") {
                 return null;
               }
-              const active = isLinkActive(currentBasePath, copy.links[index]?.href ?? item.href);
+              const active = hydrated && isLinkActive(currentBasePath, copy.links[index]?.href ?? item.href);
               return (
                 <Link
                   key={item.label}

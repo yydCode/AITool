@@ -1067,8 +1067,13 @@ const zhCN: V0SiteCopy = {
   },
 };
 
+const v0SiteCopyByLocale: Record<Locale, V0SiteCopy> = {
+  en,
+  "zh-CN": zhCN,
+};
+
 export function getV0SiteCopy(locale: Locale): V0SiteCopy {
-  return locale === "zh-CN" ? zhCN : en;
+  return v0SiteCopyByLocale[locale];
 }
 
 export function getV0ToolCopy(locale: Locale, slug: string): V0ToolCardCopy | null {

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ArrowRight, CheckCircle2, Eraser, ImageIcon, ImageUp, Layers3, ScissorsSquare, Sparkles } from "lucide-react";
 
 import { AuthForm } from "@/components/auth/auth-form";
@@ -207,6 +208,41 @@ function ToolCard({
   );
 }
 
+function ToolCardSkeleton({ index }: { index: number }) {
+  return (
+    <article
+      aria-hidden="true"
+      className="overflow-hidden rounded-[30px] border border-zinc-800 bg-zinc-900/70 p-4"
+    >
+      <div className="relative overflow-hidden rounded-[24px] border border-zinc-800 bg-zinc-900/80">
+        <div className="aspect-[1.08/0.96] animate-pulse bg-zinc-800/70" />
+      </div>
+      <div className="mt-4 flex gap-2">
+        {Array.from({ length: 2 }, (_, tagIndex) => (
+          <span
+            key={`${index}-tag-${tagIndex}`}
+            className="h-7 w-20 animate-pulse rounded-full border border-zinc-800 bg-zinc-900"
+          />
+        ))}
+      </div>
+      <div className="mt-5 flex items-center justify-between gap-4">
+        <span className="h-4 w-28 animate-pulse rounded bg-zinc-800/80" />
+        <span className="h-10 w-32 animate-pulse rounded-full border border-zinc-800 bg-zinc-900" />
+      </div>
+    </article>
+  );
+}
+
+function ToolCardsFallbackGrid({ count = 5 }: { count?: number }) {
+  return (
+    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      {Array.from({ length: count }, (_, index) => (
+        <ToolCardSkeleton key={`tool-card-skeleton-${index}`} index={index} />
+      ))}
+    </div>
+  );
+}
+
 function WorkspaceHeroStage({ locale }: { locale: Locale }) {
   const copy = getV0SiteCopy(locale).workspace;
   const images = [v0Gallery[1], v0Gallery[3], v0Gallery[4]];
@@ -276,10 +312,56 @@ function buildToolCards(locale: Locale, tools: ToolSummary[]): Array<V0ToolCardC
     });
 }
 
+async function HomeToolCardsSection({
+  locale,
+  toolsPromise,
+}: {
+  locale: Locale;
+  toolsPromise: Promise<ToolSummary[]>;
+}) {
+  const tools = buildToolCards(locale, await toolsPromise);
+
+  return (
+    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      {tools.map((tool) => (
+        <Reveal key={tool.slug}>
+          <ToolCard locale={locale} tool={tool} isActive={tool.isActive} />
+        </Reveal>
+      ))}
+    </div>
+  );
+}
+
+async function WorkspaceToolCardsSection({
+  locale,
+  toolsPromise,
+}: {
+  locale: Locale;
+  toolsPromise: Promise<ToolSummary[]>;
+}) {
+  const tools = buildToolCards(locale, await toolsPromise);
+
+  return (
+    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      {tools.map((tool) => (
+        <Reveal key={tool.slug}>
+          <ToolCard locale={locale} tool={tool} isActive={tool.isActive} />
+        </Reveal>
+      ))}
+    </div>
+  );
+}
+
 export async function HomePageView({ locale }: { locale: Locale }) {
   const siteCopy = getV0SiteCopy(locale);
   const seoMessages = getLocaleMessages(locale);
-  const tools = buildToolCards(locale, await fetchTools(locale));
+  /**
+   * 首屏先启动工具目录请求，但不再阻塞整个首页返回。
+   *
+   * 这样可以让 Hero、导航和其余静态内容先流式输出；即便 `/api/v1/tools`
+   * 偶发变慢，用户也不会看到整块区域长时间空白。
+   */
+  const toolsPromise = fetchTools(locale);
   const websiteUrl = absoluteUrl(localizePath(locale, "/"));
 
   const structuredData = [
@@ -351,13 +433,9 @@ export async function HomePageView({ locale }: { locale: Locale }) {
             <Reveal>
               <SectionHeading eyebrow="Tool set" title={siteCopy.home.toolSectionTitle} description={siteCopy.home.toolSectionDescription} />
             </Reveal>
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {tools.map((tool) => (
-                <Reveal key={tool.slug}>
-                  <ToolCard locale={locale} tool={tool} isActive={tool.isActive} />
-                </Reveal>
-              ))}
-            </div>
+            <Suspense fallback={<ToolCardsFallbackGrid />}>
+              <HomeToolCardsSection locale={locale} toolsPromise={toolsPromise} />
+            </Suspense>
           </div>
         </section>
 
@@ -475,7 +553,13 @@ export function PricingPageView({ locale }: { locale: Locale }) {
 export async function WorkspaceHomePageView({ locale }: { locale: Locale }) {
   const siteCopy = getV0SiteCopy(locale);
   const seoMessages = getLocaleMessages(locale);
-  const toolCards = buildToolCards(locale, await fetchTools(locale));
+  /**
+   * 工作台首页顶部的标题、Hero 和快速开始文案都不依赖工具目录接口。
+   *
+   * 将工具卡片区域拆成 Suspense 异步段后，页面能更快显示框架内容，
+   * 再在后台补齐工具列表，减少“头部先出来、主体一直空白”的体感问题。
+   */
+  const toolsPromise = fetchTools(locale);
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -519,13 +603,9 @@ export async function WorkspaceHomePageView({ locale }: { locale: Locale }) {
           <Reveal>
             <SectionHeading eyebrow="Modes" title={marketingLocaleCopy[locale].modeHeadingTitle} description={siteCopy.workspace.quickStartDescription} />
           </Reveal>
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {toolCards.map((tool) => (
-              <Reveal key={tool.slug}>
-                <ToolCard locale={locale} tool={tool} isActive={tool.isActive} />
-              </Reveal>
-            ))}
-          </div>
+          <Suspense fallback={<ToolCardsFallbackGrid />}>
+            <WorkspaceToolCardsSection locale={locale} toolsPromise={toolsPromise} />
+          </Suspense>
         </div>
       </section>
 

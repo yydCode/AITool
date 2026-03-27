@@ -1,4 +1,4 @@
-import { apiRequest, ApiError } from "@/lib/api-client";
+import { apiRequest, ApiError, type ApiFetchOptions } from "@/lib/api-client";
 import { env } from "@/config/env";
 import { filterPublicImageTools } from "@/lib/public-tools";
 import { ToolDetail, ToolSummary } from "@/types/contracts";
@@ -97,6 +97,20 @@ const FALLBACK_TOOLS: ToolDetail[] = [
 
 const FALLBACK_TOOL_MAP = new Map(FALLBACK_TOOLS.map((tool) => [tool.slug, tool]));
 
+/**
+ * 工具目录与工具详情都属于公开、低频变更的数据。
+ *
+ * 这里显式启用短周期缓存，避免 App Router 每次 SSR 都去同步等待后端 `/tools`
+ * 响应，进而拖慢 `/` 与 `/tools` 的首屏 HTML 输出。
+ */
+const PUBLIC_TOOLS_FETCH_OPTIONS: ApiFetchOptions = {
+  cache: "force-cache",
+  next: {
+    revalidate: 300,
+    tags: ["public-tools"],
+  },
+};
+
 function hasApiBaseUrl(): boolean {
   return Boolean(env.apiBaseUrl || env.internalApiBaseUrl);
 }
@@ -106,7 +120,9 @@ export async function fetchTools(locale: Locale): Promise<ToolSummary[]> {
     return filterPublicImageTools(FALLBACK_TOOLS);
   }
   try {
-    return filterPublicImageTools(await apiRequest<ToolSummary[]>("/api/v1/tools", { method: "GET" }, undefined, locale));
+    return filterPublicImageTools(
+      await apiRequest<ToolSummary[]>("/api/v1/tools", { method: "GET" }, undefined, locale, PUBLIC_TOOLS_FETCH_OPTIONS),
+    );
   } catch {
     return filterPublicImageTools(FALLBACK_TOOLS);
   }
@@ -118,7 +134,7 @@ export async function fetchToolDetail(slug: string, locale: Locale): Promise<Too
     return fallbackTool;
   }
   try {
-    return await apiRequest<ToolDetail>(`/api/v1/tools/${slug}`, { method: "GET" }, undefined, locale);
+    return await apiRequest<ToolDetail>(`/api/v1/tools/${slug}`, { method: "GET" }, undefined, locale, PUBLIC_TOOLS_FETCH_OPTIONS);
   } catch {
     return fallbackTool;
   }
@@ -131,7 +147,7 @@ export async function fetchToolDetailOrNull(slug: string, locale: Locale): Promi
   }
 
   try {
-    return await apiRequest<ToolDetail>(`/api/v1/tools/${slug}`, { method: "GET" }, undefined, locale);
+    return await apiRequest<ToolDetail>(`/api/v1/tools/${slug}`, { method: "GET" }, undefined, locale, PUBLIC_TOOLS_FETCH_OPTIONS);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       return fallbackTool;

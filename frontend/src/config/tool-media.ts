@@ -17,12 +17,19 @@ export interface ToolStageCopy {
 }
 
 export const v0Gallery: StageAsset[] = [
-  { src: "/v0/scenic-alpine-lake.jpg", alt: "Alpine lake landscape photo" },
-  { src: "/v0/scenic-coastal-cliff.jpg", alt: "Coastal cliff landscape photo" },
-  { src: "/v0/scenic-forest-mist.jpg", alt: "Forest mist landscape photo" },
-  { src: "/v0/scenic-desert-dunes.jpg", alt: "Desert dunes landscape photo" },
-  { src: "/v0/scenic-glacier-valley.jpg", alt: "Mountain valley landscape photo" },
-  { src: "/v0/scenic-aurora-ridge.jpg", alt: "Aurora ridge landscape photo" },
+  /**
+   * 首页与工作台首屏会重复复用这一组 scenic 资源。
+   *
+   * 这里统一切到同主题的 SVG 版本，目的是在不改变整体视觉语言的前提下，
+   * 直接把首屏最重的一批 JPG 请求削掉，避免 `/` 与 `/tools` 首屏阶段
+   * 同时加载多张 200KB~800KB 的装饰图，导致主内容迟迟不能稳定出现。
+   */
+  { src: "/v0/scenic-alpine-lake.svg", alt: "Alpine lake landscape photo" },
+  { src: "/v0/scenic-coastal-cliff.svg", alt: "Coastal cliff landscape photo" },
+  { src: "/v0/scenic-forest-mist.svg", alt: "Forest mist landscape photo" },
+  { src: "/v0/scenic-desert-dunes.svg", alt: "Desert dunes landscape photo" },
+  { src: "/v0/scenic-glacier-valley.svg", alt: "Mountain valley landscape photo" },
+  { src: "/v0/scenic-aurora-ridge.svg", alt: "Aurora ridge landscape photo" },
 ];
 
 const toolStageMedia: Record<string, ToolStageMedia> = {

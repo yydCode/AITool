@@ -248,7 +248,10 @@ function WorkspaceHeroStage({ locale }: { locale: Locale }) {
   const images = [v0Gallery[1], v0Gallery[3], v0Gallery[4]];
 
   return (
-    <Reveal className="v0-gradient-border v0-grid-backdrop rounded-[36px] border border-zinc-800 p-3 shadow-[0_34px_90px_-60px_rgba(0,0,0,0.68)] backdrop-blur-2xl lg:p-4">
+    <Reveal
+      eager
+      className="v0-gradient-border v0-grid-backdrop rounded-[36px] border border-zinc-800 p-3 shadow-[0_34px_90px_-60px_rgba(0,0,0,0.68)] backdrop-blur-2xl lg:p-4"
+    >
       <div className="grid gap-4 xl:grid-cols-[1.18fr_0.82fr]">
         <StageImage src={images[0].src} alt={images[0].alt} className="aspect-[1.7/1] min-h-[300px]" imageClassName="scale-[1.03]" />
         <div className="grid gap-4">
@@ -389,7 +392,7 @@ export async function HomePageView({ locale }: { locale: Locale }) {
 
         <section className="v0-section pb-16 pt-10 md:pt-14 lg:pt-18">
           <div className="mx-auto grid w-full max-w-6xl gap-8">
-            <Reveal className="mx-auto max-w-5xl space-y-6 text-center">
+            <Reveal eager className="mx-auto max-w-5xl space-y-6 text-center">
               <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/80 px-4 py-2 text-sm text-zinc-300">
                 <Sparkles className="h-4 w-4 text-cyan-400" />
                 <span>{siteCopy.home.badge}</span>
@@ -496,7 +499,7 @@ export function PricingPageView({ locale }: { locale: Locale }) {
 
         <section className="v0-section pb-10 pt-10 md:pt-14 lg:pt-18">
           <div className="mx-auto grid w-full max-w-6xl gap-8">
-            <Reveal className="mx-auto max-w-4xl space-y-5 text-center">
+            <Reveal eager className="mx-auto max-w-4xl space-y-5 text-center">
               <div className="inline-flex items-center rounded-full border border-zinc-800 bg-zinc-900/80 px-4 py-2 text-sm text-zinc-300">
                 {siteCopy.pricing.badge}
               </div>
@@ -576,7 +579,7 @@ export async function WorkspaceHomePageView({ locale }: { locale: Locale }) {
 
       <section className="v0-section pt-8 md:pt-10">
         <div className="mx-auto grid w-full max-w-6xl gap-8">
-          <Reveal className="max-w-4xl space-y-5">
+          <Reveal eager className="max-w-4xl space-y-5">
             <div className="inline-flex items-center rounded-full border border-zinc-800 bg-zinc-900/80 px-4 py-2 text-sm text-zinc-300">
               {siteCopy.workspace.badge}
             </div>
@@ -783,7 +786,7 @@ export function AuthPageView({ locale, mode }: { locale: Locale; mode: "login" |
         <div className="mx-auto grid w-full max-w-6xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <AuthPreviewPanel locale={locale} mode={mode} />
 
-          <Reveal className="rounded-[36px] border border-zinc-800 bg-zinc-900/80 p-6 shadow-[0_40px_120px_-70px_rgba(0,0,0,0.72)] backdrop-blur-2xl lg:p-8">
+          <Reveal eager className="rounded-[36px] border border-zinc-800 bg-zinc-900/80 p-6 shadow-[0_40px_120px_-70px_rgba(0,0,0,0.72)] backdrop-blur-2xl lg:p-8">
             <p className="v0-eyebrow">{authCopy.badge}</p>
             <h1 className="mt-4 text-pretty text-4xl font-semibold leading-[0.98] tracking-[-0.055em] text-white sm:text-[3rem]" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
               {authCopy.title}

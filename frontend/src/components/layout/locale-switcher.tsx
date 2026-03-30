@@ -23,7 +23,10 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const allLocales = enabledLocales;
-  const shellClass = tone === "dark" ? "border-zinc-700 bg-zinc-900/80 text-zinc-300" : "border-zinc-700 bg-zinc-900/80 text-zinc-300";
+  const shellClass =
+    tone === "dark"
+      ? "border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] text-[color:var(--v0-text-2)]"
+      : "border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] text-[color:var(--v0-text-2)]";
   const currentLocaleLabel = getLocaleDefinition(locale)?.label ?? locale;
 
   useEffect(() => {
@@ -59,7 +62,7 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-zinc-950 transition hover:bg-zinc-100"
+        className="inline-flex h-9 items-center gap-2 rounded-full bg-[color:var(--v0-accent)] px-4 text-[color:var(--v0-accent-dark)] transition hover:opacity-90"
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={label}
@@ -75,7 +78,7 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.96 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[152px] rounded-2xl border border-zinc-700 bg-zinc-950/96 p-1.5 shadow-[0_20px_50px_-26px_rgba(0,0,0,0.7)] backdrop-blur-xl"
+            className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[152px] rounded-2xl border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-strong)] p-1.5 shadow-[var(--v0-shadow)] backdrop-blur-xl"
             role="menu"
             aria-label={label}
           >
@@ -86,7 +89,11 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
 
               if (active) {
                 return (
-                  <div key={targetLocale} className={`${itemClass} bg-zinc-900 text-white`} aria-current="true">
+                  <div
+                    key={targetLocale}
+                    className={`${itemClass} bg-[color:var(--v0-panel-muted)] text-[color:var(--v0-text)]`}
+                    aria-current="true"
+                  >
                     <span>{targetLabel}</span>
                     <Check className="h-4 w-4 text-emerald-400" />
                   </div>
@@ -102,7 +109,7 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
                     onNavigate?.();
                   }}
                   prefetch={false}
-                  className={`${itemClass} text-zinc-300 hover:bg-zinc-900 hover:text-white`}
+                  className={`${itemClass} text-[color:var(--v0-text-2)] hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)]`}
                   role="menuitem"
                 >
                   <span>{targetLabel}</span>

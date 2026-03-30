@@ -3,8 +3,21 @@
 :root {
   --font-body: var(--font-manrope);
   --font-display: var(--font-space-grotesk);
+  --v0-radius: 28px;
+}
+
+/**
+ * 主题令牌：深色系（当前基线）。
+ *
+ * 说明：
+ * - 这里保留当前线上视觉风格，不做“暗色推翻式”改造。
+ * - 所有深色背景、边框、文本和阴影参数集中在同一层，供组件复用。
+ */
+html[data-theme="dark"] {
+  color-scheme: dark;
   --v0-bg: #05070b;
   --v0-bg-soft: #0b0f17;
+  --v0-bg-elevated: #0f1626;
   --v0-panel: rgba(13, 17, 26, 0.82);
   --v0-panel-strong: rgba(17, 24, 39, 0.94);
   --v0-panel-muted: rgba(255, 255, 255, 0.04);
@@ -17,7 +30,52 @@
   --v0-accent-dark: #090b10;
   --v0-glow: 0 30px 120px -56px rgba(92, 129, 255, 0.45);
   --v0-shadow: 0 40px 120px -64px rgba(0, 0, 0, 0.68);
-  --v0-radius: 28px;
+  --v0-nav-bg: linear-gradient(105deg, rgba(9, 12, 22, 0.9), rgba(13, 19, 36, 0.85));
+  --v0-nav-border: rgba(63, 63, 70, 0.65);
+  --v0-grid-dot: rgba(255, 255, 255, 0.06);
+  --v0-grid-mask: linear-gradient(180deg, rgba(0, 0, 0, 0.65), transparent 82%);
+  --v0-grid-opacity: 0.16;
+  --v0-noise-opacity: 0.03;
+  --v0-body-background:
+    radial-gradient(circle at top, rgba(104, 126, 255, 0.14), transparent 24%),
+    radial-gradient(circle at 80% 0%, rgba(117, 212, 255, 0.1), transparent 22%),
+    linear-gradient(180deg, #05070b 0%, #090d15 48%, #05070b 100%);
+}
+
+/**
+ * 主题令牌：浅色系（新增）。
+ *
+ * 说明：
+ * - 目标是浅色阅读体验，不做品牌气质断层。
+ * - 背景和边框强度降低，同时保持关键按钮和卡片层次可识别。
+ */
+html[data-theme="light"] {
+  color-scheme: light;
+  --v0-bg: #f2f5fb;
+  --v0-bg-soft: #e9eef7;
+  --v0-bg-elevated: #ffffff;
+  --v0-panel: rgba(255, 255, 255, 0.84);
+  --v0-panel-strong: rgba(255, 255, 255, 0.96);
+  --v0-panel-muted: rgba(15, 23, 42, 0.04);
+  --v0-border: rgba(15, 23, 42, 0.12);
+  --v0-border-strong: rgba(15, 23, 42, 0.2);
+  --v0-text: #0f172a;
+  --v0-text-2: rgba(15, 23, 42, 0.78);
+  --v0-text-3: rgba(15, 23, 42, 0.55);
+  --v0-accent: #0f172a;
+  --v0-accent-dark: #ffffff;
+  --v0-glow: 0 22px 76px -50px rgba(56, 103, 214, 0.36);
+  --v0-shadow: 0 30px 90px -70px rgba(15, 23, 42, 0.45);
+  --v0-nav-bg: linear-gradient(110deg, rgba(247, 249, 253, 0.96), rgba(239, 244, 251, 0.9));
+  --v0-nav-border: rgba(15, 23, 42, 0.12);
+  --v0-grid-dot: rgba(15, 23, 42, 0.08);
+  --v0-grid-mask: linear-gradient(180deg, rgba(0, 0, 0, 0.24), transparent 86%);
+  --v0-grid-opacity: 0.18;
+  --v0-noise-opacity: 0.018;
+  --v0-body-background:
+    radial-gradient(circle at top, rgba(93, 131, 255, 0.16), transparent 28%),
+    radial-gradient(circle at 85% 0%, rgba(117, 212, 255, 0.14), transparent 24%),
+    linear-gradient(180deg, #f6f8fd 0%, #edf2fb 46%, #f5f8fd 100%);
 }
 
 @theme inline {
@@ -49,10 +107,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top, rgba(104, 126, 255, 0.14), transparent 24%),
-    radial-gradient(circle at 80% 0%, rgba(117, 212, 255, 0.1), transparent 22%),
-    linear-gradient(180deg, #05070b 0%, #090d15 48%, #05070b 100%);
+  background: var(--v0-body-background);
   color: var(--v0-text);
   font-family:
     var(--font-body),
@@ -68,10 +123,10 @@ body::before {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-image: radial-gradient(var(--v0-grid-dot) 1px, transparent 1px);
   background-size: 26px 26px;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.65), transparent 82%);
-  opacity: 0.16;
+  mask-image: var(--v0-grid-mask);
+  opacity: var(--v0-grid-opacity);
 }
 
 body::after {
@@ -79,7 +134,7 @@ body::after {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  opacity: 0.03;
+  opacity: var(--v0-noise-opacity);
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' /%3E%3C/svg%3E");
 }
 
@@ -179,21 +234,22 @@ summary::-webkit-details-marker {
 .v0-btn-primary,
 .cc-btn-primary,
 .cc-btn-light {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(235, 238, 246, 0.94) 100%);
+  border-color: var(--v0-border);
+  background: var(--v0-accent);
   color: var(--v0-accent-dark);
-  box-shadow: 0 22px 60px -36px rgba(255, 255, 255, 0.34);
+  box-shadow: var(--v0-glow);
 }
 
 .v0-btn-primary:hover,
 .cc-btn-primary:hover,
 .cc-btn-light:hover {
-  background: #ffffff;
+  opacity: 0.92;
 }
 
 .v0-btn-secondary,
 .cc-btn-secondary {
   border-color: var(--v0-border);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--v0-panel-muted);
   color: var(--v0-text);
   box-shadow: 0 18px 44px -36px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(14px);
@@ -202,19 +258,19 @@ summary::-webkit-details-marker {
 .v0-btn-secondary:hover,
 .cc-btn-secondary:hover {
   border-color: var(--v0-border-strong);
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--v0-panel-muted) 72%, var(--v0-accent) 28%);
 }
 
 .v0-btn-ghost,
 .cc-btn-ghost {
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--v0-border);
   background: transparent;
   color: var(--v0-text-2);
 }
 
 .v0-btn-ghost:hover,
 .cc-btn-ghost:hover {
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: var(--v0-border-strong);
   color: var(--v0-text);
 }
 
@@ -223,11 +279,11 @@ summary::-webkit-details-marker {
   width: 100%;
   border: 1px solid var(--v0-border);
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--v0-panel-muted);
   padding: 15px 16px;
   color: var(--v0-text);
   outline: none;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--v0-accent) 7%, transparent);
   backdrop-filter: blur(14px);
   transition:
     border-color 160ms ease,
@@ -238,26 +294,26 @@ summary::-webkit-details-marker {
 
 .v0-input::placeholder,
 .cc-input::placeholder {
-  color: rgba(246, 247, 251, 0.4);
+  color: var(--v0-text-3);
 }
 
 .v0-input:focus,
 .cc-input:focus {
-  border-color: rgba(255, 255, 255, 0.22);
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.06);
-  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--v0-border-strong);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--v0-accent) 10%, transparent);
+  background: color-mix(in srgb, var(--v0-panel-muted) 70%, var(--v0-accent) 30%);
 }
 
 .v0-panel {
   border: 1px solid var(--v0-border);
-  background: linear-gradient(180deg, rgba(15, 20, 31, 0.86) 0%, rgba(9, 13, 20, 0.96) 100%);
+  background: var(--v0-panel);
   box-shadow: var(--v0-shadow);
   backdrop-filter: blur(18px);
 }
 
 .v0-panel-muted {
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--v0-border);
+  background: var(--v0-panel-muted);
   backdrop-filter: blur(16px);
 }
 
@@ -286,7 +342,7 @@ summary::-webkit-details-marker {
 .v0-divider {
   height: 1px;
   width: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--v0-border-strong) 72%, transparent), transparent);
 }
 
 .v0-badge {
@@ -294,8 +350,8 @@ summary::-webkit-details-marker {
   align-items: center;
   gap: 8px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--v0-border);
+  background: var(--v0-panel-muted);
   padding: 8px 14px;
   font-size: 12px;
   font-weight: 600;
@@ -304,8 +360,8 @@ summary::-webkit-details-marker {
 
 .v0-metric {
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--v0-border);
+  background: var(--v0-panel-muted);
   padding: 12px 14px;
 }
 
@@ -352,6 +408,81 @@ summary::-webkit-details-marker {
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
+}
+
+/**
+ * 浅色主题可读性兜底层。
+ *
+ * 背景：
+ * - 现有页面包含大量 `text-zinc-* / bg-zinc-* / border-zinc-*` 的深色系 utility class。
+ * - 本轮在不重写所有页面结构的前提下，通过浅色主题覆盖层保证“文字可读 + 卡片可辨识”。
+ *
+ * 说明：
+ * - 只在 `data-theme="light"` 下生效。
+ * - 选择高频 class 做最小覆盖，避免把已有深色主题行为污染。
+ */
+html[data-theme="light"] .text-white {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] [class*="text-white/"] {
+  color: rgba(15, 23, 42, 0.84) !important;
+}
+
+html[data-theme="light"] .text-zinc-200 {
+  color: #1f2937 !important;
+}
+
+html[data-theme="light"] .text-zinc-300 {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .text-zinc-400 {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .text-zinc-500 {
+  color: #64748b !important;
+}
+
+html[data-theme="light"] .text-zinc-600 {
+  color: #64748b !important;
+}
+
+html[data-theme="light"] .bg-zinc-900,
+html[data-theme="light"] .bg-zinc-900\/90,
+html[data-theme="light"] .bg-zinc-900\/80,
+html[data-theme="light"] .bg-zinc-900\/78,
+html[data-theme="light"] .bg-zinc-900\/72,
+html[data-theme="light"] .bg-zinc-900\/70,
+html[data-theme="light"] .bg-zinc-900\/65,
+html[data-theme="light"] .bg-zinc-900\/60,
+html[data-theme="light"] .bg-zinc-900\/50 {
+  background-color: rgba(255, 255, 255, 0.86) !important;
+}
+
+html[data-theme="light"] .bg-zinc-950\/96 {
+  background-color: rgba(255, 255, 255, 0.97) !important;
+}
+
+html[data-theme="light"] .bg-zinc-800,
+html[data-theme="light"] .bg-zinc-800\/80,
+html[data-theme="light"] .bg-zinc-800\/70 {
+  background-color: rgba(241, 245, 249, 0.86) !important;
+}
+
+html[data-theme="light"] .border-zinc-800,
+html[data-theme="light"] .border-zinc-700,
+html[data-theme="light"] .border-zinc-700\/90,
+html[data-theme="light"] .border-zinc-700\/80,
+html[data-theme="light"] .border-zinc-700\/70,
+html[data-theme="light"] .border-zinc-700\/65,
+html[data-theme="light"] .border-zinc-600 {
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html[data-theme="light"] .shadow-\[0_26px_90px_-44px_rgba\(0\,0\,0\,0\.76\)\] {
+  box-shadow: 0 26px 84px -58px rgba(15, 23, 42, 0.28) !important;
 }
 
 @keyframes v0-shimmer {

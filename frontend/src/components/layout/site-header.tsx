@@ -12,7 +12,9 @@ import { localizePath, stripLocalePrefix } from "@/lib/i18n";
 import { PUBLIC_IMAGE_TOOL_SLUGS } from "@/lib/public-tools";
 import type { Locale } from "@/types/marketing";
 
+import { HeaderAccountMenu } from "./header-account-menu";
 import { LocaleSwitcher } from "./locale-switcher";
+import { ThemeToggle } from "./theme-toggle";
 
 const localeFallbackCopy: Record<Locale, { imageToolEyebrow: string; imageToolsLabel: string }> = {
   en: {
@@ -51,34 +53,30 @@ function isLinkActive(currentBasePath: string, href: string): boolean {
   return currentBasePath === normalizedHref;
 }
 
-function DesktopActions({ locale }: { locale: Locale }) {
+function DesktopGuestActions({ locale }: { locale: Locale }) {
   const copy = getV0SiteCopy(locale).navigation;
   const auth = useOptionalAuth();
   const resolvedUser = auth && !auth.loading ? auth.user : null;
+  const primaryCtaLabel = copy.primaryCta.label.trim() || (locale === "zh-CN" ? "免费开始" : "Start free");
 
   if (resolvedUser) {
-    return (
-      <div className="hidden items-center gap-3 xl:flex">
-        <span className="max-w-[220px] truncate text-sm text-zinc-400">
-          {resolvedUser.email} · {resolvedUser.credits} {copy.creditsLabel}
-        </span>
-        <Link href={localizePath(locale, "/tools")} className="v0-btn v0-btn-secondary min-h-10 px-4 py-2 text-sm">
-          {copy.workspaceLabel}
-        </Link>
-        <button type="button" className="text-sm font-medium text-zinc-400 transition hover:text-white" onClick={() => auth?.logout()}>
-          {copy.logoutLabel}
-        </button>
-      </div>
-    );
+    return null;
   }
 
   return (
-    <div className="hidden items-center gap-3 xl:flex">
-      <Link href={localizePath(locale, "/login")} className="text-sm font-medium text-zinc-400 transition hover:text-white">
+    <div className="hidden items-center gap-2 lg:flex">
+      <Link
+        href={localizePath(locale, "/login")}
+        className="inline-flex h-10 items-center rounded-full border border-zinc-700/80 bg-zinc-900/65 px-4 text-sm font-medium text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-900 hover:text-white"
+      >
         {copy.loginLabel}
       </Link>
-      <Link href={localizePath(locale, copy.primaryCta.href)} className="v0-btn v0-btn-primary v0-shimmer min-h-10 px-4 py-2 text-sm">
-        {copy.primaryCta.label}
+      <Link
+        href={localizePath(locale, copy.primaryCta.href)}
+        className="inline-flex h-11 items-center rounded-full bg-white px-6 text-sm font-semibold text-zinc-950 shadow-[0_16px_40px_-28px_rgba(255,255,255,0.65)] transition hover:bg-zinc-100"
+        style={{ color: "rgb(9 9 11)" }}
+      >
+        {primaryCtaLabel}
       </Link>
     </div>
   );
@@ -126,6 +124,8 @@ function SharedHeader({ locale }: { locale: Locale }) {
   const pathname = usePathname() || "/";
   const currentBasePath = stripLocalePrefix(pathname);
   const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
+  const auth = useOptionalAuth();
+  const resolvedUser = auth && !auth.loading ? auth.user : null;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopToolsOpen, setDesktopToolsOpen] = useState(false);
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
@@ -176,20 +176,20 @@ function SharedHeader({ locale }: { locale: Locale }) {
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className="sticky top-0 z-50 px-4 pt-4 md:px-8"
     >
-      <div className="mx-auto w-full max-w-5xl">
+      <div className="mx-auto w-full max-w-6xl">
         <nav
           aria-label={copy.ariaLabel}
-          className="relative flex items-center justify-between rounded-full border border-zinc-800 bg-zinc-900/60 px-4 py-3 shadow-[0_24px_80px_-40px_rgba(0,0,0,0.72)] backdrop-blur-md"
+          className="relative flex items-center justify-between rounded-full border border-[color:var(--v0-nav-border)] bg-[var(--v0-nav-bg)] px-5 py-3.5 shadow-[var(--v0-shadow)] backdrop-blur-xl lg:px-6"
         >
           <Link href={localizePath(locale, "/")} className="flex items-center gap-3">
             <BrandMark />
             <div className="hidden sm:block">
               <p className="text-sm font-semibold text-white">{copy.brandName}</p>
-              <p className="text-xs text-zinc-500">{copy.brandTagline}</p>
+              <p className="mt-1 text-xs text-zinc-500">{copy.brandTagline}</p>
             </div>
           </Link>
 
-          <div className="hidden items-center gap-1 md:flex">
+          <div className="hidden items-center gap-1.5 md:flex">
             <div
               ref={desktopToolsRef}
               className="relative"
@@ -199,14 +199,14 @@ function SharedHeader({ locale }: { locale: Locale }) {
               <button
                 type="button"
                 onClick={() => setDesktopToolsOpen((value) => !value)}
-                className="relative inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm text-zinc-400 transition-colors hover:text-white"
+                className="relative inline-flex h-10 items-center gap-1 rounded-full px-4 text-sm text-zinc-300 transition-colors hover:text-white"
                 aria-expanded={desktopToolsOpen}
                 aria-haspopup="menu"
               >
                 {hydrated && toolsTriggerActive ? (
                   <motion.span
                     layoutId="v0-navbar-active"
-                    className="absolute inset-0 rounded-full bg-zinc-800"
+                    className="absolute inset-0 rounded-full border border-zinc-700/70 bg-zinc-800/80"
                     transition={{ type: "spring", stiffness: 500, damping: 32 }}
                   />
                 ) : null}
@@ -251,12 +251,12 @@ function SharedHeader({ locale }: { locale: Locale }) {
                 <Link
                   key={item.label}
                   href={item.href}
-                  className="relative rounded-full px-4 py-2 text-sm text-zinc-400 transition-colors hover:text-white"
+                  className="relative inline-flex h-10 items-center rounded-full px-4 text-sm text-zinc-300 transition-colors hover:text-white"
                 >
                   {active ? (
                     <motion.span
                       layoutId="v0-navbar-active"
-                      className="absolute inset-0 rounded-full bg-zinc-800"
+                      className="absolute inset-0 rounded-full border border-zinc-700/70 bg-zinc-800/80"
                       transition={{ type: "spring", stiffness: 500, damping: 32 }}
                     />
                   ) : null}
@@ -266,9 +266,18 @@ function SharedHeader({ locale }: { locale: Locale }) {
             })}
           </div>
 
-          <div className="hidden items-center gap-3 md:flex">
+          <div className="hidden items-center gap-2 md:flex">
+            <ThemeToggle locale={locale} compact />
             <LocaleSwitcher locale={locale} label={copy.languageLabel} compact />
-            <DesktopActions locale={locale} />
+            {resolvedUser ? (
+              <HeaderAccountMenu
+                locale={locale}
+                workspaceLabel={copy.workspaceLabel}
+                logoutLabel={copy.logoutLabel}
+                creditsLabel={copy.creditsLabel}
+              />
+            ) : null}
+            <DesktopGuestActions locale={locale} />
           </div>
 
           <button
@@ -290,6 +299,7 @@ function SharedHeader({ locale }: { locale: Locale }) {
             className="mt-3 rounded-[28px] border border-zinc-800 bg-zinc-900/90 p-4 shadow-[0_24px_80px_-40px_rgba(0,0,0,0.72)] backdrop-blur-md md:hidden"
           >
             <div className="grid gap-2">
+              <ThemeToggle locale={locale} compact />
               <LocaleSwitcher locale={locale} label={copy.languageLabel} compact onNavigate={() => setMobileMenuOpen(false)} />
 
               <button

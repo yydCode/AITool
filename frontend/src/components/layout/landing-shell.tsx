@@ -7,7 +7,7 @@ import { LandingHeader } from "./site-header";
 
 export function LandingShell({ locale, children }: { locale: Locale; children: ReactNode }) {
   return (
-    <div className="min-h-screen text-white">
+    <div className="min-h-screen text-[color:var(--v0-text)]">
       <LandingHeader locale={locale} />
       <main>{children}</main>
       <LandingFooter locale={locale} />

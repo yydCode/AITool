@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
@@ -9,6 +10,12 @@ import { AuthProvider } from "@/hooks/use-auth";
 import { sharedFontVariables, getFontProfileClassName } from "@/i18n/fonts";
 import { getLocaleDefinition, enabledLocales } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
+import {
+  getThemeBootstrapScript,
+  normalizeThemeMode,
+  THEME_COOKIE_NAME,
+  ThemeMode,
+} from "@/lib/theme";
 
 import "../globals.css";
 
@@ -54,14 +61,26 @@ export default async function LocaleLayout({ children, params }: Readonly<Locale
     notFound();
   }
 
+  /**
+   * SSR 首屏主题策略：
+   * 1. 优先读取用户已持久化 cookie，保证刷新后主题稳定。
+   * 2. 若 cookie 缺失，先走深色基线，随后由首屏脚本按系统主题/本地存储校正。
+   */
+  const cookieStore = await cookies();
+  const cookieTheme = normalizeThemeMode(cookieStore.get(THEME_COOKIE_NAME)?.value);
+  const initialTheme: ThemeMode = cookieTheme ?? "dark";
+  const themeBootstrapScript = getThemeBootstrapScript(initialTheme);
+
   return (
     <html
       lang={localeDefinition.htmlLang}
       dir={localeDefinition.rtl ? "rtl" : "ltr"}
       data-font-profile={localeDefinition.fontProfile}
+      data-theme={initialTheme}
       suppressHydrationWarning
     >
       <body className={`${sharedFontVariables} ${getFontProfileClassName(localeDefinition.fontProfile)} font-sans antialiased`}>
+        <script id="theme-bootstrap" dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
         <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC" now={new Date()}>
           <AuthProvider locale={locale}>{children}</AuthProvider>
         </NextIntlClientProvider>

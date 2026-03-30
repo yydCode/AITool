@@ -7,7 +7,7 @@ import { WorkbenchHeader } from "./site-header";
 
 export function WorkbenchShell({ locale, children }: { locale: Locale; children: ReactNode }) {
   return (
-    <div className="min-h-screen text-white">
+    <div className="min-h-screen text-[color:var(--v0-text)]">
       <WorkbenchHeader locale={locale} />
       <main>{children}</main>
       <WorkbenchFooter locale={locale} />

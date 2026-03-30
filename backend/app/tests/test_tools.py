@@ -1077,6 +1077,35 @@ def test_execute_image_tool_error_event_localizes_with_x_locale(
     assert events[-1][1]["message"] == "图片供应商处理失败, 请稍后重试。"
 
 
+def test_execute_image_tool_error_event_localizes_with_french_locale(
+    client: TestClient,
+    monkeypatch: MonkeyPatch,
+) -> None:
+    token = _register_and_get_token(client, email="provider-error-fr@example.com")
+
+    async def fail_execute(self: object, **_: object) -> ImageExecutionResult:
+        del self
+        raise ProviderNotConfiguredError("FAL_API_KEY is not configured")
+
+    monkeypatch.setattr(
+        "app.services.providers.fal_image_provider.FalImageProvider.execute",
+        fail_execute,
+    )
+
+    with client.stream(
+        "POST",
+        "/api/v1/tools/background-remover/execute",
+        headers={"Authorization": f"Bearer {token}", "X-Locale": "fr-FR"},
+        json=_image_request(),
+    ) as response:
+        assert response.status_code == 200
+        events = _parse_sse_lines(list(response.iter_lines()))
+
+    assert [event for event, _ in events] == ["start", "error"]
+    assert events[-1][1]["code"] == "IMAGE_PROVIDER_FAILED"
+    assert events[-1][1]["message"] == "Le fournisseur d'images n'a pas pu traiter cette requete."
+
+
 def test_validation_error_localizes_with_x_locale(client: TestClient) -> None:
     token = _register_and_get_token(client, email="validation-zh@example.com")
 
@@ -1088,6 +1117,22 @@ def test_validation_error_localizes_with_x_locale(client: TestClient) -> None:
 
     assert response.status_code == 422
     assert response.json()["detail"] == "请求参数不合法, 请检查提交内容后重试。"
+
+
+def test_validation_error_localizes_with_spanish_accept_language(client: TestClient) -> None:
+    token = _register_and_get_token(client, email="validation-es@example.com")
+
+    response = client.post(
+        "/api/v1/tools/background-remover/execute",
+        headers={"Authorization": f"Bearer {token}", "Accept-Language": "es-ES,es;q=0.9"},
+        json={"input": {}},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == (
+        "La carga útil de la solicitud no es válida. "
+        "Revisa los campos enviados e inténtalo de nuevo."
+    )
 
 
 def test_usage_list_after_image_execution(client: TestClient, monkeypatch: MonkeyPatch) -> None:

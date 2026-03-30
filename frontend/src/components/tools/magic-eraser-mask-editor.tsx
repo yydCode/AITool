@@ -75,6 +75,30 @@ const maskEditorLocaleCopy: Record<
     idle: "未选择范围",
     hint: "建议先框出大致区域，再用涂抹补细节。头发、衣角、桌边这类复杂边缘可以用小笔刷补齐。",
   },
+  fr: {
+    title: "Zone d’effacement",
+    subtitle: "Utilisez le pinceau ou la sélection par cadre. Les zones blanches du masque sont les seules qui seront supprimées et reconstruites.",
+    brush: "Pinceau",
+    box: "Cadre",
+    brushSize: "Taille du pinceau",
+    undo: "Annuler",
+    clear: "Effacer",
+    ready: "Masque prêt",
+    idle: "Aucun masque",
+    hint: "Commencez par un cadre pour la zone globale, puis affinez les bords (cheveux, tissu, contours) avec le pinceau.",
+  },
+  es: {
+    title: "Área de borrado",
+    subtitle: "Usa brocha o selección por caja. Las zonas blancas de la máscara son las únicas que se eliminarán y reconstruirán.",
+    brush: "Brocha",
+    box: "Caja",
+    brushSize: "Tamaño de brocha",
+    undo: "Deshacer",
+    clear: "Limpiar",
+    ready: "Máscara lista",
+    idle: "Sin máscara",
+    hint: "Empieza con una caja para el área general y luego refina bordes como pelo, tela y contornos con la brocha.",
+  },
 };
 
 /**

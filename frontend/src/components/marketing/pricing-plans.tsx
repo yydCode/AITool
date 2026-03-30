@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { useState } from "react";
 
@@ -11,6 +12,15 @@ import type { Locale } from "@/types/marketing";
 const yearlyBillingCopy: Record<Locale, (annualPrice: number) => string> = {
   en: (annualPrice) => `Billed annually at $${annualPrice} / year`,
   "zh-CN": (annualPrice) => `按年计费 $${annualPrice} / 年`,
+  fr: (annualPrice) => `Facturé annuellement à $${annualPrice} / an`,
+  es: (annualPrice) => `Facturado anualmente a $${annualPrice} / año`,
+};
+
+const billingCycleAriaLabel: Record<Locale, string> = {
+  en: "Billing cycle",
+  "zh-CN": "计费周期",
+  fr: "Cycle de facturation",
+  es: "Ciclo de facturación",
 };
 
 function BorderBeam() {
@@ -32,11 +42,12 @@ export function PricingPlans({ locale, content }: { locale: Locale; content: V0S
   return (
     <div className="grid gap-10">
       <div className="flex flex-col items-center gap-6 text-center">
-        <div className="inline-flex items-center rounded-full border border-zinc-800 bg-zinc-900 p-1">
+        <div className="inline-flex items-center rounded-full border border-zinc-800 bg-zinc-900 p-1" role="group" aria-label={billingCycleAriaLabel[locale]}>
           <button
             type="button"
             onClick={() => setBillingCycle("monthly")}
-            className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors ${billingCycle === "monthly" ? "text-white" : "text-zinc-400"}`}
+            className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 ${billingCycle === "monthly" ? "text-white" : "text-zinc-400"}`}
+            aria-pressed={billingCycle === "monthly"}
           >
             {billingCycle === "monthly" ? (
               <motion.span layoutId="billing-toggle" className="absolute inset-0 rounded-full bg-zinc-800" transition={{ type: "spring", stiffness: 500, damping: 30 }} />
@@ -46,7 +57,8 @@ export function PricingPlans({ locale, content }: { locale: Locale; content: V0S
           <button
             type="button"
             onClick={() => setBillingCycle("yearly")}
-            className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors ${billingCycle === "yearly" ? "text-white" : "text-zinc-400"}`}
+            className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 ${billingCycle === "yearly" ? "text-white" : "text-zinc-400"}`}
+            aria-pressed={billingCycle === "yearly"}
           >
             {billingCycle === "yearly" ? (
               <motion.span layoutId="billing-toggle" className="absolute inset-0 rounded-full bg-zinc-800" transition={{ type: "spring", stiffness: 500, damping: 30 }} />
@@ -103,12 +115,12 @@ export function PricingPlans({ locale, content }: { locale: Locale; content: V0S
                 ))}
               </ul>
 
-              <a
+              <Link
                 href={localizePath(locale, plan.cta.href)}
                 className={`mt-8 w-full ${plan.highlighted ? "v0-btn v0-btn-primary v0-shimmer" : "v0-btn v0-btn-secondary"}`}
               >
                 {plan.cta.label}
-              </a>
+              </Link>
             </article>
           );
         })}

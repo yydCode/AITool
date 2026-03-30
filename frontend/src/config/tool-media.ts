@@ -119,6 +119,58 @@ const toolStageCopyMap: Record<Locale, Record<string, ToolStageCopy>> = {
       status: "可预览",
     },
   },
+  fr: {
+    "background-remover": {
+      overlayLabel: "Passage de découpe transparente",
+      status: "Détourage prêt",
+    },
+    "image-upscaler": {
+      overlayLabel: "Passage de récupération des détails",
+      status: "Revue 4x",
+    },
+    "magic-eraser": {
+      overlayLabel: "Passage de fusion des retouches",
+      status: "Nettoyage prêt",
+    },
+    "change-background": {
+      overlayLabel: "Passage de restaging de scène",
+      status: "Scène studio",
+    },
+    "watermark-remover": {
+      overlayLabel: "Passage de nettoyage d’overlay",
+      status: "Export propre",
+    },
+    default: {
+      overlayLabel: "Passage de résultat",
+      status: "Aperçu prêt",
+    },
+  },
+  es: {
+    "background-remover": {
+      overlayLabel: "Paso de borde transparente",
+      status: "Recorte listo",
+    },
+    "image-upscaler": {
+      overlayLabel: "Paso de recuperación de detalle",
+      status: "Revisión 4x",
+    },
+    "magic-eraser": {
+      overlayLabel: "Paso de mezcla de reparación",
+      status: "Limpieza lista",
+    },
+    "change-background": {
+      overlayLabel: "Paso de reescenificación",
+      status: "Escena de estudio",
+    },
+    "watermark-remover": {
+      overlayLabel: "Paso de limpieza de superposición",
+      status: "Exportación limpia",
+    },
+    default: {
+      overlayLabel: "Paso de resultado",
+      status: "Vista previa lista",
+    },
+  },
 };
 
 export function getToolStageMedia(slug: string): ToolStageMedia {

@@ -17,7 +17,14 @@ import { ThemeToggle } from "./theme-toggle";
 
 const localeFallbackCopy: Record<
   Locale,
-  { imageToolEyebrow: string; toolsLabel: string; resourcesLabel: string; faqLabel: string; blogsLabel: string }
+  {
+    imageToolEyebrow: string;
+    toolsLabel: string;
+    resourcesLabel: string;
+    faqLabel: string;
+    blogsLabel: string;
+    startFreeLabel: string;
+  }
 > = {
   en: {
     imageToolEyebrow: "Image tool",
@@ -25,6 +32,7 @@ const localeFallbackCopy: Record<
     resourcesLabel: "Resources",
     faqLabel: "FAQ",
     blogsLabel: "Blogs",
+    startFreeLabel: "Start free",
   },
   "zh-CN": {
     imageToolEyebrow: "图片工具",
@@ -32,6 +40,23 @@ const localeFallbackCopy: Record<
     resourcesLabel: "资源",
     faqLabel: "FAQ",
     blogsLabel: "Blogs",
+    startFreeLabel: "免费开始",
+  },
+  fr: {
+    imageToolEyebrow: "Outil image",
+    toolsLabel: "Outils",
+    resourcesLabel: "Ressources",
+    faqLabel: "FAQ",
+    blogsLabel: "Blogs",
+    startFreeLabel: "Commencer gratuitement",
+  },
+  es: {
+    imageToolEyebrow: "Herramienta de imagen",
+    toolsLabel: "Herramientas",
+    resourcesLabel: "Recursos",
+    faqLabel: "FAQ",
+    blogsLabel: "Blogs",
+    startFreeLabel: "Comenzar gratis",
   },
 };
 
@@ -47,7 +72,7 @@ function DesktopGuestActions({ locale }: { locale: Locale }) {
   const copy = getV0SiteCopy(locale).navigation;
   const auth = useOptionalAuth();
   const resolvedUser = auth && !auth.loading ? auth.user : null;
-  const primaryCtaLabel = copy.primaryCta.label.trim() || (locale === "zh-CN" ? "免费开始" : "Start free");
+  const primaryCtaLabel = copy.primaryCta.label.trim() || localeFallbackCopy[locale].startFreeLabel;
 
   if (resolvedUser) {
     return null;
@@ -226,7 +251,7 @@ function SharedHeader({ locale }: { locale: Locale }) {
                           return nextValue;
                         })
                       }
-                      className="relative inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-sm text-[color:var(--v0-text-2)] transition-colors hover:text-[color:var(--v0-text)]"
+                      className="relative inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-sm text-[color:var(--v0-text-2)] transition-colors hover:text-[color:var(--v0-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]"
                       aria-expanded={desktopToolsOpen}
                       aria-haspopup="menu"
                     >
@@ -250,7 +275,7 @@ function SharedHeader({ locale }: { locale: Locale }) {
                               key={toolItem.slug}
                               href={toolItem.href}
                               onClick={() => setDesktopToolsOpen(false)}
-                              className="block rounded-xl px-3 py-2.5 transition hover:bg-[color:var(--v0-panel-muted)]"
+                              className="block rounded-xl px-3 py-2.5 transition hover:bg-[color:var(--v0-panel-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]"
                               role="menuitem"
                             >
                               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[color:var(--v0-text-3)]">{toolItem.eyebrow}</p>
@@ -287,7 +312,7 @@ function SharedHeader({ locale }: { locale: Locale }) {
                           return nextValue;
                         })
                       }
-                      className="relative inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-sm text-[color:var(--v0-text-2)] transition-colors hover:text-[color:var(--v0-text)]"
+                      className="relative inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-sm text-[color:var(--v0-text-2)] transition-colors hover:text-[color:var(--v0-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]"
                       aria-expanded={desktopResourcesOpen}
                       aria-haspopup="menu"
                     >
@@ -311,7 +336,7 @@ function SharedHeader({ locale }: { locale: Locale }) {
                               key={resourceItem.href}
                               href={resourceItem.href}
                               onClick={() => setDesktopResourcesOpen(false)}
-                              className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[color:var(--v0-text-2)] transition hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)]"
+                              className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[color:var(--v0-text-2)] transition hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]"
                               role="menuitem"
                             >
                               {resourceItem.label}
@@ -328,7 +353,7 @@ function SharedHeader({ locale }: { locale: Locale }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="relative inline-flex h-9 items-center rounded-full px-3.5 text-sm text-[color:var(--v0-text-2)] transition-colors hover:text-[color:var(--v0-text)]"
+                  className="relative inline-flex h-9 items-center rounded-full px-3.5 text-sm text-[color:var(--v0-text-2)] transition-colors hover:text-[color:var(--v0-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]"
                 >
                   <span className="relative z-10">{item.label}</span>
                 </Link>
@@ -352,7 +377,7 @@ function SharedHeader({ locale }: { locale: Locale }) {
 
           <button
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] text-[color:var(--v0-text-2)] md:hidden"
+            className="grid h-10 w-10 place-items-center rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] text-[color:var(--v0-text-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)] md:hidden"
             aria-expanded={mobileMenuOpen}
             aria-label={copy.ariaLabel}
             onClick={() => setMobileMenuOpen((value) => !value)}

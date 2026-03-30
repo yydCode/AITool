@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Literal, cast
 
-Locale = Literal["en", "zh-CN"]
+Locale = Literal["en", "zh-CN", "fr", "es"]
 MessageKey = Literal[
     "asset_not_found",
     "email_already_exists",
@@ -26,7 +26,7 @@ MessageKey = Literal[
 ]
 
 DEFAULT_LOCALE: Locale = "en"
-SUPPORTED_LOCALES: tuple[Locale, ...] = ("en", "zh-CN")
+SUPPORTED_LOCALES: tuple[Locale, ...] = ("en", "zh-CN", "fr", "es")
 
 _MESSAGE_TEMPLATES: Mapping[Locale, Mapping[MessageKey, str]] = {
     "en": {
@@ -68,6 +68,48 @@ _MESSAGE_TEMPLATES: Mapping[Locale, Mapping[MessageKey, str]] = {
         "unsupported_tool": "该工具不支持当前操作。",
         "user_not_found": "未找到当前用户, 请重新登录。",
     },
+    "fr": {
+        "asset_not_found": "Ressource introuvable.",
+        "email_already_exists": "Cet e-mail est déjà enregistré.",
+        "execution_failed": "L'execution a echoue. Veuillez reessayer.",
+        "image_provider_failed": "Le fournisseur d'images n'a pas pu traiter cette requete.",
+        "input_asset_required_for_image_tools": "Une image d'entree est requise pour les outils d'image.",
+        "insufficient_credits": "Credits insuffisants. Vous avez besoin d'au moins {required_credits}.",
+        "invalid_credentials": "L'e-mail ou le mot de passe est incorrect.",
+        "invalid_token": "Votre session est invalide. Veuillez vous reconnecter.",
+        "missing_bearer_token": "Veuillez vous connecter avant d'appeler cet endpoint.",
+        "missing_token_subject": "Votre session est incomplète. Veuillez vous reconnecter.",
+        "model_unavailable": "Le modèle sélectionné est temporairement indisponible.",
+        "prompt_required_for_text_tools": "Un prompt est requis pour les outils texte.",
+        "request_validation_failed": (
+            "Le payload de requête est invalide. "
+            "Veuillez vérifier les champs soumis puis réessayer."
+        ),
+        "tool_not_found": "L'outil demande est introuvable.",
+        "unsupported_tool": "Cet outil ne prend pas en charge l'operation demandee.",
+        "user_not_found": "Utilisateur introuvable. Veuillez vous reconnecter.",
+    },
+    "es": {
+        "asset_not_found": "No se encontró el recurso.",
+        "email_already_exists": "Este correo electrónico ya está registrado.",
+        "execution_failed": "La ejecución falló. Inténtalo de nuevo.",
+        "image_provider_failed": "El proveedor de imágenes no pudo procesar esta solicitud.",
+        "input_asset_required_for_image_tools": "Se requiere una imagen de entrada para las herramientas de imagen.",
+        "insufficient_credits": "Créditos insuficientes. Necesitas al menos {required_credits}.",
+        "invalid_credentials": "El correo electrónico o la contraseña son incorrectos.",
+        "invalid_token": "Tu sesión no es válida. Inicia sesión de nuevo.",
+        "missing_bearer_token": "Inicia sesión antes de llamar a este endpoint.",
+        "missing_token_subject": "Tu sesión está incompleta. Inicia sesión de nuevo.",
+        "model_unavailable": "El modelo seleccionado no está disponible temporalmente.",
+        "prompt_required_for_text_tools": "Se requiere un prompt para las herramientas de texto.",
+        "request_validation_failed": (
+            "La carga útil de la solicitud no es válida. "
+            "Revisa los campos enviados e inténtalo de nuevo."
+        ),
+        "tool_not_found": "No se encontró la herramienta solicitada.",
+        "unsupported_tool": "Esta herramienta no admite la operación solicitada.",
+        "user_not_found": "No se encontró el usuario actual. Inicia sesión de nuevo.",
+    },
 }
 
 
@@ -83,6 +125,10 @@ def normalize_locale_candidate(value: str | None) -> Locale | None:
     lowered = candidate.lower()
     if lowered.startswith("zh"):
         return "zh-CN"
+    if lowered.startswith("fr"):
+        return "fr"
+    if lowered.startswith("es"):
+        return "es"
     if lowered.startswith("en"):
         return "en"
 

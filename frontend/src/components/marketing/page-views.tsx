@@ -59,6 +59,18 @@ const marketingLocaleCopy: Record<
     modeHeadingTitle: "先选模式，再进入执行",
     faqTitle: "FAQ",
   },
+  fr: {
+    createAccount: "Créer un compte",
+    openWorkspace: "Ouvrir l’espace",
+    modeHeadingTitle: "Choisissez le mode, puis lancez l’exécution",
+    faqTitle: "FAQ",
+  },
+  es: {
+    createAccount: "Crear cuenta",
+    openWorkspace: "Abrir espacio de trabajo",
+    modeHeadingTitle: "Elige el modo y luego ejecuta",
+    faqTitle: "FAQ",
+  },
 };
 
 const alternatingSectionCopy: Record<
@@ -243,6 +255,170 @@ const alternatingSectionCopy: Record<
           title: "用统一标准检查边缘与细节",
           description:
             "重点复核纹理连续性、边缘干净度和光线一致性，避免在高频产出阶段出现隐性质量波动。",
+          image: { src: v0Gallery[4].src, alt: v0Gallery[4].alt },
+        },
+      ],
+    },
+  },
+  fr: {
+    home: {
+      eyebrow: "Notes de workflow",
+      title: "Expliquez le parcours avec des paragraphes visuels",
+      description:
+        "Utilisez des blocs alternés image + texte pour rendre la valeur d’un workflow complexe plus facile à parcourir.",
+      items: [
+        {
+          id: "home-story-1",
+          badge: "Capture",
+          title: "Montrez d’abord le contexte avant/après",
+          description:
+            "Un paragraphe visuel concis aide les utilisateurs à comprendre le niveau de qualité attendu avant d’entrer dans le workspace.",
+          image: { src: v0Gallery[0].src, alt: v0Gallery[0].alt },
+        },
+        {
+          id: "home-story-2",
+          badge: "Opérer",
+          title: "Gardez chaque étape ciblée et lisible",
+          description:
+            "Les utilisateurs doivent vite voir quoi importer, quoi ajuster et où vérifier le résultat sans lire de longs murs de fonctionnalités.",
+          image: { src: v0Gallery[2].src, alt: v0Gallery[2].alt },
+        },
+        {
+          id: "home-story-3",
+          badge: "Livrer",
+          title: "Fermez la boucle avec une sortie prête à l’export",
+          description:
+            "Le dernier paragraphe renforce la confiance : exécuter, vérifier le détail, puis livrer un asset prêt pour boutique et campagne.",
+          image: { src: v0Gallery[4].src, alt: v0Gallery[4].alt },
+        },
+      ],
+    },
+    pricing: {
+      eyebrow: "Guide des plans",
+      title: "Le contexte tarifaire doit rester visuel et direct",
+      description:
+        "Les équipes décident plus vite lorsque les différences de plans sont expliquées par des scénarios plutôt que par des chiffres isolés.",
+      items: [
+        {
+          id: "pricing-story-1",
+          badge: "Starter",
+          title: "Commencez par une évaluation à faible risque",
+          description:
+            "Utilisez Starter lorsque l’équipe valide d’abord la cohérence de qualité et le flux d’exécution avant d’augmenter le volume.",
+          image: { src: v0Gallery[1].src, alt: v0Gallery[1].alt },
+        },
+        {
+          id: "pricing-story-2",
+          badge: "Scale",
+          title: "Montez en gamme quand la demande devient prévisible",
+          description:
+            "Quand les jobs deviennent quotidiens et que la cadence augmente, Pro ou Business apporte généralement plus de stabilité.",
+          image: { src: v0Gallery[3].src, alt: v0Gallery[3].alt },
+        },
+      ],
+    },
+    workspace: {
+      eyebrow: "Flux workspace",
+      title: "Transformez la procédure en blocs d’exécution visuels",
+      description:
+        "Dans le workspace, des paragraphes visuels alternés aident les équipes à rester alignées sur la qualité d’exécution et les standards.",
+      items: [
+        {
+          id: "workspace-story-1",
+          badge: "Préparer",
+          title: "Validez la qualité d’entrée avant chaque run",
+          description:
+            "Une vérification rapide réduit les retouches : clarté source, intention de cadrage et objectif d’édition avant l’exécution.",
+          image: { src: v0Gallery[0].src, alt: v0Gallery[0].alt },
+        },
+        {
+          id: "workspace-story-2",
+          badge: "Revue",
+          title: "Vérifiez les détails avec une checklist stable",
+          description:
+            "Inspectez continuité de texture, propreté des contours et cohérence lumineuse pour éviter la dérive qualité à grande échelle.",
+          image: { src: v0Gallery[4].src, alt: v0Gallery[4].alt },
+        },
+      ],
+    },
+  },
+  es: {
+    home: {
+      eyebrow: "Notas de flujo",
+      title: "Explica el recorrido con párrafos visuales",
+      description:
+        "Usa bloques alternados de imagen y texto para que un flujo complejo sea más fácil de entender para usuarios nuevos.",
+      items: [
+        {
+          id: "home-story-1",
+          badge: "Captura",
+          title: "Muestra primero el contexto antes/después",
+          description:
+            "Un párrafo visual breve ayuda a entender la calidad esperada antes de entrar al espacio de trabajo.",
+          image: { src: v0Gallery[0].src, alt: v0Gallery[0].alt },
+        },
+        {
+          id: "home-story-2",
+          badge: "Operar",
+          title: "Mantén cada paso enfocado y legible",
+          description:
+            "El usuario debe ver rápido qué subir, qué ajustar y dónde validar el resultado sin leer bloques largos.",
+          image: { src: v0Gallery[2].src, alt: v0Gallery[2].alt },
+        },
+        {
+          id: "home-story-3",
+          badge: "Entregar",
+          title: "Cierra el ciclo con claridad de exportación",
+          description:
+            "El párrafo final refuerza la confianza: ejecutar, revisar detalle y entregar un asset listo para tienda y campañas.",
+          image: { src: v0Gallery[4].src, alt: v0Gallery[4].alt },
+        },
+      ],
+    },
+    pricing: {
+      eyebrow: "Guía de planes",
+      title: "El contexto de precios debe ser visual y directo",
+      description:
+        "Los equipos deciden más rápido cuando las diferencias de plan se explican con escenarios en lugar de números aislados.",
+      items: [
+        {
+          id: "pricing-story-1",
+          badge: "Starter",
+          title: "Empieza con una evaluación de bajo riesgo",
+          description:
+            "Usa Starter cuando el equipo está validando consistencia de calidad y flujo antes de subir volumen mensual.",
+          image: { src: v0Gallery[1].src, alt: v0Gallery[1].alt },
+        },
+        {
+          id: "pricing-story-2",
+          badge: "Escala",
+          title: "Sube de plan cuando la demanda sea predecible",
+          description:
+            "Cuando las ejecuciones son diarias y la revisión se acelera, Pro o Business suelen aportar más rendimiento y estabilidad.",
+          image: { src: v0Gallery[3].src, alt: v0Gallery[3].alt },
+        },
+      ],
+    },
+    workspace: {
+      eyebrow: "Flujo de workspace",
+      title: "Convierte la guía operativa en bloques visuales",
+      description:
+        "Dentro del workspace, los párrafos visuales alternados ayudan a alinear calidad, revisión y estándares de entrega.",
+      items: [
+        {
+          id: "workspace-story-1",
+          badge: "Preparar",
+          title: "Confirma la calidad de entrada antes de cada ejecución",
+          description:
+            "Un preflight rápido reduce retrabajo: revisa claridad de origen, intención de composición y objetivo de edición.",
+          image: { src: v0Gallery[0].src, alt: v0Gallery[0].alt },
+        },
+        {
+          id: "workspace-story-2",
+          badge: "Revisión",
+          title: "Valida bordes y detalle con checklist consistente",
+          description:
+            "Revisa continuidad de textura, limpieza de contornos y consistencia de iluminación para evitar desviaciones de calidad.",
           image: { src: v0Gallery[4].src, alt: v0Gallery[4].alt },
         },
       ],

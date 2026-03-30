@@ -26,6 +26,20 @@ const faqSeoByLocale: Record<Locale, SeoEntry> = {
     path: "/faq",
     image: "/favicon.ico",
   },
+  fr: {
+    title: "FAQ",
+    description: "Consultez les réponses rapides sur les outils, les tarifs et le workflow d’AITOOL Studio.",
+    keywords: ["faq", "aitool faq", "image ai faq", "tarifs faq"],
+    path: "/faq",
+    image: "/favicon.ico",
+  },
+  es: {
+    title: "Preguntas frecuentes",
+    description: "Consulta respuestas rápidas sobre herramientas, precios y flujo de trabajo de AITOOL Studio.",
+    keywords: ["faq", "aitool faq", "preguntas frecuentes ia de imagen", "faq precios"],
+    path: "/faq",
+    image: "/favicon.ico",
+  },
 };
 
 export async function generateMetadata({ params }: LocalizedFaqPageProps): Promise<Metadata> {

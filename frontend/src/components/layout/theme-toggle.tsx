@@ -16,6 +16,36 @@ interface ThemeToggleProps {
   compact?: boolean;
 }
 
+const themeToggleLabelMap: Record<
+  Locale,
+  {
+    groupLabel: string;
+    light: string;
+    dark: string;
+  }
+> = {
+  en: {
+    groupLabel: "Theme switch",
+    light: "Light",
+    dark: "Dark",
+  },
+  "zh-CN": {
+    groupLabel: "主题切换",
+    light: "浅色",
+    dark: "深色",
+  },
+  fr: {
+    groupLabel: "Sélecteur de thème",
+    light: "Clair",
+    dark: "Sombre",
+  },
+  es: {
+    groupLabel: "Selector de tema",
+    light: "Claro",
+    dark: "Oscuro",
+  },
+};
+
 function subscribeTheme(onStoreChange: () => void) {
   if (typeof window === "undefined") {
     return () => undefined;
@@ -32,10 +62,8 @@ function subscribeTheme(onStoreChange: () => void) {
 }
 
 function getThemeLabel(locale: Locale, mode: ThemeMode): string {
-  if (locale === "zh-CN") {
-    return mode === "light" ? "浅色" : "深色";
-  }
-  return mode === "light" ? "Light" : "Dark";
+  const label = themeToggleLabelMap[locale];
+  return mode === "light" ? label.light : label.dark;
 }
 
 /**
@@ -47,6 +75,7 @@ function getThemeLabel(locale: Locale, mode: ThemeMode): string {
  * 3. 通过全局事件通知其它组件刷新，避免各组件维护重复状态。
  */
 export function ThemeToggle({ locale, compact = false }: ThemeToggleProps) {
+  const copy = themeToggleLabelMap[locale];
   const mode = useSyncExternalStore(
     subscribeTheme,
     () => resolveClientThemeMode(),
@@ -60,7 +89,7 @@ export function ThemeToggle({ locale, compact = false }: ThemeToggleProps) {
   const buildButtonClass = (targetMode: ThemeMode): string => {
     const active = targetMode === mode;
     return [
-      "inline-flex h-8 w-8 items-center justify-center rounded-full transition",
+      "inline-flex h-8 w-8 items-center justify-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)] focus-visible:ring-offset-1 focus-visible:ring-offset-[color:var(--v0-panel)]",
       active
         ? "bg-[color:var(--v0-accent)] text-[color:var(--v0-accent-dark)]"
         : "text-[color:var(--v0-text-2)] hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)]",
@@ -68,7 +97,7 @@ export function ThemeToggle({ locale, compact = false }: ThemeToggleProps) {
   };
 
   return (
-    <div className={shellClass} role="group" aria-label={locale === "zh-CN" ? "主题切换" : "Theme switch"}>
+    <div className={shellClass} role="group" aria-label={copy.groupLabel}>
       <button
         type="button"
         className={buildButtonClass("light")}

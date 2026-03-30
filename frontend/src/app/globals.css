@@ -36,6 +36,18 @@ html[data-theme="dark"] {
   --v0-grid-mask: linear-gradient(180deg, rgba(0, 0, 0, 0.65), transparent 82%);
   --v0-grid-opacity: 0.16;
   --v0-noise-opacity: 0.03;
+  /**
+   * 交错图文段落（参考 notegpt 视频转文本页面）专用令牌。
+   *
+   * 设计意图：
+   * - 在深色主题下仍保持“浅蓝图卡 + 大留白 + 强标题”的版式识别度。
+   * - 与全站深色体系保持一致，不让该模块变成孤立的浅色块。
+   */
+  --v0-story-surface: color-mix(in srgb, var(--v0-panel-strong) 82%, #0a1220 18%);
+  --v0-story-card-bg: #93d8ea;
+  --v0-story-title: #edf4ff;
+  --v0-story-body: rgba(224, 234, 250, 0.86);
+  --v0-story-accent: #8cc5ff;
   --v0-body-background:
     radial-gradient(circle at top, rgba(104, 126, 255, 0.14), transparent 24%),
     radial-gradient(circle at 80% 0%, rgba(117, 212, 255, 0.1), transparent 22%),
@@ -72,6 +84,18 @@ html[data-theme="light"] {
   --v0-grid-mask: linear-gradient(180deg, rgba(0, 0, 0, 0.24), transparent 86%);
   --v0-grid-opacity: 0.18;
   --v0-noise-opacity: 0.018;
+  /**
+   * 交错图文段落（参考 notegpt 视频转文本页面）专用令牌。
+   *
+   * 设计意图：
+   * - 复刻参考图的浅灰底与浅蓝图卡组合，让段落视觉更接近目标样式。
+   * - 标题和正文采用更高对比度，避免浅色模式下出现发灰难读。
+   */
+  --v0-story-surface: #edf2f8;
+  --v0-story-card-bg: #a6e3f2;
+  --v0-story-title: #0f2342;
+  --v0-story-body: #3b546f;
+  --v0-story-accent: #3a79ff;
   --v0-body-background:
     radial-gradient(circle at top, rgba(93, 131, 255, 0.16), transparent 28%),
     radial-gradient(circle at 85% 0%, rgba(117, 212, 255, 0.14), transparent 24%),
@@ -153,6 +177,31 @@ input,
 textarea,
 select {
   font: inherit;
+}
+
+/**
+ * 交互提示统一规则：可点击元素在悬停时显示手型指针。
+ *
+ * 设计意图：
+ * - 统一“可操作感知”，避免用户需要通过反复试探判断哪里可以点击。
+ * - 覆盖语义按钮、链接和自定义 button 角色，减少局部漏配带来的体验不一致。
+ */
+a[href],
+button:not(:disabled),
+input[type="button"]:not(:disabled),
+input[type="submit"]:not(:disabled),
+input[type="reset"]:not(:disabled),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+label[for],
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+[role="button"][aria-disabled="true"] {
+  cursor: not-allowed;
 }
 
 textarea {

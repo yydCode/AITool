@@ -1,82 +1,25 @@
-import Link from "next/link";
+import { CircleHelp } from "lucide-react";
 
-import { v0Gallery } from "@/config/tool-media";
 import { getV0SiteCopy } from "@/config/v0-content";
-import { localizePath } from "@/lib/i18n";
 import type { Locale } from "@/types/marketing";
 
 import { LandingShell } from "../layout/landing-shell";
-import { AlternatingStorySection, type AlternatingStoryItem } from "./alternating-story-section";
-
-const faqPageLocaleCopy: Record<Locale, { badge: string; toolsCtaLabel: string; pricingCtaLabel: string }> = {
+const faqPageLocaleCopy: Record<Locale, { title: string; subtitle: string }> = {
   en: {
-    badge: "FAQ",
-    toolsCtaLabel: "Open tools",
-    pricingCtaLabel: "See pricing",
+    title: "FAQ",
+    subtitle: "The most common questions teams ask before they go live.",
   },
   "zh-CN": {
-    badge: "FAQ",
-    toolsCtaLabel: "打开工具",
-    pricingCtaLabel: "查看价格",
+    title: "常见问题",
+    subtitle: "图片工具使用过程中最常见的问题。",
   },
-};
-
-const faqStoryCopy: Record<
-  Locale,
-  {
-    eyebrow: string;
-    title: string;
-    description: string;
-    items: AlternatingStoryItem[];
-  }
-> = {
-  en: {
-    eyebrow: "FAQ Guide",
-    title: "Read answers with visual context",
-    description:
-      "These visual paragraphs provide quick context before detailed questions, helping users understand workflow and plan decisions faster.",
-    items: [
-      {
-        id: "faq-story-1",
-        badge: "Workflow",
-        title: "Most teams follow one compact sequence",
-        description:
-          "Pick a tool, upload once, run, inspect result quality, and export. This is the baseline flow reflected across the product.",
-        image: { src: v0Gallery[0].src, alt: v0Gallery[0].alt },
-      },
-      {
-        id: "faq-story-2",
-        badge: "Decision",
-        title: "Plan choice is usually volume-driven",
-        description:
-          "When usage is occasional, start small. Once image throughput becomes predictable, higher tiers reduce operational friction.",
-        image: { src: v0Gallery[2].src, alt: v0Gallery[2].alt },
-      },
-    ],
+  fr: {
+    title: "FAQ",
+    subtitle: "Les questions les plus fréquentes des équipes avant la mise en production.",
   },
-  "zh-CN": {
-    eyebrow: "FAQ 导读",
-    title: "先看场景化段落，再看具体问答",
-    description:
-      "先用图文段落建立上下文，再进入详细问题，可以更快理解产品流程和价格选择逻辑。",
-    items: [
-      {
-        id: "faq-story-1",
-        badge: "流程",
-        title: "多数团队遵循同一条简洁路径",
-        description:
-          "先选工具，再上传执行，之后重点检查结果细节并导出，这是整个平台默认的一致工作流。",
-        image: { src: v0Gallery[0].src, alt: v0Gallery[0].alt },
-      },
-      {
-        id: "faq-story-2",
-        badge: "选择",
-        title: "方案选择通常由任务量决定",
-        description:
-          "低频场景先用轻量方案，高频稳定执行后再升级，整体决策会更稳、更符合真实产能。",
-        image: { src: v0Gallery[2].src, alt: v0Gallery[2].alt },
-      },
-    ],
+  es: {
+    title: "Preguntas frecuentes",
+    subtitle: "Las preguntas más comunes que hacen los equipos antes de salir a producción.",
   },
 };
 
@@ -84,54 +27,44 @@ const faqStoryCopy: Record<
  * FAQ 独立页。
  *
  * 设计说明：
- * 1. 该页面复用现有定价页 FAQ 文案，避免中英文维护两套重复内容。
- * 2. 导航层将 FAQ 作为“资源”二级入口时，必须保证点击后是稳定的独立页面，而不是锚点跳转。
- * 3. 页面保留两个主动作入口（工具页、价格页），方便用户继续主流程而不迷路。
+ * 1. 采用“标题 + 副标题 + 纵向问答卡片”的简洁信息结构，提升扫读效率。
+ * 2. 复用定价页 FAQ 文案源，避免额外维护重复问答数据。
+ * 3. 卡片保持统一节奏和高对比排版，保证深色与浅色主题下都清晰可读。
  */
 export function FaqPageView({ locale }: { locale: Locale }) {
   const siteCopy = getV0SiteCopy(locale);
   const pageCopy = faqPageLocaleCopy[locale];
   const pricingCopy = siteCopy.pricing;
-  const storyCopy = faqStoryCopy[locale];
 
   return (
     <LandingShell locale={locale}>
-      <section className="v0-section pb-10 pt-10 md:pt-14 lg:pt-18">
-        <div className="mx-auto grid w-full max-w-6xl gap-6">
-          <div className="rounded-[32px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-strong)] p-6 shadow-[var(--v0-shadow)] backdrop-blur-xl">
-            <p className="v0-eyebrow">{pageCopy.badge}</p>
+      <section className="v0-section pb-14 pt-12 md:pt-16 lg:pt-20">
+        <div className="mx-auto w-full max-w-6xl">
+          <div className="mx-auto max-w-3xl text-center">
             <h1
-              className="mt-4 text-pretty text-4xl font-semibold leading-[0.98] tracking-[-0.055em] text-[color:var(--v0-text)] sm:text-[3rem]"
+              className="text-balance text-5xl font-bold tracking-[-0.055em] text-[color:var(--v0-text)] sm:text-6xl"
               style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}
             >
-              {pricingCopy.faqTitle}
+              {pageCopy.title}
             </h1>
-            <p className="mt-4 max-w-3xl text-base leading-8 text-[color:var(--v0-text-2)]">{pricingCopy.faqDescription}</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href={localizePath(locale, "/tools")} className="v0-btn v0-btn-primary">
-                {pageCopy.toolsCtaLabel}
-              </Link>
-              <Link href={localizePath(locale, "/pricing")} className="v0-btn v0-btn-secondary">
-                {pageCopy.pricingCtaLabel}
-              </Link>
-            </div>
+            <p className="mt-4 text-base leading-8 text-[color:var(--v0-text-2)]">{pageCopy.subtitle}</p>
           </div>
 
-          <AlternatingStorySection
-            eyebrow={storyCopy.eyebrow}
-            title={storyCopy.title}
-            description={storyCopy.description}
-            items={storyCopy.items}
-          />
-
-          <div className="grid gap-4">
+          <div className="mt-10 grid gap-5 md:mt-12">
             {pricingCopy.faq.map((item) => (
               <article
                 key={item.question}
-                className="rounded-[24px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] p-5 shadow-[var(--v0-shadow)] backdrop-blur-xl"
+                className="rounded-[28px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-5 py-5 backdrop-blur-xl sm:px-7 sm:py-6"
               >
-                <h2 className="text-lg font-semibold tracking-[-0.03em] text-[color:var(--v0-text)]">{item.question}</h2>
-                <p className="mt-3 text-sm leading-7 text-[color:var(--v0-text-2)]">{item.answer}</p>
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[color:var(--v0-border)] text-[color:var(--v0-text-3)]">
+                    <CircleHelp className="h-4 w-4" />
+                  </span>
+                  <h2 className="text-xl font-semibold tracking-[-0.02em] text-[color:var(--v0-text)] sm:text-2xl">
+                    {item.question}
+                  </h2>
+                </div>
+                <p className="mt-4 pl-9 text-base leading-8 text-[color:var(--v0-text-2)]">{item.answer}</p>
               </article>
             ))}
           </div>

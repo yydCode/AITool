@@ -79,7 +79,7 @@ export function HeaderAccountMenu({ locale, workspaceLabel, logoutLabel, credits
       <button
         type="button"
         onClick={() => setMenuOpen((value) => !value)}
-        className="inline-flex items-center gap-2.5 rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-2 py-1.5 text-left text-[color:var(--v0-text-2)] shadow-[var(--v0-shadow)] transition hover:border-[color:var(--v0-border-strong)] hover:text-[color:var(--v0-text)]"
+        className="inline-flex items-center gap-2.5 rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-2 py-1.5 text-left text-[color:var(--v0-text-2)] shadow-[var(--v0-shadow)] transition hover:border-[color:var(--v0-border-strong)] hover:text-[color:var(--v0-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)] focus-visible:ring-offset-1 focus-visible:ring-offset-[color:var(--v0-panel)]"
         aria-expanded={menuOpen}
         aria-haspopup="menu"
       >
@@ -119,7 +119,7 @@ export function HeaderAccountMenu({ locale, workspaceLabel, logoutLabel, credits
               <Link
                 href={localizePath(locale, "/tools")}
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-between rounded-[18px] px-3.5 py-3 text-sm font-medium text-[color:var(--v0-text-2)] transition hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)]"
+                className="flex items-center justify-between rounded-[18px] px-3.5 py-3 text-sm font-medium text-[color:var(--v0-text-2)] transition hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]"
                 role="menuitem"
               >
                 <span className="inline-flex items-center gap-3">
@@ -134,7 +134,7 @@ export function HeaderAccountMenu({ locale, workspaceLabel, logoutLabel, credits
                   setMenuOpen(false);
                   auth?.logout();
                 }}
-                className="flex items-center gap-3 rounded-[18px] px-3.5 py-3 text-sm font-medium text-[color:var(--v0-text-2)] transition hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)]"
+                className="flex items-center gap-3 rounded-[18px] px-3.5 py-3 text-sm font-medium text-[color:var(--v0-text-2)] transition hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]"
                 role="menuitem"
               >
                 <LogOut className="h-4 w-4 text-[color:var(--v0-text-3)]" />

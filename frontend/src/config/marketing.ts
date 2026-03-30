@@ -13,7 +13,7 @@ const sharedImages = {
   auth: "/favicon.ico",
 } as const;
 
-const localeMessages: Record<Locale, LocaleMessages> = {
+const baseLocaleMessages = {
   en: {
     locale: "en",
     htmlLang: "en",
@@ -772,6 +772,125 @@ const localeMessages: Record<Locale, LocaleMessages> = {
         }),
     },
   },
+} satisfies Record<"en" | "zh-CN", LocaleMessages>;
+
+function buildFrLocaleMessages(base: LocaleMessages): LocaleMessages {
+  return {
+    ...base,
+    locale: "fr",
+    htmlLang: "fr",
+    home: {
+      ...base.home,
+      workspaceTeaser: {
+        ...base.home.workspaceTeaser,
+        stats: [
+          { value: "5", label: "Focused tools" },
+          { value: "4", label: "Languages" },
+          { value: "1", label: "Visual system" },
+        ],
+      },
+    },
+    tools: imageToolContent.fr,
+    execution: {
+      ...base.execution,
+      usageSummary: (inputTokens: number, outputTokens: number) =>
+        formatLocaleTemplate(localeMessageTemplates.fr.usageSummary, {
+          inputTokens,
+          outputTokens,
+        }),
+      messages: {
+        ...base.execution.messages,
+        requestFailed: (status: number) =>
+          formatLocaleTemplate(localeMessageTemplates.fr.requestFailed, {
+            status,
+          }),
+      },
+    },
+    common: {
+      ...base.common,
+      languageSwitchLabel: "Langue",
+      localeLabel: "Français",
+      homeLabel: "Accueil",
+      pricingLabel: "Tarifs",
+      toolsBreadcrumb: "Outils",
+      workspaceLabel: "Espace",
+      examplesLabel: "Exemples",
+      categoryLabel: "Catégorie",
+      modelLabel: "Modèle",
+      statusLabel: "Statut",
+      activeLabel: "Actif",
+      inactiveLabel: "Pause",
+      syncedFromBackend: (count: number) =>
+        formatLocaleTemplate(localeMessageTemplates.fr.syncedFromBackend, {
+          count,
+        }),
+    },
+  };
+}
+
+function buildEsLocaleMessages(base: LocaleMessages): LocaleMessages {
+  return {
+    ...base,
+    locale: "es",
+    htmlLang: "es",
+    home: {
+      ...base.home,
+      workspaceTeaser: {
+        ...base.home.workspaceTeaser,
+        stats: [
+          { value: "5", label: "Focused tools" },
+          { value: "4", label: "Languages" },
+          { value: "1", label: "Visual system" },
+        ],
+      },
+    },
+    tools: imageToolContent.es,
+    execution: {
+      ...base.execution,
+      usageSummary: (inputTokens: number, outputTokens: number) =>
+        formatLocaleTemplate(localeMessageTemplates.es.usageSummary, {
+          inputTokens,
+          outputTokens,
+        }),
+      messages: {
+        ...base.execution.messages,
+        requestFailed: (status: number) =>
+          formatLocaleTemplate(localeMessageTemplates.es.requestFailed, {
+            status,
+          }),
+      },
+    },
+    common: {
+      ...base.common,
+      languageSwitchLabel: "Idioma",
+      localeLabel: "Español",
+      homeLabel: "Inicio",
+      pricingLabel: "Precios",
+      toolsBreadcrumb: "Herramientas",
+      workspaceLabel: "Workspace",
+      examplesLabel: "Ejemplos",
+      categoryLabel: "Categoría",
+      modelLabel: "Modelo",
+      statusLabel: "Estado",
+      activeLabel: "Activo",
+      inactiveLabel: "Pausado",
+      syncedFromBackend: (count: number) =>
+        formatLocaleTemplate(localeMessageTemplates.es.syncedFromBackend, {
+          count,
+        }),
+    },
+  };
+}
+
+/**
+ * 四语上线采用“中英底座 + 法西派生”的方式：
+ * 1. 先保证路由、SEO、类型和请求链路完整闭环；
+ * 2. 法语/西语在后续可逐条替换为人工校对文案，不影响调用方。
+ */
+const localeMessages: Record<Locale, LocaleMessages> = {
+  ...baseLocaleMessages,
+  fr: buildFrLocaleMessages(baseLocaleMessages.en),
+  es: buildEsLocaleMessages(baseLocaleMessages.en),
 };
 
 export function getLocaleMessages(locale: Locale): LocaleMessages {

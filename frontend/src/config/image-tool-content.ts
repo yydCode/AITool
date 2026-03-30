@@ -124,7 +124,7 @@ function buildZhTool(
   };
 }
 
-export const imageToolContent: Record<Locale, Record<string, ToolWorkbenchContent>> = {
+const baseImageToolContent = {
   en: {
     "background-remover": buildEnTool(
       "background-remover",
@@ -359,4 +359,15 @@ export const imageToolContent: Record<Locale, Record<string, ToolWorkbenchConten
       ["magic-eraser", "image-upscaler", "background-remover"],
     ),
   },
+} satisfies Record<"en" | "zh-CN", Record<string, ToolWorkbenchContent>>;
+
+/**
+ * 首批四语上线策略：
+ * 1. `fr/es` 先复用英文结构化文案作为机翻前的稳定底稿，保证路由与页面可用。
+ * 2. 后续可以在不改调用方的前提下，把 `fr/es` 替换成完整校对文案。
+ */
+export const imageToolContent: Record<Locale, Record<string, ToolWorkbenchContent>> = {
+  ...baseImageToolContent,
+  fr: baseImageToolContent.en,
+  es: baseImageToolContent.en,
 };

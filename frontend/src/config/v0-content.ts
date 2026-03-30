@@ -1089,9 +1089,139 @@ const zhCN: V0SiteCopy = {
   },
 };
 
+function buildFrSiteCopy(base: V0SiteCopy): V0SiteCopy {
+  return {
+    ...base,
+    navigation: {
+      ...base.navigation,
+      links: [
+        { label: "Accueil", href: "/" },
+        { label: "Fonctionnalités", href: "/#features" },
+        { label: "Outils", href: "/#image-tools" },
+        { label: "Tarifs", href: "/pricing" },
+        { label: "Ressources", href: "/#resources" },
+      ],
+      resourcesMenu: {
+        label: "Ressources",
+        links: [
+          { label: "FAQ", href: "/faq" },
+          { label: "Blogs", href: "/blogs" },
+        ],
+      },
+      loginLabel: "Se connecter",
+      primaryCta: { label: "Commencer gratuitement", href: "/tools" },
+      workspaceLabel: "Ouvrir l’espace",
+      logoutLabel: "Se déconnecter",
+      creditsLabel: "crédits",
+      languageLabel: "Langue",
+    },
+    home: {
+      ...base.home,
+      badge: "STUDIO IA IMAGE",
+      primaryCta: { label: "Ouvrir l’espace", href: "/tools" },
+      secondaryCta: { label: "Voir les tarifs", href: "/pricing" },
+      stats: [
+        { value: "5", label: "Outils image" },
+        { value: "4", label: "Langues" },
+        { value: "24/7", label: "Disponibilité API" },
+      ],
+    },
+    pricing: {
+      ...base.pricing,
+      badge: "TARIFS",
+      monthlyLabel: "Mensuel",
+      yearlyLabel: "Annuel",
+      savingsLabel: "Économisez 20 %",
+      note: "Tous les plans incluent les mêmes 5 outils image publics. Les offres supérieures augmentent la capacité mensuelle et la vitesse.",
+    },
+    workspace: {
+      ...base.workspace,
+      badge: "ESPACE",
+      primaryCta: { label: "Commencer le détourage", href: "/tools/background-remover" },
+      secondaryCta: { label: "Créer un compte", href: "/register" },
+    },
+    auth: {
+      login: {
+        ...base.auth.login,
+        badge: "ACCÈS ESPACE",
+      },
+      register: {
+        ...base.auth.register,
+        badge: "DÉMARRAGE RAPIDE",
+      },
+    },
+  };
+}
+
+function buildEsSiteCopy(base: V0SiteCopy): V0SiteCopy {
+  return {
+    ...base,
+    navigation: {
+      ...base.navigation,
+      links: [
+        { label: "Inicio", href: "/" },
+        { label: "Funciones", href: "/#features" },
+        { label: "Herramientas", href: "/#image-tools" },
+        { label: "Precios", href: "/pricing" },
+        { label: "Recursos", href: "/#resources" },
+      ],
+      resourcesMenu: {
+        label: "Recursos",
+        links: [
+          { label: "FAQ", href: "/faq" },
+          { label: "Blogs", href: "/blogs" },
+        ],
+      },
+      loginLabel: "Iniciar sesión",
+      primaryCta: { label: "Comenzar gratis", href: "/tools" },
+      workspaceLabel: "Abrir workspace",
+      logoutLabel: "Cerrar sesión",
+      creditsLabel: "créditos",
+      languageLabel: "Idioma",
+    },
+    home: {
+      ...base.home,
+      badge: "ESTUDIO IA DE IMAGEN",
+      primaryCta: { label: "Abrir workspace", href: "/tools" },
+      secondaryCta: { label: "Ver precios", href: "/pricing" },
+      stats: [
+        { value: "5", label: "Herramientas de imagen" },
+        { value: "4", label: "Idiomas" },
+        { value: "24/7", label: "Disponibilidad API" },
+      ],
+    },
+    pricing: {
+      ...base.pricing,
+      badge: "PRECIOS",
+      monthlyLabel: "Mensual",
+      yearlyLabel: "Anual",
+      savingsLabel: "Ahorra 20%",
+      note: "Todos los planes incluyen las mismas 5 herramientas públicas. Los niveles superiores amplían capacidad mensual y velocidad.",
+    },
+    workspace: {
+      ...base.workspace,
+      badge: "WORKSPACE",
+      primaryCta: { label: "Empezar con recorte", href: "/tools/background-remover" },
+      secondaryCta: { label: "Crear cuenta", href: "/register" },
+    },
+    auth: {
+      login: {
+        ...base.auth.login,
+        badge: "ACCESO AL WORKSPACE",
+      },
+      register: {
+        ...base.auth.register,
+        badge: "COMIENZO RÁPIDO",
+      },
+    },
+  };
+}
+
 const v0SiteCopyByLocale: Record<Locale, V0SiteCopy> = {
   en,
   "zh-CN": zhCN,
+  fr: buildFrSiteCopy(en),
+  es: buildEsSiteCopy(en),
 };
 
 export function getV0SiteCopy(locale: Locale): V0SiteCopy {

@@ -5,6 +5,8 @@ import type { Locale, LocalizedToolCard } from "@/types/marketing";
 const fallbackToolCtaLabel: Record<Locale, string> = {
   en: "Open tool",
   "zh-CN": "打开工具",
+  fr: "Ouvrir l’outil",
+  es: "Abrir herramienta",
 };
 
 function fallbackTitle(tool: ToolSummary): string {

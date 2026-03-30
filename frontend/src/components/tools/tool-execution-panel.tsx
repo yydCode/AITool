@@ -5,7 +5,6 @@ import { Download, ImagePlus, Sparkles } from "lucide-react";
 import { type ChangeEvent, type FormEvent, useState } from "react";
 
 import { MagicEraserMaskEditor } from "@/components/tools/magic-eraser-mask-editor";
-import { getToolStageCopy, getToolStageMedia } from "@/config/tool-media";
 import { getLocaleMessages } from "@/config/marketing";
 import { useToolExecution } from "@/hooks/use-tool-execution";
 import {
@@ -29,8 +28,6 @@ const toolExecutionLocaleCopy: Record<
   {
     inputBadge: string;
     outputBadge: string;
-    watermarkLabel: string;
-    watermarkSample: string;
     workspaceBadge: string;
     uploadSettingsTitle: string;
     uploadRequiredError: string;
@@ -42,8 +39,10 @@ const toolExecutionLocaleCopy: Record<
     maskReadyHint: string;
     promptOnlyHint: string;
     resultReadyHint: string;
-    resultDescription: string;
-    inputReferenceTitle: string;
+    inputPreviewTitle: string;
+    outputPreviewTitle: string;
+    inputEmpty: string;
+    outputEmpty: string;
     downloadLaneTitle: string;
     reviewNoteTitle: string;
     reviewNoteDescription: string;
@@ -54,8 +53,6 @@ const toolExecutionLocaleCopy: Record<
   en: {
     inputBadge: "Input",
     outputBadge: "Output",
-    watermarkLabel: "Watermark preview",
-    watermarkSample: "Sample watermark",
     workspaceBadge: "Workspace",
     uploadSettingsTitle: "Upload and settings",
     uploadRequiredError: "Upload an image before running the tool.",
@@ -67,8 +64,10 @@ const toolExecutionLocaleCopy: Record<
     maskReadyHint: "A precise selection is ready, so execution will prioritize localized removal inside the selected area.",
     promptOnlyHint: "Without a mask, the removal will rely on the prompt only.",
     resultReadyHint: "Your result stage will appear on the right after execution.",
-    resultDescription: "Your output appears here with preview and download controls.",
-    inputReferenceTitle: "Input reference",
+    inputPreviewTitle: "Input preview",
+    outputPreviewTitle: "Output result",
+    inputEmpty: "Upload an image to see the input preview.",
+    outputEmpty: "Run the tool and your output will appear here.",
     downloadLaneTitle: "Download lane",
     reviewNoteTitle: "Review note",
     reviewNoteDescription: "Check the edge quality, local texture, and overall blend before downloading or moving to the next tool.",
@@ -78,8 +77,6 @@ const toolExecutionLocaleCopy: Record<
   "zh-CN": {
     inputBadge: "输入",
     outputBadge: "输出",
-    watermarkLabel: "水印预览",
-    watermarkSample: "示例水印",
     workspaceBadge: "工作区",
     uploadSettingsTitle: "上传与设置",
     uploadRequiredError: "请先上传图片后再执行。",
@@ -91,13 +88,63 @@ const toolExecutionLocaleCopy: Record<
     maskReadyHint: "已带上精确选区，执行时会优先按选中范围做局部移除。",
     promptOnlyHint: "如不选区，将仅根据提示词做局部移除判断。",
     resultReadyHint: "上传后会在右侧看到结果舞台。",
-    resultDescription: "结果会在这里展示，支持预览和下载。",
-    inputReferenceTitle: "输入参考",
+    inputPreviewTitle: "输入预览",
+    outputPreviewTitle: "输出结果",
+    inputEmpty: "上传图片后会在这里显示输入预览。",
+    outputEmpty: "点击运行工具后，这里会显示处理结果。",
     downloadLaneTitle: "下载区域",
     reviewNoteTitle: "检查建议",
     reviewNoteDescription: "先看主体边缘、局部纹理和背景融合，再决定是否下载或切换到下一步工具。",
     extraResultsLabel: () => "个额外结果",
     outputImageCountLabel: (count) => `${count} 张输出`,
+  },
+  fr: {
+    inputBadge: "Entrée",
+    outputBadge: "Sortie",
+    workspaceBadge: "Espace de travail",
+    uploadSettingsTitle: "Import et paramètres",
+    uploadRequiredError: "Importez une image avant d’exécuter l’outil.",
+    maskBuildError: "Impossible de générer le masque d’effacement. Redessinez la sélection puis réessayez.",
+    fileReadError: "Impossible de lire le fichier. Choisissez une autre image.",
+    maskPlaceholder: "Après import, vous pouvez peindre ou tracer un cadre ici pour définir précisément la zone à supprimer.",
+    loaded: "Chargé",
+    waiting: "En attente",
+    maskReadyHint: "Une sélection précise est prête, l’exécution priorisera la suppression locale dans la zone sélectionnée.",
+    promptOnlyHint: "Sans masque, la suppression s’appuiera uniquement sur le prompt.",
+    resultReadyHint: "Le résultat apparaîtra à droite après exécution.",
+    inputPreviewTitle: "Aperçu d’entrée",
+    outputPreviewTitle: "Résultat de sortie",
+    inputEmpty: "Importez une image pour voir l’aperçu d’entrée.",
+    outputEmpty: "Exécutez l’outil et le résultat apparaîtra ici.",
+    downloadLaneTitle: "Zone de téléchargement",
+    reviewNoteTitle: "Note de vérification",
+    reviewNoteDescription: "Vérifiez la qualité des bords, la texture locale et le rendu global avant de télécharger ou passer à l’outil suivant.",
+    extraResultsLabel: (count) => `résultat${count > 1 ? "s" : ""} supplémentaire${count > 1 ? "s" : ""}`,
+    outputImageCountLabel: (count) => `${count} image${count > 1 ? "s" : ""} de sortie`,
+  },
+  es: {
+    inputBadge: "Entrada",
+    outputBadge: "Salida",
+    workspaceBadge: "Espacio de trabajo",
+    uploadSettingsTitle: "Subida y ajustes",
+    uploadRequiredError: "Sube una imagen antes de ejecutar la herramienta.",
+    maskBuildError: "No pudimos crear la máscara. Redibuja la selección e inténtalo de nuevo.",
+    fileReadError: "No pudimos leer el archivo. Elige otra imagen.",
+    maskPlaceholder: "Después de subir una imagen, puedes pintar o dibujar una caja aquí para definir el área exacta de borrado.",
+    loaded: "Cargado",
+    waiting: "En espera",
+    maskReadyHint: "Hay una selección precisa lista, por lo que la ejecución priorizará la eliminación local dentro del área seleccionada.",
+    promptOnlyHint: "Sin máscara, la eliminación dependerá solo del prompt.",
+    resultReadyHint: "El resultado aparecerá a la derecha después de ejecutar.",
+    inputPreviewTitle: "Vista previa de entrada",
+    outputPreviewTitle: "Resultado de salida",
+    inputEmpty: "Sube una imagen para ver la vista previa de entrada.",
+    outputEmpty: "Ejecuta la herramienta y el resultado aparecerá aquí.",
+    downloadLaneTitle: "Zona de descarga",
+    reviewNoteTitle: "Nota de revisión",
+    reviewNoteDescription: "Revisa bordes, textura local y mezcla general antes de descargar o pasar a la siguiente herramienta.",
+    extraResultsLabel: (count) => `${count} resultado${count > 1 ? "s" : ""} extra`,
+    outputImageCountLabel: (count) => `${count} imagen${count > 1 ? "es" : ""} de salida`,
   },
 };
 
@@ -127,48 +174,6 @@ function AssetCard({
     ].filter(Boolean).join(" ")}>
       <div className="relative aspect-square">
         <Image loader={passthroughLoader} unoptimized src={src.url} alt={alt} width={width} height={height} className="h-full w-full object-cover" />
-      </div>
-    </div>
-  );
-}
-
-function ToolPlaceholderStage({ tool, locale }: { tool: ToolDetail; locale: Locale }) {
-  const media = getToolStageMedia(tool.slug);
-  const stageCopy = getToolStageCopy(locale, tool.slug);
-  const localeCopy = toolExecutionLocaleCopy[locale];
-  const overlayLabel = tool.slug === "watermark-remover" ? localeCopy.watermarkLabel : stageCopy.overlayLabel;
-
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <div className="relative overflow-hidden rounded-[28px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)]">
-        <div className="relative aspect-[1/1.04]">
-          <Image src={media.primary.src} alt={media.primary.alt} fill unoptimized sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover brightness-[0.82] saturate-[0.78] blur-[1px]" />
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,11,0.06)_0%,rgba(5,7,11,0.2)_36%,rgba(5,7,11,0.8)_100%)]" />
-          {tool.slug === "watermark-remover" ? (
-            <div className="pointer-events-none absolute inset-x-6 top-1/2 -translate-y-1/2 -rotate-[18deg] rounded-full border border-white/14 bg-black/28 px-6 py-3 text-center text-sm font-semibold uppercase tracking-[0.24em] text-[rgba(255,255,255,0.62)] backdrop-blur-md">
-              {localeCopy.watermarkSample}
-            </div>
-          ) : null}
-          <span className="absolute left-4 top-4 rounded-full border border-white/12 bg-black/28 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-[rgba(255,255,255,0.82)]">
-            {localeCopy.inputBadge}
-          </span>
-        </div>
-      </div>
-      <div className="relative overflow-hidden rounded-[28px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)]">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(126,140,255,0.22),transparent_42%),linear-gradient(180deg,rgba(255,255,255,0.05),rgba(5,7,11,0.16))]" />
-        <div className="relative aspect-[1/1.04]">
-          <Image src={media.secondary.src} alt={media.secondary.alt} fill unoptimized sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,11,0.02)_0%,rgba(5,7,11,0.12)_30%,rgba(5,7,11,0.72)_100%)]" />
-          <span className="absolute left-4 top-4 rounded-full border border-emerald-400/18 bg-emerald-400/12 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-100">
-            {localeCopy.outputBadge}
-          </span>
-          <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
-            <div>
-              <p className="text-lg font-semibold text-[rgb(255,255,255)]">{stageCopy.status}</p>
-              <p className="mt-1 text-sm text-[rgba(255,255,255,0.62)]">{overlayLabel}</p>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );
@@ -399,23 +404,6 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
                         </div>
                       ) : null}
 
-                      <div className="rounded-[24px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-4">
-                        <div className="flex items-center justify-between gap-3">
-                          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[color:var(--v0-text-3)]">{workspace.compareTitle}</p>
-                          <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-3 py-1 text-[11px] font-semibold text-[color:var(--v0-text-2)]">
-                            {inputAsset ? localeCopy.loaded : localeCopy.waiting}
-                          </span>
-                        </div>
-                        <div className="mt-4">
-                          {inputAsset ? (
-                            <AssetCard src={inputAsset} alt={workspace.compareTitle} muted className="rounded-[20px]" />
-                          ) : (
-                            <div className="grid min-h-[220px] place-items-center rounded-[20px] border border-dashed border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-5 py-10 text-center text-sm leading-7 text-[color:var(--v0-text-3)]">
-                              {workspace.resultEmpty}
-                            </div>
-                          )}
-                        </div>
-                      </div>
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -425,14 +413,21 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
                   )}
                 </div>
 
-                {combinedError ? <p className="mt-5 rounded-[18px] border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">{combinedError}</p> : null}
+                {combinedError ? (
+                  <p
+                    role="alert"
+                    className="mt-5 rounded-[18px] border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+                  >
+                    {combinedError}
+                  </p>
+                ) : null}
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <button type="submit" disabled={isStreaming} className="v0-btn v0-btn-primary v0-shimmer disabled:cursor-not-allowed disabled:opacity-65">
                     {isStreaming ? execution.submitRunning : execution.submitIdle}
                     <Sparkles className="h-4 w-4" />
                   </button>
-                  <span className="text-sm text-[color:var(--v0-text-3)]">
+                  <span className="text-sm text-[color:var(--v0-text-3)]" aria-live="polite">
                     {isMagicEraser
                       ? hasMaskSelection
                         ? localeCopy.maskReadyHint
@@ -444,12 +439,7 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
 
               <div className="p-5 lg:p-6">
                 <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[color:var(--v0-text-3)]">{workspace.resultTitle}</p>
-                    <p className="mt-2 text-sm leading-7 text-[color:var(--v0-text-2)]">
-                      {localeCopy.resultDescription}
-                    </p>
-                  </div>
+                  <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[color:var(--v0-text-3)]">{workspace.resultTitle}</p>
                   <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] px-3 py-1.5 text-xs font-semibold text-[color:var(--v0-text-2)]">
                     {isStreaming ? execution.submitRunning : execution.submitIdle}
                   </span>
@@ -457,66 +447,83 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
 
                 {isImageTool ? (
                   <div data-testid="tool-output" className="mt-5 grid gap-4">
-                    {primaryOutput ? (
-                      <>
-                        <div className={["relative overflow-hidden rounded-[30px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)]", isStreaming ? "animate-pulse" : ""].join(" ")}>
-                          <div className="relative aspect-[1.28/0.92]">
-                            <Image
-                              loader={passthroughLoader}
-                              unoptimized
-                              src={primaryOutput.url}
-                              alt={workspace.resultTitle}
-                              fill
-                              sizes="(max-width: 1024px) 100vw, 60vw"
-                              className="object-cover"
-                            />
-                            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,11,0.02)_0%,rgba(5,7,11,0.12)_32%,rgba(5,7,11,0.74)_100%)]" />
-                            <div className="absolute left-4 top-4 rounded-full border border-emerald-400/18 bg-emerald-400/12 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-100">
-                              {localeCopy.outputBadge}
-                            </div>
-                          </div>
+                    <div className="grid gap-4 xl:grid-cols-2">
+                      <div className="rounded-[24px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-4">
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{localeCopy.inputPreviewTitle}</p>
+                          <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-3 py-1 text-[11px] font-semibold text-[color:var(--v0-text-2)]">
+                            {inputAsset ? localeCopy.loaded : localeCopy.waiting}
+                          </span>
                         </div>
-
-                        <div className="grid gap-4 lg:grid-cols-[0.78fr_1.22fr]">
-                          <div className="rounded-[24px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-4">
-                            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{localeCopy.inputReferenceTitle}</p>
-                            <div className="mt-4">
-                              {inputAsset ? (
-                                <AssetCard src={inputAsset} alt={workspace.compareTitle} muted className="rounded-[20px]" />
-                              ) : (
-                                <div className="grid min-h-[220px] place-items-center rounded-[20px] border border-dashed border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-4 py-6 text-center text-sm leading-7 text-[color:var(--v0-text-3)]">
-                                  {workspace.resultEmpty}
-                                </div>
-                              )}
+                        <div className="mt-4">
+                          {inputAsset ? (
+                            <AssetCard src={inputAsset} alt={localeCopy.inputPreviewTitle} muted className="rounded-[20px]" />
+                          ) : (
+                            <div className="grid min-h-[280px] place-items-center rounded-[20px] border border-dashed border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-4 py-6 text-center text-sm leading-7 text-[color:var(--v0-text-3)]">
+                              {localeCopy.inputEmpty}
                             </div>
-                          </div>
-                          <div className="grid gap-4">
-                            <div className="rounded-[24px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-4">
-                              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{localeCopy.downloadLaneTitle}</p>
-                              <div className="mt-4 flex flex-wrap gap-3">
-                                <a href={primaryOutput.url} download={primaryOutput.filename ?? `${tool.slug}-result.png`} className="v0-btn v0-btn-primary">
-                                  {workspace.downloadLabel}
-                                  <Download className="h-4 w-4" />
-                                </a>
-                                {outputAssets.length > 1 ? (
-                                  <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-3 py-2 text-xs font-semibold text-[color:var(--v0-text-2)]">
-                                    +{outputAssets.length - 1} {localeCopy.extraResultsLabel(outputAssets.length - 1)}
-                                  </span>
-                                ) : null}
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="rounded-[24px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-4">
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{localeCopy.outputPreviewTitle}</p>
+                          <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-3 py-1 text-[11px] font-semibold text-[color:var(--v0-text-2)]">
+                            {primaryOutput ? localeCopy.loaded : localeCopy.waiting}
+                          </span>
+                        </div>
+                        <div className="mt-4">
+                          {primaryOutput ? (
+                            <div className={["relative overflow-hidden rounded-[20px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)]", isStreaming ? "animate-pulse" : ""].join(" ")}>
+                              <div className="relative aspect-square">
+                                <Image
+                                  loader={passthroughLoader}
+                                  unoptimized
+                                  src={primaryOutput.url}
+                                  alt={workspace.resultTitle}
+                                  fill
+                                  sizes="(max-width: 1024px) 100vw, 50vw"
+                                  className="object-cover"
+                                />
+                                <span className="absolute left-4 top-4 rounded-full border border-emerald-400/18 bg-emerald-400/12 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-100">
+                                  {localeCopy.outputBadge}
+                                </span>
                               </div>
                             </div>
-                            <div className="rounded-[24px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-4">
-                              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{localeCopy.reviewNoteTitle}</p>
-                              <p className="mt-3 text-sm leading-7 text-[color:var(--v0-text-2)]">
-                                {localeCopy.reviewNoteDescription}
-                              </p>
+                          ) : (
+                            <div className="grid min-h-[280px] place-items-center rounded-[20px] border border-dashed border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-4 py-6 text-center text-sm leading-7 text-[color:var(--v0-text-3)]">
+                              {localeCopy.outputEmpty}
                             </div>
-                          </div>
+                          )}
                         </div>
-                      </>
-                    ) : (
-                      <ToolPlaceholderStage tool={tool} locale={locale} />
-                    )}
+                      </div>
+                    </div>
+
+                    <div className="grid gap-4 rounded-[24px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-4 lg:grid-cols-[1.2fr_0.8fr]">
+                      <div>
+                        <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{localeCopy.downloadLaneTitle}</p>
+                        <div className="mt-4 flex flex-wrap gap-3">
+                          {primaryOutput ? (
+                            <a href={primaryOutput.url} download={primaryOutput.filename ?? `${tool.slug}-result.png`} className="v0-btn v0-btn-primary">
+                              {workspace.downloadLabel}
+                              <Download className="h-4 w-4" />
+                            </a>
+                          ) : null}
+                          {outputAssets.length > 1 ? (
+                            <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-3 py-2 text-xs font-semibold text-[color:var(--v0-text-2)]">
+                              +{outputAssets.length - 1} {localeCopy.extraResultsLabel(outputAssets.length - 1)}
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
+                      <div>
+                        <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{localeCopy.reviewNoteTitle}</p>
+                        <p className="mt-3 text-sm leading-7 text-[color:var(--v0-text-2)]">
+                          {localeCopy.reviewNoteDescription}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 ) : (
                   <pre data-testid="tool-output" className="mt-5 min-h-[320px] overflow-auto whitespace-pre-wrap rounded-[28px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-5 text-sm leading-7 text-[color:var(--v0-text)]">

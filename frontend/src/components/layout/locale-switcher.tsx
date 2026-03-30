@@ -62,7 +62,7 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[color:var(--v0-accent)] px-3 text-[color:var(--v0-accent-dark)] transition hover:opacity-90"
+        className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[color:var(--v0-accent)] px-3 text-[color:var(--v0-accent-dark)] transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)] focus-visible:ring-offset-1 focus-visible:ring-offset-[color:var(--v0-panel)]"
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={label}
@@ -109,7 +109,7 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
                     onNavigate?.();
                   }}
                   prefetch={false}
-                  className={`${itemClass} text-[color:var(--v0-text-2)] hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)]`}
+                  className={`${itemClass} text-[color:var(--v0-text-2)] hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]`}
                   role="menuitem"
                 >
                   <span>{targetLabel}</span>

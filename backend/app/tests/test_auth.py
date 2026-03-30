@@ -52,12 +52,36 @@ def test_register_duplicate_email_localizes_with_accept_language(client: TestCli
     assert duplicated.json()["detail"] == "该邮箱已注册。"
 
 
+def test_register_duplicate_email_localizes_with_french_x_locale(client: TestClient) -> None:
+    _register(client, email="fr@example.com")
+
+    duplicated = client.post(
+        "/api/v1/auth/register",
+        headers={"X-Locale": "fr"},
+        json={"email": "fr@example.com", "name": "Demo2", "password": "password123"},
+    )
+    assert duplicated.status_code == 409
+    assert duplicated.json()["detail"] == "Cet e-mail est déjà enregistré."
+
+
+def test_register_duplicate_email_localizes_with_spanish_accept_language(client: TestClient) -> None:
+    _register(client, email="es@example.com")
+
+    duplicated = client.post(
+        "/api/v1/auth/register",
+        headers={"Accept-Language": "es-ES,es;q=0.9"},
+        json={"email": "es@example.com", "name": "Demo2", "password": "password123"},
+    )
+    assert duplicated.status_code == 409
+    assert duplicated.json()["detail"] == "Este correo electrónico ya está registrado."
+
+
 def test_register_duplicate_email_falls_back_to_english_for_unknown_locale(client: TestClient) -> None:
     _register(client, email="fallback@example.com")
 
     duplicated = client.post(
         "/api/v1/auth/register",
-        headers={"X-Locale": "fr"},
+        headers={"X-Locale": "de"},
         json={"email": "fallback@example.com", "name": "Demo2", "password": "password123"},
     )
     assert duplicated.status_code == 409

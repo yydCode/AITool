@@ -33,19 +33,19 @@ export function AlternatingStorySection({
   items,
 }: AlternatingStorySectionProps) {
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-6">
-      <div className="space-y-4">
+    <div className="mx-auto w-full max-w-[1120px] rounded-[32px] bg-[color:var(--v0-story-surface)] px-4 py-8 sm:px-7 sm:py-10 lg:px-12 lg:py-14">
+      <div className="mx-auto max-w-[860px] space-y-4 text-center">
         <p className="v0-eyebrow">{eyebrow}</p>
         <h2
-          className="text-pretty text-4xl font-semibold leading-[0.94] tracking-[-0.065em] text-[color:var(--v0-text)] sm:text-[3.2rem]"
+          className="text-balance text-[clamp(2rem,3.2vw,3.25rem)] font-bold leading-[1.02] tracking-[-0.045em] text-[color:var(--v0-story-title)]"
           style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}
         >
           {title}
         </h2>
-        <p className="max-w-[820px] text-base leading-8 text-[color:var(--v0-text-2)]">{description}</p>
+        <p className="mx-auto max-w-[760px] text-base leading-8 text-[color:var(--v0-story-body)]">{description}</p>
       </div>
 
-      <div className="grid gap-6">
+      <div className="mt-10 grid gap-14 lg:mt-14 lg:gap-20">
         {items.map((item, index) => {
           const imageFirst = index % 2 === 0;
           const mediaWrapperClass = imageFirst ? "lg:order-1" : "lg:order-2";
@@ -54,28 +54,30 @@ export function AlternatingStorySection({
           return (
             <article
               key={item.id}
-              className="grid items-center gap-5 rounded-[30px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] p-4 shadow-[var(--v0-shadow)] backdrop-blur-xl lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:p-5"
+              className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16"
             >
-              <div className={mediaWrapperClass}>
-                <div className="relative overflow-hidden rounded-[24px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-2">
-                  <div className="relative aspect-[1.18/0.88] overflow-hidden rounded-[18px]">
-                    <Image
-                      src={item.image.src}
-                      alt={item.image.alt}
-                      fill
-                      unoptimized
-                      sizes="(max-width: 1024px) 100vw, 44vw"
-                      className="object-cover"
-                    />
-                    <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,11,0.04)_0%,rgba(5,7,11,0.22)_100%)]" />
-                  </div>
+              <div className={["mx-auto w-full max-w-[500px]", mediaWrapperClass].join(" ")}>
+                <div className="relative aspect-[1.18/0.88] overflow-hidden rounded-[14px] shadow-[0_22px_56px_-40px_rgba(15,23,42,0.38)]">
+                  <Image
+                    src={item.image.src}
+                    alt={item.image.alt}
+                    fill
+                    unoptimized
+                    sizes="(max-width: 1024px) 100vw, 38vw"
+                    className="object-contain"
+                  />
                 </div>
               </div>
 
-              <div className={["space-y-3", textWrapperClass].join(" ")}>
-                <p className="v0-eyebrow">{item.badge}</p>
-                <h3 className="text-2xl font-semibold tracking-[-0.04em] text-[color:var(--v0-text)]">{item.title}</h3>
-                <p className="text-sm leading-7 text-[color:var(--v0-text-2)]">{item.description}</p>
+              <div className={["mx-auto w-full max-w-[500px] space-y-4", textWrapperClass].join(" ")}>
+                <p className="text-xs font-bold uppercase tracking-[0.24em] text-[color:var(--v0-story-accent)]">{item.badge}</p>
+                <h3
+                  className="text-balance text-[clamp(1.9rem,2.9vw,3rem)] font-bold leading-[1.06] tracking-[-0.04em] text-[color:var(--v0-story-title)]"
+                  style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}
+                >
+                  {item.title}
+                </h3>
+                <p className="text-base leading-8 text-[color:var(--v0-story-body)]">{item.description}</p>
               </div>
             </article>
           );

@@ -26,6 +26,20 @@ const blogsSeoByLocale: Record<Locale, SeoEntry> = {
     path: "/blogs",
     image: "/favicon.ico",
   },
+  fr: {
+    title: "Blogs et mises à jour produit",
+    description: "Consultez les mises à jour produit, les déploiements de fonctionnalités et les notes qualité d’AITOOL.",
+    keywords: ["blogs aitool", "mises à jour produit", "updates image ai", "notes de release"],
+    path: "/blogs",
+    image: "/favicon.ico",
+  },
+  es: {
+    title: "Blogs y actualizaciones de producto",
+    description: "Consulta actualizaciones de producto, lanzamientos de funciones y notas de calidad de la plataforma AITOOL.",
+    keywords: ["blogs aitool", "actualizaciones de producto", "actualizaciones ia de imagen", "notas de lanzamiento"],
+    path: "/blogs",
+    image: "/favicon.ico",
+  },
 };
 
 export async function generateMetadata({ params }: LocalizedBlogsPageProps): Promise<Metadata> {

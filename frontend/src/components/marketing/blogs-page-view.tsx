@@ -70,6 +70,54 @@ const blogsStoryCopy: Record<
       },
     ],
   },
+  fr: {
+    eyebrow: "Mises à jour",
+    title: "Des récits produit lisibles, pas du bruit de changelog",
+    description:
+      "Chaque paragraphe explique ce qui a changé, pourquoi c’est important et où les utilisateurs doivent s’attendre à un impact.",
+    items: [
+      {
+        id: "blogs-story-1",
+        badge: "UX",
+        title: "Mises à jour de la navigation et de l’architecture de l’information",
+        description:
+          "Nous affinons en continu la navigation principale pour accéder plus vite aux fonctionnalités, outils et ressources d’aide.",
+        image: { src: v0Gallery[1].src, alt: v0Gallery[1].alt },
+      },
+      {
+        id: "blogs-story-2",
+        badge: "Qualité",
+        title: "Cohérence des résultats et fiabilité d’exécution",
+        description:
+          "Les évolutions de routage modèle, fallback et qualité visuelle sont résumées en langage clair pour mieux aligner les équipes.",
+        image: { src: v0Gallery[3].src, alt: v0Gallery[3].alt },
+      },
+    ],
+  },
+  es: {
+    eyebrow: "Enfoque de actualización",
+    title: "Historias de producto legibles, no ruido de changelog",
+    description:
+      "Cada párrafo resume qué cambió, por qué importa y dónde los usuarios deberían esperar impacto.",
+    items: [
+      {
+        id: "blogs-story-1",
+        badge: "UX",
+        title: "Actualizaciones de navegación y arquitectura de información",
+        description:
+          "Ajustamos continuamente la navegación principal para que los usuarios lleguen a funciones, herramientas y recursos con menos fricción.",
+        image: { src: v0Gallery[1].src, alt: v0Gallery[1].alt },
+      },
+      {
+        id: "blogs-story-2",
+        badge: "Calidad",
+        title: "Consistencia de resultados y fiabilidad de ejecución",
+        description:
+          "Los cambios en enrutamiento de modelos, fallback y calidad visual se resumen en lenguaje claro para alinear más rápido al equipo.",
+        image: { src: v0Gallery[3].src, alt: v0Gallery[3].alt },
+      },
+    ],
+  },
 };
 
 const blogsPageCopy: Record<
@@ -129,6 +177,60 @@ const blogsPageCopy: Record<
         date: "2026-03-25",
         title: "Magic Eraser 局部移除精度增强",
         summary: "强化严格局部移除策略，并补齐涂抹/框选选区能力，让结果更可控。",
+      },
+    ],
+  },
+  fr: {
+    badge: "BLOGS",
+    title: "Mises à jour produit et notes de fonctionnalités",
+    description:
+      "Cette page regroupe les principales évolutions du workflow image, y compris les lancements, améliorations de qualité et notes de déploiement.",
+    featureCta: "Voir les fonctionnalités",
+    entries: [
+      {
+        date: "2026-03-30",
+        title: "Refonte de la navigation : Fonctionnalités / Outils / Ressources",
+        summary:
+          "La hiérarchie de navigation a été mise à jour et un menu Ressources dédié (FAQ et Blogs) a été ajouté.",
+      },
+      {
+        date: "2026-03-28",
+        title: "Mise à niveau des thèmes : clair et sombre",
+        summary:
+          "Mise en place d’un système de tokens pour deux thèmes avec une meilleure lisibilité sur les pages marketing et workspace.",
+      },
+      {
+        date: "2026-03-25",
+        title: "Améliorations de précision pour Magic Eraser",
+        summary:
+          "Comportement de suppression locale renforcé et ajout de la sélection par masque pour des retouches plus prévisibles.",
+      },
+    ],
+  },
+  es: {
+    badge: "BLOGS",
+    title: "Actualizaciones de producto y notas de funciones",
+    description:
+      "Esta página reúne las principales actualizaciones del flujo de imagen, incluidos lanzamientos, mejoras de calidad y notas de despliegue.",
+    featureCta: "Ver funciones",
+    entries: [
+      {
+        date: "2026-03-30",
+        title: "Actualización de navegación: Funciones / Herramientas / Recursos",
+        summary:
+          "Se reorganizó la jerarquía de navegación superior y se añadió un menú de Recursos con FAQ y Blogs.",
+      },
+      {
+        date: "2026-03-28",
+        title: "Actualización del sistema de temas: claro y oscuro",
+        summary:
+          "Se introdujo un sistema de tokens de doble tema y se mejoró la legibilidad entre workspace y páginas de marketing.",
+      },
+      {
+        date: "2026-03-25",
+        title: "Mejoras de precisión en Magic Eraser",
+        summary:
+          "Se mejoró la eliminación local estricta y se añadió selección por máscara para resultados más controlables.",
       },
     ],
   },

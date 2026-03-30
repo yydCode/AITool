@@ -14,7 +14,7 @@ export function ToolList({ locale, tools, emptyState }: ToolListProps) {
 
   if (tools.length === 0) {
     return (
-      <section className="rounded-[30px] border border-white/10 bg-white/4 p-8 text-base leading-8 text-white/58 shadow-[0_26px_90px_-58px_rgba(0,0,0,0.52)] backdrop-blur-xl">
+      <section className="rounded-[30px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] p-8 text-base leading-8 text-[color:var(--v0-text-2)] shadow-[var(--v0-shadow)] backdrop-blur-xl">
         {emptyState}
       </section>
     );

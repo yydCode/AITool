@@ -53,7 +53,7 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
     <div
       ref={containerRef}
       className={[
-        "relative inline-flex items-center rounded-full border p-1 text-xs font-semibold backdrop-blur-xl",
+        "relative inline-flex items-center rounded-full border p-[3px] text-[11px] font-semibold backdrop-blur-xl",
         shellClass,
         compact ? "" : "shadow-[0_14px_40px_-28px_rgba(0,0,0,0.52)]",
       ].join(" ")}
@@ -62,13 +62,13 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-9 items-center gap-2 rounded-full bg-[color:var(--v0-accent)] px-4 text-[color:var(--v0-accent-dark)] transition hover:opacity-90"
+        className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[color:var(--v0-accent)] px-3 text-[color:var(--v0-accent-dark)] transition hover:opacity-90"
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={label}
       >
         <span>{currentLocaleLabel}</span>
-        <ChevronDown className={["h-3.5 w-3.5 transition", open ? "rotate-180" : ""].join(" ")} />
+        <ChevronDown className={["h-3 w-3 transition", open ? "rotate-180" : ""].join(" ")} />
       </button>
 
       <AnimatePresence>
@@ -78,13 +78,13 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.96 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[152px] rounded-2xl border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-strong)] p-1.5 shadow-[var(--v0-shadow)] backdrop-blur-xl"
+            className="absolute right-0 top-[calc(100%+6px)] z-50 min-w-[148px] rounded-2xl border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-strong)] p-1.5 shadow-[var(--v0-shadow)] backdrop-blur-xl"
             role="menu"
             aria-label={label}
           >
             {allLocales.map((targetLocale) => {
               const active = targetLocale === locale;
-              const itemClass = "flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition";
+              const itemClass = "flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-xs font-medium transition";
               const targetLabel = getLocaleDefinition(targetLocale)?.label ?? targetLocale;
 
               if (active) {

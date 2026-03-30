@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
+import { notFound } from "next/navigation";
+
+import { BlogsPageView } from "@/components/marketing/blogs-page-view";
+import { routing } from "@/i18n/routing";
+import { buildMetadata } from "@/lib/seo";
+import type { Locale, SeoEntry } from "@/types/marketing";
+
+interface LocalizedBlogsPageProps {
+  params: Promise<{ locale: string }>;
+}
+
+const blogsSeoByLocale: Record<Locale, SeoEntry> = {
+  en: {
+    title: "Blogs and Product Updates",
+    description: "Read product updates, feature rollouts, and quality notes for the AITOOL image workflow platform.",
+    keywords: ["aitool blogs", "product updates", "image ai updates", "feature release notes"],
+    path: "/blogs",
+    image: "/favicon.ico",
+  },
+  "zh-CN": {
+    title: "Blogs 与产品更新",
+    description: "查看 AITOOL 图片工作流平台的产品更新、功能发布与质量优化说明。",
+    keywords: ["AITOOL 博客", "产品更新", "图片 AI 更新", "功能发布"],
+    path: "/blogs",
+    image: "/favicon.ico",
+  },
+};
+
+export async function generateMetadata({ params }: LocalizedBlogsPageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  if (!hasLocale(routing.locales, locale)) {
+    return {};
+  }
+
+  return buildMetadata(locale, blogsSeoByLocale[locale]);
+}
+
+export default async function LocalizedBlogsPage({ params }: LocalizedBlogsPageProps) {
+  const { locale } = await params;
+
+  if (!hasLocale(routing.locales, locale)) {
+    notFound();
+  }
+
+  return <BlogsPageView locale={locale} />;
+}

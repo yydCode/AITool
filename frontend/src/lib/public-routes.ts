@@ -11,6 +11,8 @@ function getIndexablePathsForLocale(locale: Locale): string[] {
     messages.home.seo.path,
     messages.pricing.seo.path,
     messages.workspaceHome.seo.path,
+    "/faq",
+    "/blogs",
     ...Object.values(messages.tools).map((entry) => entry.seo.path),
   ].map((path) => localizePath(locale, path));
 }

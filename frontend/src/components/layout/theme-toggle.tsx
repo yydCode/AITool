@@ -54,13 +54,13 @@ export function ThemeToggle({ locale, compact = false }: ThemeToggleProps) {
   );
 
   const shellClass = compact
-    ? "inline-flex items-center rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-1"
-    : "inline-flex items-center rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-1 shadow-[var(--v0-shadow)]";
+    ? "inline-flex items-center rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-[3px]"
+    : "inline-flex items-center rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-[3px] shadow-[var(--v0-shadow)]";
 
   const buildButtonClass = (targetMode: ThemeMode): string => {
     const active = targetMode === mode;
     return [
-      "inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition",
+      "inline-flex h-8 w-8 items-center justify-center rounded-full transition",
       active
         ? "bg-[color:var(--v0-accent)] text-[color:var(--v0-accent-dark)]"
         : "text-[color:var(--v0-text-2)] hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)]",
@@ -73,19 +73,19 @@ export function ThemeToggle({ locale, compact = false }: ThemeToggleProps) {
         type="button"
         className={buildButtonClass("light")}
         aria-pressed={mode === "light"}
+        aria-label={getThemeLabel(locale, "light")}
         onClick={() => persistThemeMode("light")}
       >
         <Sun className="h-3.5 w-3.5" />
-        <span>{getThemeLabel(locale, "light")}</span>
       </button>
       <button
         type="button"
         className={buildButtonClass("dark")}
         aria-pressed={mode === "dark"}
+        aria-label={getThemeLabel(locale, "dark")}
         onClick={() => persistThemeMode("dark")}
       >
         <Moon className="h-3.5 w-3.5" />
-        <span>{getThemeLabel(locale, "dark")}</span>
       </button>
     </div>
   );

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { LayoutGrid, LogOut, ChevronDown, Sparkles } from "lucide-react";
+import { LayoutGrid, LogOut, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useOptionalAuth } from "@/hooks/use-auth";
@@ -79,18 +79,16 @@ export function HeaderAccountMenu({ locale, workspaceLabel, logoutLabel, credits
       <button
         type="button"
         onClick={() => setMenuOpen((value) => !value)}
-        className="inline-flex items-center gap-3 rounded-full border border-zinc-700/80 bg-zinc-900/78 px-2.5 py-2 text-left text-zinc-300 shadow-[0_18px_44px_-30px_rgba(0,0,0,0.58)] transition hover:border-zinc-600 hover:text-white"
+        className="inline-flex items-center gap-2.5 rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-2 py-1.5 text-left text-[color:var(--v0-text-2)] shadow-[var(--v0-shadow)] transition hover:border-[color:var(--v0-border-strong)] hover:text-[color:var(--v0-text)]"
         aria-expanded={menuOpen}
         aria-haspopup="menu"
       >
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-zinc-100 to-zinc-300 text-sm font-semibold text-zinc-950">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-zinc-100 to-zinc-300 text-xs font-semibold text-zinc-950">
           {userInitial}
         </span>
-        <span className="hidden min-w-0 xl:block">
-          <span className="block max-w-[148px] truncate text-sm font-semibold text-white">{userDisplayName}</span>
-          <span className="block max-w-[148px] truncate text-xs text-zinc-500">{resolvedUser.email}</span>
+        <span className="min-w-0">
+          <span className="block max-w-[152px] truncate text-sm font-semibold text-[color:var(--v0-text)]">{userDisplayName}</span>
         </span>
-        <ChevronDown className={["h-4 w-4 shrink-0 transition", menuOpen ? "rotate-180" : ""].join(" ")} />
       </button>
 
       <AnimatePresence>
@@ -100,20 +98,20 @@ export function HeaderAccountMenu({ locale, workspaceLabel, logoutLabel, credits
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute right-0 top-[calc(100%+12px)] z-50 w-[280px] rounded-[24px] border border-zinc-700/90 bg-zinc-950/96 p-2.5 shadow-[0_24px_70px_-28px_rgba(0,0,0,0.72)] backdrop-blur-xl"
+            className="absolute right-0 top-[calc(100%+12px)] z-50 w-[280px] rounded-[24px] border border-[color:var(--v0-border-strong)] bg-[color:var(--v0-panel-strong)] p-2.5 shadow-[var(--v0-shadow)] backdrop-blur-xl"
             role="menu"
             aria-label={userDisplayName}
           >
-            <div className="rounded-[20px] border border-zinc-800 bg-zinc-900/70 px-4 py-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">Account</p>
-              <p className="mt-2 truncate text-sm font-semibold text-white">{userDisplayName}</p>
-              <p className="mt-1 truncate text-sm text-zinc-400">{resolvedUser.email}</p>
-              <div className="mt-3 flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2">
-                <span className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-zinc-500">
+            <div className="rounded-[20px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] px-4 py-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[color:var(--v0-text-3)]">Account</p>
+              <p className="mt-2 truncate text-sm font-semibold text-[color:var(--v0-text)]">{userDisplayName}</p>
+              <p className="mt-1 truncate text-sm text-[color:var(--v0-text-2)]">{resolvedUser.email}</p>
+              <div className="mt-3 flex items-center justify-between rounded-xl border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-3 py-2">
+                <span className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">
                   <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
                   {creditsLabel}
                 </span>
-                <span className="text-sm font-semibold text-white">{resolvedUser.credits}</span>
+                <span className="text-sm font-semibold text-[color:var(--v0-text)]">{resolvedUser.credits}</span>
               </div>
             </div>
 
@@ -121,11 +119,11 @@ export function HeaderAccountMenu({ locale, workspaceLabel, logoutLabel, credits
               <Link
                 href={localizePath(locale, "/tools")}
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-between rounded-[18px] px-3.5 py-3 text-sm font-medium text-zinc-300 transition hover:bg-zinc-900 hover:text-white"
+                className="flex items-center justify-between rounded-[18px] px-3.5 py-3 text-sm font-medium text-[color:var(--v0-text-2)] transition hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)]"
                 role="menuitem"
               >
                 <span className="inline-flex items-center gap-3">
-                  <LayoutGrid className="h-4 w-4 text-zinc-500" />
+                  <LayoutGrid className="h-4 w-4 text-[color:var(--v0-text-3)]" />
                   <span>{workspaceLabel}</span>
                 </span>
               </Link>
@@ -136,10 +134,10 @@ export function HeaderAccountMenu({ locale, workspaceLabel, logoutLabel, credits
                   setMenuOpen(false);
                   auth?.logout();
                 }}
-                className="flex items-center gap-3 rounded-[18px] px-3.5 py-3 text-sm font-medium text-zinc-300 transition hover:bg-zinc-900 hover:text-white"
+                className="flex items-center gap-3 rounded-[18px] px-3.5 py-3 text-sm font-medium text-[color:var(--v0-text-2)] transition hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)]"
                 role="menuitem"
               >
-                <LogOut className="h-4 w-4 text-zinc-500" />
+                <LogOut className="h-4 w-4 text-[color:var(--v0-text-3)]" />
                 <span>{logoutLabel}</span>
               </button>
             </div>

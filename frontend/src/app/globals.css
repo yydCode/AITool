@@ -437,6 +437,10 @@ html[data-theme="light"] .text-zinc-300 {
   color: #334155 !important;
 }
 
+html[data-theme="light"] .text-zinc-300\/90 {
+  color: rgba(51, 65, 85, 0.9) !important;
+}
+
 html[data-theme="light"] .text-zinc-400 {
   color: #475569 !important;
 }
@@ -447,6 +451,14 @@ html[data-theme="light"] .text-zinc-500 {
 
 html[data-theme="light"] .text-zinc-600 {
   color: #64748b !important;
+}
+
+html[data-theme="light"] .text-zinc-700 {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .text-zinc-800 {
+  color: #1f2937 !important;
 }
 
 html[data-theme="light"] .bg-zinc-900,
@@ -461,6 +473,7 @@ html[data-theme="light"] .bg-zinc-900\/50 {
   background-color: rgba(255, 255, 255, 0.86) !important;
 }
 
+html[data-theme="light"] .bg-zinc-950,
 html[data-theme="light"] .bg-zinc-950\/96 {
   background-color: rgba(255, 255, 255, 0.97) !important;
 }
@@ -479,6 +492,31 @@ html[data-theme="light"] .border-zinc-700\/70,
 html[data-theme="light"] .border-zinc-700\/65,
 html[data-theme="light"] .border-zinc-600 {
   border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html[data-theme="light"] .hover\:bg-zinc-900:hover,
+html[data-theme="light"] .hover\:bg-zinc-900\/90:hover,
+html[data-theme="light"] .hover\:bg-zinc-900\/80:hover,
+html[data-theme="light"] .hover\:bg-zinc-900\/70:hover,
+html[data-theme="light"] .hover\:bg-zinc-900\/60:hover,
+html[data-theme="light"] .hover\:bg-zinc-900\/50:hover,
+html[data-theme="light"] .hover\:bg-zinc-800:hover,
+html[data-theme="light"] .hover\:bg-zinc-800\/80:hover,
+html[data-theme="light"] .hover\:bg-zinc-800\/70:hover {
+  background-color: rgba(241, 245, 249, 0.92) !important;
+}
+
+html[data-theme="light"] .hover\:border-zinc-700:hover,
+html[data-theme="light"] .hover\:border-zinc-700\/90:hover,
+html[data-theme="light"] .hover\:border-zinc-700\/80:hover,
+html[data-theme="light"] .hover\:border-zinc-700\/70:hover,
+html[data-theme="light"] .hover\:border-zinc-600:hover {
+  border-color: rgba(15, 23, 42, 0.2) !important;
+}
+
+html[data-theme="light"] .hover\:text-white:hover,
+html[data-theme="light"] .hover\:text-zinc-200:hover {
+  color: #0f172a !important;
 }
 
 html[data-theme="light"] .shadow-\[0_26px_90px_-44px_rgba\(0\,0\,0\,0\.76\)\] {

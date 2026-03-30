@@ -22,6 +22,7 @@ import { PricingPlans } from "./pricing-plans";
 import { Reveal } from "./reveal";
 import { SmoothScroll } from "./smooth-scroll";
 import { HomeHeroShowcase } from "./home-hero-showcase";
+import { AlternatingStorySection, type AlternatingStoryItem } from "./alternating-story-section";
 import { ToolExecutionPanel } from "../tools/tool-execution-panel";
 
 const iconMap = {
@@ -57,6 +58,195 @@ const marketingLocaleCopy: Record<
     openWorkspace: "打开工作台",
     modeHeadingTitle: "先选模式，再进入执行",
     faqTitle: "FAQ",
+  },
+};
+
+const alternatingSectionCopy: Record<
+  Locale,
+  {
+    home: {
+      eyebrow: string;
+      title: string;
+      description: string;
+      items: AlternatingStoryItem[];
+    };
+    pricing: {
+      eyebrow: string;
+      title: string;
+      description: string;
+      items: AlternatingStoryItem[];
+    };
+    workspace: {
+      eyebrow: string;
+      title: string;
+      description: string;
+      items: AlternatingStoryItem[];
+    };
+  }
+> = {
+  en: {
+    home: {
+      eyebrow: "Workflow Notes",
+      title: "Explain the journey with visual paragraphs",
+      description:
+        "Use alternating image-and-copy blocks to make complex workflow value easier to scan, especially for first-time visitors.",
+      items: [
+        {
+          id: "home-story-1",
+          badge: "Capture",
+          title: "Show users the before/after context first",
+          description:
+            "A concise visual paragraph helps users understand what the output quality should look like before they enter the workspace.",
+          image: { src: v0Gallery[0].src, alt: v0Gallery[0].alt },
+        },
+        {
+          id: "home-story-2",
+          badge: "Operate",
+          title: "Keep every step focused and readable",
+          description:
+            "Users should quickly see what to upload, what to adjust, and where to validate the result without reading long feature walls.",
+          image: { src: v0Gallery[2].src, alt: v0Gallery[2].alt },
+        },
+        {
+          id: "home-story-3",
+          badge: "Deliver",
+          title: "Close the loop with export-ready clarity",
+          description:
+            "The final paragraph reinforces confidence: run tool, review detail, then ship an asset suitable for storefronts and campaigns.",
+          image: { src: v0Gallery[4].src, alt: v0Gallery[4].alt },
+        },
+      ],
+    },
+    pricing: {
+      eyebrow: "Plan Guidance",
+      title: "Pricing context should be visual and direct",
+      description:
+        "Teams make faster decisions when plan differences are explained in scenario-based paragraphs rather than isolated numbers.",
+      items: [
+        {
+          id: "pricing-story-1",
+          badge: "Starter",
+          title: "Begin with low-risk evaluation",
+          description:
+            "Use Starter when the team is validating quality consistency and execution flow before committing larger monthly volume.",
+          image: { src: v0Gallery[1].src, alt: v0Gallery[1].alt },
+        },
+        {
+          id: "pricing-story-2",
+          badge: "Scale",
+          title: "Move up when output demand becomes predictable",
+          description:
+            "When jobs become daily and review cadence speeds up, Pro or Business usually pays off through throughput and stability.",
+          image: { src: v0Gallery[3].src, alt: v0Gallery[3].alt },
+        },
+      ],
+    },
+    workspace: {
+      eyebrow: "Workspace Flow",
+      title: "Turn the runbook into visual execution blocks",
+      description:
+        "Inside the workspace, alternating visual paragraphs help teams stay aligned on execution quality, review rhythm, and delivery standards.",
+      items: [
+        {
+          id: "workspace-story-1",
+          badge: "Prepare",
+          title: "Confirm input quality before each run",
+          description:
+            "A quick preflight habit reduces retries: check source clarity, keep composition intent, and align target edits before triggering execution.",
+          image: { src: v0Gallery[0].src, alt: v0Gallery[0].alt },
+        },
+        {
+          id: "workspace-story-2",
+          badge: "Review",
+          title: "Validate edge details with a consistent checklist",
+          description:
+            "Teams should inspect texture continuity, contour cleanliness, and lighting consistency to avoid hidden quality drift at scale.",
+          image: { src: v0Gallery[4].src, alt: v0Gallery[4].alt },
+        },
+      ],
+    },
+  },
+  "zh-CN": {
+    home: {
+      eyebrow: "流程说明",
+      title: "用图文交错段落把流程讲清楚",
+      description:
+        "通过“图片 + 说明”的交错段落，把复杂能力拆成易扫读的信息块，帮助首次访问用户更快理解价值。",
+      items: [
+        {
+          id: "home-story-1",
+          badge: "理解结果",
+          title: "先让用户看到可达到的结果质感",
+          description:
+            "在进入工作台之前，先用简短图文说明目标输出状态，能明显降低试错成本和预期偏差。",
+          image: { src: v0Gallery[0].src, alt: v0Gallery[0].alt },
+        },
+        {
+          id: "home-story-2",
+          badge: "执行过程",
+          title: "把上传、设置和检查分层表达",
+          description:
+            "用户应快速知道“传什么、改什么、看哪里”，而不是在长段功能文案里自己找路径。",
+          image: { src: v0Gallery[2].src, alt: v0Gallery[2].alt },
+        },
+        {
+          id: "home-story-3",
+          badge: "交付结果",
+          title: "强调可直接交付的最终闭环",
+          description:
+            "通过图文段落明确“执行 -> 对比 -> 下载”的闭环，让用户更有把握将结果直接用于业务场景。",
+          image: { src: v0Gallery[4].src, alt: v0Gallery[4].alt },
+        },
+      ],
+    },
+    pricing: {
+      eyebrow: "方案说明",
+      title: "价格说明也需要直观场景化表达",
+      description:
+        "相比纯数字罗列，带场景的图文段落更容易帮助团队快速判断当前阶段应该选哪个方案。",
+      items: [
+        {
+          id: "pricing-story-1",
+          badge: "Starter",
+          title: "先用低风险方式验证流程",
+          description:
+            "当团队还在验证质量稳定性与协作节奏时，先用基础方案通常更稳妥。",
+          image: { src: v0Gallery[1].src, alt: v0Gallery[1].alt },
+        },
+        {
+          id: "pricing-story-2",
+          badge: "扩展阶段",
+          title: "需求稳定后再放大吞吐能力",
+          description:
+            "当任务进入高频执行、结果复用增加时，再升级到更高方案可以更高效支撑生产节奏。",
+          image: { src: v0Gallery[3].src, alt: v0Gallery[3].alt },
+        },
+      ],
+    },
+    workspace: {
+      eyebrow: "工作台流程",
+      title: "把执行规范做成图文交错段落",
+      description:
+        "在工作台中用图文段落承接操作规范，可以让团队在执行质量、复核节奏和交付标准上更快达成一致。",
+      items: [
+        {
+          id: "workspace-story-1",
+          badge: "执行前检查",
+          title: "每次运行前先确认输入质量",
+          description:
+            "先检查原图清晰度、构图意图和目标修改范围，再开始执行，能有效减少反复返工。",
+          image: { src: v0Gallery[0].src, alt: v0Gallery[0].alt },
+        },
+        {
+          id: "workspace-story-2",
+          badge: "结果复核",
+          title: "用统一标准检查边缘与细节",
+          description:
+            "重点复核纹理连续性、边缘干净度和光线一致性，避免在高频产出阶段出现隐性质量波动。",
+          image: { src: v0Gallery[4].src, alt: v0Gallery[4].alt },
+        },
+      ],
+    },
   },
 };
 
@@ -431,6 +621,17 @@ export async function HomePageView({ locale }: { locale: Locale }) {
           </div>
         </section>
 
+        <section className="v0-section pt-2">
+          <Reveal>
+            <AlternatingStorySection
+              eyebrow={alternatingSectionCopy[locale].home.eyebrow}
+              title={alternatingSectionCopy[locale].home.title}
+              description={alternatingSectionCopy[locale].home.description}
+              items={alternatingSectionCopy[locale].home.items}
+            />
+          </Reveal>
+        </section>
+
         <section id="image-tools" className="v0-section pt-2">
           <div className="mx-auto grid w-full max-w-6xl gap-6">
             <Reveal>
@@ -514,6 +715,17 @@ export function PricingPageView({ locale }: { locale: Locale }) {
         </section>
 
         <section className="v0-section pt-2">
+          <Reveal>
+            <AlternatingStorySection
+              eyebrow={alternatingSectionCopy[locale].pricing.eyebrow}
+              title={alternatingSectionCopy[locale].pricing.title}
+              description={alternatingSectionCopy[locale].pricing.description}
+              items={alternatingSectionCopy[locale].pricing.items}
+            />
+          </Reveal>
+        </section>
+
+        <section id="faq" className="v0-section pt-2">
           <div className="mx-auto grid w-full max-w-6xl gap-6">
             <Reveal>
               <SectionHeading eyebrow="FAQ" title={siteCopy.pricing.faqTitle} description={siteCopy.pricing.faqDescription} />
@@ -628,6 +840,17 @@ export async function WorkspaceHomePageView({ locale }: { locale: Locale }) {
             ))}
           </div>
         </div>
+      </section>
+
+      <section className="v0-section pt-2">
+        <Reveal>
+          <AlternatingStorySection
+            eyebrow={alternatingSectionCopy[locale].workspace.eyebrow}
+            title={alternatingSectionCopy[locale].workspace.title}
+            description={alternatingSectionCopy[locale].workspace.description}
+            items={alternatingSectionCopy[locale].workspace.items}
+          />
+        </Reveal>
       </section>
 
       <section className="v0-section pb-8 pt-2">
@@ -763,10 +986,10 @@ export async function ToolLandingPageView({ locale, slug }: { locale: Locale; sl
           <div className="grid gap-4">
             {toolCopy.faq.map((item) => (
               <Reveal key={item.question}>
-                <details className="rounded-[24px] border border-zinc-800 bg-zinc-900/70 p-5 backdrop-blur-xl">
-                  <summary className="cursor-pointer list-none text-base font-semibold text-white">{item.question}</summary>
+                <article className="rounded-[24px] border border-zinc-800 bg-zinc-900/70 p-5 backdrop-blur-xl">
+                  <h3 className="text-base font-semibold text-white">{item.question}</h3>
                   <p className="mt-3 text-sm leading-7 text-zinc-400">{item.answer}</p>
-                </details>
+                </article>
               </Reveal>
             ))}
           </div>

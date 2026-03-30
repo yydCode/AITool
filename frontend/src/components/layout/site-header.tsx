@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { getV0SiteCopy, getV0ToolCopy, type V0ToolSlug } from "@/config/v0-content";
 import { useOptionalAuth } from "@/hooks/use-auth";
-import { localizePath, stripLocalePrefix } from "@/lib/i18n";
+import { localizePath } from "@/lib/i18n";
 import { PUBLIC_IMAGE_TOOL_SLUGS } from "@/lib/public-tools";
 import type { Locale } from "@/types/marketing";
 
@@ -16,20 +15,25 @@ import { HeaderAccountMenu } from "./header-account-menu";
 import { LocaleSwitcher } from "./locale-switcher";
 import { ThemeToggle } from "./theme-toggle";
 
-const localeFallbackCopy: Record<Locale, { imageToolEyebrow: string; imageToolsLabel: string }> = {
+const localeFallbackCopy: Record<
+  Locale,
+  { imageToolEyebrow: string; toolsLabel: string; resourcesLabel: string; faqLabel: string; blogsLabel: string }
+> = {
   en: {
     imageToolEyebrow: "Image tool",
-    imageToolsLabel: "Image Tools",
+    toolsLabel: "Tools",
+    resourcesLabel: "Resources",
+    faqLabel: "FAQ",
+    blogsLabel: "Blogs",
   },
   "zh-CN": {
     imageToolEyebrow: "图片工具",
-    imageToolsLabel: "图片工具",
+    toolsLabel: "工具",
+    resourcesLabel: "资源",
+    faqLabel: "FAQ",
+    blogsLabel: "Blogs",
   },
 };
-
-function subscribeToHydration() {
-  return () => undefined;
-}
 
 function BrandMark() {
   return (
@@ -37,20 +41,6 @@ function BrandMark() {
       A
     </span>
   );
-}
-
-function isLinkActive(currentBasePath: string, href: string): boolean {
-  const normalizedHref = stripLocalePrefix(href.split("#")[0] || "/");
-
-  if (href.includes("#")) {
-    return currentBasePath === "/";
-  }
-
-  if (normalizedHref === "/tools") {
-    return currentBasePath === "/tools" || currentBasePath.startsWith("/tools/");
-  }
-
-  return currentBasePath === normalizedHref;
 }
 
 function DesktopGuestActions({ locale }: { locale: Locale }) {
@@ -67,14 +57,13 @@ function DesktopGuestActions({ locale }: { locale: Locale }) {
     <div className="hidden items-center gap-2 lg:flex">
       <Link
         href={localizePath(locale, "/login")}
-        className="inline-flex h-10 items-center rounded-full border border-zinc-700/80 bg-zinc-900/65 px-4 text-sm font-medium text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-900 hover:text-white"
+        className="inline-flex h-9 items-center rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] px-3.5 text-sm font-medium text-[color:var(--v0-text-2)] transition hover:border-[color:var(--v0-border-strong)] hover:bg-[color:var(--v0-panel)] hover:text-[color:var(--v0-text)]"
       >
         {copy.loginLabel}
       </Link>
       <Link
         href={localizePath(locale, copy.primaryCta.href)}
-        className="inline-flex h-11 items-center rounded-full bg-white px-6 text-sm font-semibold text-zinc-950 shadow-[0_16px_40px_-28px_rgba(255,255,255,0.65)] transition hover:bg-zinc-100"
-        style={{ color: "rgb(9 9 11)" }}
+        className="inline-flex h-9 items-center rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-accent)] px-4.5 text-sm font-semibold text-[color:var(--v0-accent-dark)] shadow-[var(--v0-glow)] transition hover:opacity-90"
       >
         {primaryCtaLabel}
       </Link>
@@ -121,15 +110,15 @@ function MobileActions({ locale, onNavigate }: { locale: Locale; onNavigate: () 
 
 function SharedHeader({ locale }: { locale: Locale }) {
   const copy = getV0SiteCopy(locale).navigation;
-  const pathname = usePathname() || "/";
-  const currentBasePath = stripLocalePrefix(pathname);
-  const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const auth = useOptionalAuth();
   const resolvedUser = auth && !auth.loading ? auth.user : null;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopToolsOpen, setDesktopToolsOpen] = useState(false);
+  const [desktopResourcesOpen, setDesktopResourcesOpen] = useState(false);
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
+  const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false);
   const desktopToolsRef = useRef<HTMLDivElement | null>(null);
+  const desktopResourcesRef = useRef<HTMLDivElement | null>(null);
 
   const links = useMemo(() => copy.links.map((link) => ({ ...link, href: localizePath(locale, link.href) })), [copy.links, locale]);
   const toolMenuItems = useMemo(
@@ -145,20 +134,43 @@ function SharedHeader({ locale }: { locale: Locale }) {
       }),
     [locale],
   );
-  const imageToolsLink = copy.links.find((item) => item.href === "/#image-tools");
-  const imageToolsLabel = imageToolsLink?.label ?? localeFallbackCopy[locale].imageToolsLabel;
+  const resourcesMenuItems = useMemo(
+    () =>
+      (copy.resourcesMenu.links.length > 0
+        ? copy.resourcesMenu.links
+        : [
+            { label: localeFallbackCopy[locale].faqLabel, href: "/faq" },
+            { label: localeFallbackCopy[locale].blogsLabel, href: "/blogs" },
+          ]).map((link) => ({
+        ...link,
+        href: localizePath(locale, link.href),
+      })),
+    [copy.resourcesMenu.links, locale],
+  );
+  const toolsLink = copy.links.find((item) => item.href === "/#image-tools");
+  const resourcesLink = copy.links.find((item) => item.href === "/#resources");
+  const toolsLabel = toolsLink?.label ?? localeFallbackCopy[locale].toolsLabel;
+  const resourcesLabel = resourcesLink?.label ?? copy.resourcesMenu.label ?? localeFallbackCopy[locale].resourcesLabel;
   const localizedImageToolsHref = localizePath(locale, "/#image-tools");
-  const toolsTriggerActive = currentBasePath === "/" || currentBasePath === "/tools" || currentBasePath.startsWith("/tools/");
+  const localizedResourcesHref = localizePath(locale, "/#resources");
 
   useEffect(() => {
     const handlePointerDown = (event: PointerEvent) => {
-      if (!desktopToolsRef.current?.contains(event.target as Node)) {
+      const targetNode = event.target as Node;
+      const clickedInsideToolsMenu = desktopToolsRef.current?.contains(targetNode) ?? false;
+      const clickedInsideResourcesMenu = desktopResourcesRef.current?.contains(targetNode) ?? false;
+
+      if (!clickedInsideToolsMenu) {
         setDesktopToolsOpen(false);
+      }
+      if (!clickedInsideResourcesMenu) {
+        setDesktopResourcesOpen(false);
       }
     };
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setDesktopToolsOpen(false);
+        setDesktopResourcesOpen(false);
       }
     };
     window.addEventListener("pointerdown", handlePointerDown);
@@ -179,94 +191,152 @@ function SharedHeader({ locale }: { locale: Locale }) {
       <div className="mx-auto w-full max-w-6xl">
         <nav
           aria-label={copy.ariaLabel}
-          className="relative flex items-center justify-between rounded-full border border-[color:var(--v0-nav-border)] bg-[var(--v0-nav-bg)] px-5 py-3.5 shadow-[var(--v0-shadow)] backdrop-blur-xl lg:px-6"
+          className="relative flex items-center justify-between rounded-full border border-[color:var(--v0-nav-border)] bg-[var(--v0-nav-bg)] px-4 py-2.5 shadow-[var(--v0-shadow)] backdrop-blur-xl lg:px-5"
         >
           <Link href={localizePath(locale, "/")} className="flex items-center gap-3">
             <BrandMark />
             <div className="hidden sm:block">
-              <p className="text-sm font-semibold text-white">{copy.brandName}</p>
-              <p className="mt-1 text-xs text-zinc-500">{copy.brandTagline}</p>
+              <p className="text-sm font-semibold text-[color:var(--v0-text)]">{copy.brandName}</p>
+              <p className="mt-1 text-xs text-[color:var(--v0-text-3)]">{copy.brandTagline}</p>
             </div>
           </Link>
 
-          <div className="hidden items-center gap-1.5 md:flex">
-            <div
-              ref={desktopToolsRef}
-              className="relative"
-              onMouseEnter={() => setDesktopToolsOpen(true)}
-              onMouseLeave={() => setDesktopToolsOpen(false)}
-            >
-              <button
-                type="button"
-                onClick={() => setDesktopToolsOpen((value) => !value)}
-                className="relative inline-flex h-10 items-center gap-1 rounded-full px-4 text-sm text-zinc-300 transition-colors hover:text-white"
-                aria-expanded={desktopToolsOpen}
-                aria-haspopup="menu"
-              >
-                {hydrated && toolsTriggerActive ? (
-                  <motion.span
-                    layoutId="v0-navbar-active"
-                    className="absolute inset-0 rounded-full border border-zinc-700/70 bg-zinc-800/80"
-                    transition={{ type: "spring", stiffness: 500, damping: 32 }}
-                  />
-                ) : null}
-                <span className="relative z-10">{imageToolsLabel}</span>
-                <ChevronDown className={["relative z-10 h-4 w-4 transition", desktopToolsOpen ? "rotate-180" : ""].join(" ")} />
-              </button>
-
-              <AnimatePresence>
-                {desktopToolsOpen ? (
-                  <motion.div
-                    initial={{ opacity: 0, y: -8, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute left-0 top-[calc(100%+10px)] z-50 w-[280px] rounded-2xl border border-zinc-700 bg-zinc-950/96 p-2 shadow-[0_24px_70px_-32px_rgba(0,0,0,0.7)] backdrop-blur-xl"
-                    role="menu"
-                    aria-label={imageToolsLabel}
+          <div className="hidden items-center gap-1 md:flex">
+            {links.map((item) => {
+              if (item.href === localizedImageToolsHref) {
+                return (
+                  <div
+                    key={item.href}
+                    ref={desktopToolsRef}
+                    className="relative"
+                    onMouseEnter={() => {
+                      setDesktopToolsOpen(true);
+                      setDesktopResourcesOpen(false);
+                    }}
+                    onMouseLeave={() => setDesktopToolsOpen(false)}
                   >
-                    {toolMenuItems.map((item) => (
-                      <Link
-                        key={item.slug}
-                        href={item.href}
-                        onClick={() => setDesktopToolsOpen(false)}
-                        className="block rounded-xl px-3 py-2.5 transition hover:bg-zinc-900"
-                        role="menuitem"
-                      >
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">{item.eyebrow}</p>
-                        <p className="mt-1 text-sm font-semibold text-zinc-200">{item.title}</p>
-                      </Link>
-                    ))}
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
-            </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDesktopToolsOpen((value) => {
+                          const nextValue = !value;
+                          if (nextValue) {
+                            setDesktopResourcesOpen(false);
+                          }
+                          return nextValue;
+                        })
+                      }
+                      className="relative inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-sm text-[color:var(--v0-text-2)] transition-colors hover:text-[color:var(--v0-text)]"
+                      aria-expanded={desktopToolsOpen}
+                      aria-haspopup="menu"
+                    >
+                      <span className="relative z-10">{toolsLabel}</span>
+                      <ChevronDown className={["relative z-10 h-4 w-4 transition", desktopToolsOpen ? "rotate-180" : ""].join(" ")} />
+                    </button>
 
-            {links.map((item, index) => {
-              if (copy.links[index]?.href === "/#image-tools") {
-                return null;
+                    <AnimatePresence>
+                      {desktopToolsOpen ? (
+                        <motion.div
+                          initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                          className="absolute left-0 top-[calc(100%+10px)] z-50 w-[280px] rounded-2xl border border-[color:var(--v0-border-strong)] bg-[color:var(--v0-panel-strong)] p-2 shadow-[var(--v0-shadow)] backdrop-blur-xl"
+                          role="menu"
+                          aria-label={toolsLabel}
+                        >
+                          {toolMenuItems.map((toolItem) => (
+                            <Link
+                              key={toolItem.slug}
+                              href={toolItem.href}
+                              onClick={() => setDesktopToolsOpen(false)}
+                              className="block rounded-xl px-3 py-2.5 transition hover:bg-[color:var(--v0-panel-muted)]"
+                              role="menuitem"
+                            >
+                              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[color:var(--v0-text-3)]">{toolItem.eyebrow}</p>
+                              <p className="mt-1 text-sm font-semibold text-[color:var(--v0-text)]">{toolItem.title}</p>
+                            </Link>
+                          ))}
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
+                  </div>
+                );
               }
-              const active = hydrated && isLinkActive(currentBasePath, copy.links[index]?.href ?? item.href);
+
+              if (item.href === localizedResourcesHref) {
+                return (
+                  <div
+                    key={item.href}
+                    ref={desktopResourcesRef}
+                    className="relative"
+                    onMouseEnter={() => {
+                      setDesktopResourcesOpen(true);
+                      setDesktopToolsOpen(false);
+                    }}
+                    onMouseLeave={() => setDesktopResourcesOpen(false)}
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDesktopResourcesOpen((value) => {
+                          const nextValue = !value;
+                          if (nextValue) {
+                            setDesktopToolsOpen(false);
+                          }
+                          return nextValue;
+                        })
+                      }
+                      className="relative inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-sm text-[color:var(--v0-text-2)] transition-colors hover:text-[color:var(--v0-text)]"
+                      aria-expanded={desktopResourcesOpen}
+                      aria-haspopup="menu"
+                    >
+                      <span className="relative z-10">{resourcesLabel}</span>
+                      <ChevronDown className={["relative z-10 h-4 w-4 transition", desktopResourcesOpen ? "rotate-180" : ""].join(" ")} />
+                    </button>
+
+                    <AnimatePresence>
+                      {desktopResourcesOpen ? (
+                        <motion.div
+                          initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                          className="absolute left-0 top-[calc(100%+10px)] z-50 w-[220px] rounded-2xl border border-[color:var(--v0-border-strong)] bg-[color:var(--v0-panel-strong)] p-2 shadow-[var(--v0-shadow)] backdrop-blur-xl"
+                          role="menu"
+                          aria-label={resourcesLabel}
+                        >
+                          {resourcesMenuItems.map((resourceItem) => (
+                            <Link
+                              key={resourceItem.href}
+                              href={resourceItem.href}
+                              onClick={() => setDesktopResourcesOpen(false)}
+                              className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[color:var(--v0-text-2)] transition hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)]"
+                              role="menuitem"
+                            >
+                              {resourceItem.label}
+                            </Link>
+                          ))}
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
+                  </div>
+                );
+              }
+
               return (
                 <Link
-                  key={item.label}
+                  key={item.href}
                   href={item.href}
-                  className="relative inline-flex h-10 items-center rounded-full px-4 text-sm text-zinc-300 transition-colors hover:text-white"
+                  className="relative inline-flex h-9 items-center rounded-full px-3.5 text-sm text-[color:var(--v0-text-2)] transition-colors hover:text-[color:var(--v0-text)]"
                 >
-                  {active ? (
-                    <motion.span
-                      layoutId="v0-navbar-active"
-                      className="absolute inset-0 rounded-full border border-zinc-700/70 bg-zinc-800/80"
-                      transition={{ type: "spring", stiffness: 500, damping: 32 }}
-                    />
-                  ) : null}
                   <span className="relative z-10">{item.label}</span>
                 </Link>
               );
             })}
           </div>
 
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-1.5 md:flex">
             <ThemeToggle locale={locale} compact />
             <LocaleSwitcher locale={locale} label={copy.languageLabel} compact />
             {resolvedUser ? (
@@ -282,7 +352,7 @@ function SharedHeader({ locale }: { locale: Locale }) {
 
           <button
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-full border border-zinc-800 bg-zinc-900/80 text-zinc-300 md:hidden"
+            className="grid h-10 w-10 place-items-center rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] text-[color:var(--v0-text-2)] md:hidden"
             aria-expanded={mobileMenuOpen}
             aria-label={copy.ariaLabel}
             onClick={() => setMobileMenuOpen((value) => !value)}
@@ -296,63 +366,119 @@ function SharedHeader({ locale }: { locale: Locale }) {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="mt-3 rounded-[28px] border border-zinc-800 bg-zinc-900/90 p-4 shadow-[0_24px_80px_-40px_rgba(0,0,0,0.72)] backdrop-blur-md md:hidden"
+            className="mt-3 rounded-[28px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-strong)] p-4 shadow-[var(--v0-shadow)] backdrop-blur-md md:hidden"
           >
             <div className="grid gap-2">
               <ThemeToggle locale={locale} compact />
               <LocaleSwitcher locale={locale} label={copy.languageLabel} compact onNavigate={() => setMobileMenuOpen(false)} />
 
-              <button
-                type="button"
-                onClick={() => setMobileToolsOpen((value) => !value)}
-                className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-900/60 px-4 py-3 text-sm font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white"
-                aria-expanded={mobileToolsOpen}
-              >
-                <span>{imageToolsLabel}</span>
-                <ChevronDown className={["h-4 w-4 transition", mobileToolsOpen ? "rotate-180" : ""].join(" ")} />
-              </button>
+              {links.map((item) => {
+                if (item.href === localizedImageToolsHref) {
+                  return (
+                    <div key={item.href} className="grid gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileToolsOpen((value) => !value);
+                          setMobileResourcesOpen(false);
+                        }}
+                        className="flex items-center justify-between rounded-2xl border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] px-4 py-3 text-sm font-medium text-[color:var(--v0-text-2)] transition hover:border-[color:var(--v0-border-strong)] hover:text-[color:var(--v0-text)]"
+                        aria-expanded={mobileToolsOpen}
+                      >
+                        <span>{toolsLabel}</span>
+                        <ChevronDown className={["h-4 w-4 transition", mobileToolsOpen ? "rotate-180" : ""].join(" ")} />
+                      </button>
 
-              <AnimatePresence initial={false}>
-                {mobileToolsOpen ? (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/50"
-                  >
-                    <div className="grid gap-1 p-2">
-                      {toolMenuItems.map((item) => (
-                        <Link
-                          key={item.slug}
-                          href={item.href}
-                          onClick={() => {
-                            setMobileMenuOpen(false);
-                            setMobileToolsOpen(false);
-                          }}
-                          className="rounded-xl px-3 py-2.5 text-sm text-zinc-300 transition hover:bg-zinc-900 hover:text-white"
-                        >
-                          <p className="text-[11px] uppercase tracking-[0.16em] text-zinc-500">{item.eyebrow}</p>
-                          <p className="mt-1 font-medium">{item.title}</p>
-                        </Link>
-                      ))}
+                      <AnimatePresence initial={false}>
+                        {mobileToolsOpen ? (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                            className="overflow-hidden rounded-2xl border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)]"
+                          >
+                            <div className="grid gap-1 p-2">
+                              {toolMenuItems.map((toolItem) => (
+                                <Link
+                                  key={toolItem.slug}
+                                  href={toolItem.href}
+                                  onClick={() => {
+                                    setMobileMenuOpen(false);
+                                    setMobileToolsOpen(false);
+                                  }}
+                                  className="rounded-xl px-3 py-2.5 text-sm text-[color:var(--v0-text-2)] transition hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)]"
+                                >
+                                  <p className="text-[11px] uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{toolItem.eyebrow}</p>
+                                  <p className="mt-1 font-medium">{toolItem.title}</p>
+                                </Link>
+                              ))}
+                            </div>
+                          </motion.div>
+                        ) : null}
+                      </AnimatePresence>
                     </div>
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
+                  );
+                }
 
-              {links.map((item) => (
-                item.href === localizedImageToolsHref ? null : (
+                if (item.href === localizedResourcesHref) {
+                  return (
+                    <div key={item.href} className="grid gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileResourcesOpen((value) => !value);
+                          setMobileToolsOpen(false);
+                        }}
+                        className="flex items-center justify-between rounded-2xl border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] px-4 py-3 text-sm font-medium text-[color:var(--v0-text-2)] transition hover:border-[color:var(--v0-border-strong)] hover:text-[color:var(--v0-text)]"
+                        aria-expanded={mobileResourcesOpen}
+                      >
+                        <span>{resourcesLabel}</span>
+                        <ChevronDown className={["h-4 w-4 transition", mobileResourcesOpen ? "rotate-180" : ""].join(" ")} />
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {mobileResourcesOpen ? (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                            className="overflow-hidden rounded-2xl border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)]"
+                          >
+                            <div className="grid gap-1 p-2">
+                              {resourcesMenuItems.map((resourceItem) => (
+                                <Link
+                                  key={resourceItem.href}
+                                  href={resourceItem.href}
+                                  onClick={() => {
+                                    setMobileMenuOpen(false);
+                                    setMobileResourcesOpen(false);
+                                  }}
+                                  className="rounded-xl px-3 py-2.5 text-sm font-medium text-[color:var(--v0-text-2)] transition hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)]"
+                                >
+                                  {resourceItem.label}
+                                </Link>
+                              ))}
+                            </div>
+                          </motion.div>
+                        ) : null}
+                      </AnimatePresence>
+                    </div>
+                  );
+                }
+
+                return (
                   <Link
-                    key={item.label}
+                    key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="rounded-2xl border border-zinc-800 bg-zinc-900/60 px-4 py-3 text-sm font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white"
+                    className="rounded-2xl border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] px-4 py-3 text-sm font-medium text-[color:var(--v0-text-2)] transition hover:border-[color:var(--v0-border-strong)] hover:text-[color:var(--v0-text)]"
                   >
                     {item.label}
                   </Link>
-                )
-              ))}
+                );
+              })}
             </div>
             <MobileActions locale={locale} onNavigate={() => setMobileMenuOpen(false)} />
           </motion.div>

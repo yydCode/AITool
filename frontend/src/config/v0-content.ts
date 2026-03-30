@@ -79,6 +79,10 @@ export interface V0SiteCopy {
     brandName: string;
     brandTagline: string;
     links: LocaleLink[];
+    resourcesMenu: {
+      label: string;
+      links: LocaleLink[];
+    };
     loginLabel: string;
     primaryCta: LocaleLink;
     workspaceLabel: string;
@@ -168,10 +172,19 @@ const en: V0SiteCopy = {
     brandName: "AITOOL Studio",
     brandTagline: "V0 Image Lab",
     links: [
-      { label: "Image Tools", href: "/#image-tools" },
+      { label: "Home", href: "/" },
+      { label: "Features", href: "/#features" },
+      { label: "Tools", href: "/#image-tools" },
       { label: "Pricing", href: "/pricing" },
-      { label: "Workspace", href: "/tools" },
+      { label: "Resources", href: "/#resources" },
     ],
+    resourcesMenu: {
+      label: "Resources",
+      links: [
+        { label: "FAQ", href: "/faq" },
+        { label: "Blogs", href: "/blogs" },
+      ],
+    },
     loginLabel: "Log in",
     primaryCta: { label: "Start free", href: "/tools" },
     workspaceLabel: "Open workspace",
@@ -630,10 +643,19 @@ const zhCN: V0SiteCopy = {
     brandName: "AITOOL Studio",
     brandTagline: "V0 图片工作流",
     links: [
-      { label: "图片工具", href: "/#image-tools" },
+      { label: "首页", href: "/" },
+      { label: "功能", href: "/#features" },
+      { label: "工具", href: "/#image-tools" },
       { label: "价格", href: "/pricing" },
-      { label: "工作台", href: "/tools" },
+      { label: "资源", href: "/#resources" },
     ],
+    resourcesMenu: {
+      label: "资源",
+      links: [
+        { label: "FAQ", href: "/faq" },
+        { label: "Blogs", href: "/blogs" },
+      ],
+    },
     loginLabel: "登录",
     primaryCta: { label: "免费开始", href: "/tools" },
     workspaceLabel: "打开工作台",

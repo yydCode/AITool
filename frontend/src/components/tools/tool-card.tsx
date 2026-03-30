@@ -30,9 +30,9 @@ export function ToolCard({ locale, tool, activeLabel, inactiveLabel }: ToolCardP
     <article
       data-testid="tool-card"
       data-tool-slug={tool.slug}
-      className="group overflow-hidden rounded-[30px] border border-white/10 bg-[rgba(255,255,255,0.04)] p-4 shadow-[0_28px_90px_-56px_rgba(0,0,0,0.58)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-white/16 hover:bg-[rgba(255,255,255,0.06)] lg:p-5"
+      className="group overflow-hidden rounded-[30px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] p-4 shadow-[var(--v0-shadow)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-[color:var(--v0-border-strong)] hover:bg-[color:var(--v0-panel-strong)] lg:p-5"
     >
-      <div className="relative overflow-hidden rounded-[26px] border border-white/10 bg-[rgba(5,8,13,0.76)]">
+      <div className="relative overflow-hidden rounded-[26px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)]">
         <div className="relative aspect-[1.08/0.96] overflow-hidden">
           <Image
             src={media.primary.src}
@@ -44,19 +44,19 @@ export function ToolCard({ locale, tool, activeLabel, inactiveLabel }: ToolCardP
           />
           <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,11,0.02)_0%,rgba(5,7,11,0.18)_42%,rgba(5,7,11,0.88)_100%)]" />
           <div className="absolute left-4 right-4 top-4 flex items-center justify-between gap-3">
-            <span className="rounded-full border border-white/10 bg-black/28 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-white/82">
+            <span className="rounded-full border border-white/10 bg-black/28 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-[rgba(255,255,255,0.84)]">
               {tool.eyebrow}
             </span>
-            <span className="rounded-full border border-white/10 bg-black/28 px-3 py-1 text-[11px] font-semibold text-white/70">
+            <span className="rounded-full border border-white/10 bg-black/28 px-3 py-1 text-[11px] font-semibold text-[rgba(255,255,255,0.72)]">
               {tool.isActive ? activeLabel : inactiveLabel}
             </span>
           </div>
           <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
             <div>
-              <p className="text-2xl font-semibold leading-[1.04] tracking-[-0.045em] text-white">{tool.title}</p>
-              <p className="mt-2 max-w-[26rem] text-sm leading-7 text-white/62">{tool.description}</p>
+              <p className="text-2xl font-semibold leading-[1.04] tracking-[-0.045em] text-[rgb(255,255,255)]">{tool.title}</p>
+              <p className="mt-2 max-w-[26rem] text-sm leading-7 text-[rgba(255,255,255,0.64)]">{tool.description}</p>
             </div>
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-white/10 bg-white/10 text-white/86 backdrop-blur-md">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-white/10 bg-white/10 text-[rgba(255,255,255,0.88)] backdrop-blur-md">
               <Icon className="h-5 w-5" />
             </span>
           </div>
@@ -65,14 +65,17 @@ export function ToolCard({ locale, tool, activeLabel, inactiveLabel }: ToolCardP
 
       <div className="mt-4 flex flex-wrap gap-2">
         {tool.tags.slice(0, 3).map((tag) => (
-          <span key={tag} className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/72">
+          <span
+            key={tag}
+            className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] px-3 py-1.5 text-xs font-semibold text-[color:var(--v0-text-2)]"
+          >
             {tag}
           </span>
         ))}
       </div>
 
       <div className="mt-5 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-white/34">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">
           <span>{stageCopy.overlayLabel}</span>
         </div>
         <Link href={localizePath(locale, `/tools/${tool.slug}`)} className="v0-btn v0-btn-secondary">

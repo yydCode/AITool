@@ -28,7 +28,7 @@ function FooterLink({
   external?: boolean;
   className?: string;
 }) {
-  const classes = className ?? "text-base text-zinc-500 transition hover:text-white";
+  const classes = className ?? "text-base text-[color:var(--v0-text-3)] transition hover:text-[color:var(--v0-text)]";
 
   if (!href) {
     return <span className={classes}>{label}</span>;
@@ -67,16 +67,16 @@ function SharedFooter({ locale }: { locale: Locale }) {
           <div className="max-w-[300px] space-y-5">
             <div className="flex items-center gap-3">
               <BrandMark className="h-12 w-12 rounded-full text-xl" />
-              <p className="text-2xl font-semibold tracking-[-0.04em] text-white">{nav.brandName}</p>
+              <p className="text-2xl font-semibold tracking-[-0.04em] text-[color:var(--v0-text)]">{nav.brandName}</p>
             </div>
-            <p className="text-base leading-8 text-zinc-400/90">
+            <p className="text-base leading-8 text-[color:var(--v0-text-2)]">
               {footer.description}
             </p>
           </div>
 
           {footer.columns.map((column) => (
             <div key={column.title} className="space-y-4">
-              <p className="text-lg font-semibold tracking-[-0.03em] text-white">{column.title}</p>
+              <p className="text-lg font-semibold tracking-[-0.03em] text-[color:var(--v0-text)]">{column.title}</p>
               <div className="grid gap-3.5">
                 {column.links.map((link) => (
                   <FooterLink
@@ -85,7 +85,7 @@ function SharedFooter({ locale }: { locale: Locale }) {
                     href={link.href}
                     external={link.external}
                     label={link.label}
-                    className="text-[15px] text-zinc-500 transition hover:text-zinc-200"
+                    className="text-[15px] text-[color:var(--v0-text-3)] transition hover:text-[color:var(--v0-text)]"
                   />
                 ))}
               </div>
@@ -93,9 +93,9 @@ function SharedFooter({ locale }: { locale: Locale }) {
           ))}
         </div>
 
-        <div className="mt-9 h-px bg-[linear-gradient(90deg,rgba(255,255,255,0.12),rgba(255,255,255,0.06),rgba(255,255,255,0.12))]" />
+        <div className="mt-9 h-px bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--v0-border-strong)_70%,transparent),transparent)]" />
 
-        <div className="mt-6 flex flex-col gap-4 text-sm text-zinc-500 md:flex-row md:items-center md:justify-between">
+        <div className="mt-6 flex flex-col gap-4 text-sm text-[color:var(--v0-text-3)] md:flex-row md:items-center md:justify-between">
           <p>{footer.copyright}</p>
           <div className="flex flex-wrap items-center gap-6">
             {footer.socialLinks.map((link) => (
@@ -105,7 +105,7 @@ function SharedFooter({ locale }: { locale: Locale }) {
                 href={link.href}
                 external={link.external}
                 label={link.label}
-                className="text-[15px] text-zinc-500 transition hover:text-zinc-200"
+                className="text-[15px] text-[color:var(--v0-text-3)] transition hover:text-[color:var(--v0-text)]"
               />
             ))}
           </div>

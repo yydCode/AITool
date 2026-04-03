@@ -22,7 +22,7 @@ export function Marquee({ className, reverse = false, pauseOnHover = false, chil
   return (
     <div
       {...props}
-      className={cn("group flex overflow-hidden [--duration:40s] [--gap:1rem]", className)}
+      className={cn("group flex w-full min-w-0 gap-[var(--gap)] overflow-hidden [--duration:40s] [--gap:1rem]", className)}
     >
       <div
         className={cn(
@@ -54,4 +54,3 @@ export function Marquee({ className, reverse = false, pauseOnHover = false, chil
     </div>
   );
 }
-

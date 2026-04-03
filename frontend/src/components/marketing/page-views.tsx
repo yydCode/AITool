@@ -458,7 +458,7 @@ function SectionHeading({ eyebrow, title, description, center = false }: { eyebr
       <h2 className="text-pretty text-4xl font-semibold leading-[0.94] tracking-[-0.065em] text-white sm:text-[3.5rem]" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
         {title}
       </h2>
-      <p className="max-w-[760px] text-base leading-8 text-zinc-400">{description}</p>
+      <p className={center ? "mx-auto max-w-[760px] text-base leading-8 text-zinc-400" : "max-w-[760px] text-base leading-8 text-zinc-400"}>{description}</p>
     </div>
   );
 }
@@ -724,7 +724,7 @@ export async function HomePageView({ locale }: { locale: Locale }) {
         </section>
 
         <section id="features" className="v0-section pt-2">
-          <div className="mx-auto grid w-full max-w-6xl gap-6">
+          <div className="mx-auto grid w-full min-w-0 max-w-6xl gap-6 [&>*]:min-w-0">
             <Reveal>
               <SectionHeading eyebrow="Feature grid" title={siteCopy.home.bentoTitle} description={siteCopy.home.bentoDescription} center />
             </Reveal>

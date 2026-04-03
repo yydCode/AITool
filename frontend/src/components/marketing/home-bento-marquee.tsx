@@ -53,8 +53,8 @@ function BentoMarqueeCard({ card }: { card: V0BentoCard }) {
  */
 export function HomeBentoMarquee({ cards }: { cards: V0BentoCard[] }) {
   return (
-    <div className="relative overflow-hidden">
-      <Marquee pauseOnHover className="[--duration:36s] [--gap:1rem] py-1">
+    <div className="relative w-full min-w-0 overflow-hidden">
+      <Marquee pauseOnHover className="[--duration:38s] [--gap:1.25rem] py-1 md:[--gap:1.75rem]">
         {cards.map((card) => (
           <BentoMarqueeCard key={card.id} card={card} />
         ))}
@@ -65,4 +65,3 @@ export function HomeBentoMarquee({ cards }: { cards: V0BentoCard[] }) {
     </div>
   );
 }
-

@@ -204,6 +204,32 @@ input:disabled,
   cursor: not-allowed;
 }
 
+/**
+ * 顶栏游客态登录/注册按钮颜色兜底。
+ *
+ * 背景：
+ * - 顶栏按钮使用主题变量配色，同时页面存在浅色主题下的全局文本覆盖规则（含 !important）。
+ * - 在某些组合场景里，注册按钮文字会被错误继承为浅色，导致“白底白字”可读性问题。
+ *
+ * 方案：
+ * 1. 为登录/注册按钮增加专用类，使用 !important 锁定最终文字色。
+ * 2. 同步设置 `-webkit-text-fill-color`，规避 WebKit 系浏览器在个别场景下的文本填充差异。
+ */
+.v0-header-auth-login {
+  color: var(--v0-text-2) !important;
+  -webkit-text-fill-color: var(--v0-text-2);
+}
+
+.v0-header-auth-login:hover {
+  color: var(--v0-text) !important;
+  -webkit-text-fill-color: var(--v0-text);
+}
+
+.v0-header-auth-register {
+  color: var(--v0-accent-dark) !important;
+  -webkit-text-fill-color: var(--v0-accent-dark);
+}
+
 textarea {
   resize: vertical;
 }
@@ -611,17 +637,24 @@ html[data-theme="light"] .shadow-\[0_26px_90px_-44px_rgba\(0\,0\,0\,0\.76\)\] {
   animation: pulse-glow 2s ease-in-out infinite;
 }
 
+/**
+ * MagicUI Marquee 动画基线。
+ *
+ * 设计说明：
+ * 1. 平移距离使用 `-100% - gap`，配合双轨道复制内容实现无缝循环。
+ * 2. `--duration` / `--gap` 允许业务组件按场景微调速度与间距，不需要新增全局类。
+ */
 @keyframes marquee {
   0% {
     transform: translateX(0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translateX(calc(-100% - var(--gap, 1rem)));
   }
 }
 
 .animate-marquee {
-  animation: marquee 30s linear infinite;
+  animation: marquee var(--duration, 30s) linear infinite;
 }
 
 @keyframes draw-line {

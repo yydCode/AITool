@@ -2,14 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowRight, CheckCircle2, Eraser, ImageIcon, ImageUp, Layers3, ScissorsSquare, Sparkles } from "lucide-react";
+import { ArrowRight, Eraser, ImageUp, Layers3, ScissorsSquare, Sparkles } from "lucide-react";
 
 import { AuthForm } from "@/components/auth/auth-form";
 import { LandingShell } from "@/components/layout/landing-shell";
 import { WorkbenchShell } from "@/components/layout/workbench-shell";
 import { getLocaleMessages, getToolMarketingEntry } from "@/config/marketing";
 import { getToolStageCopy, getToolStageMedia, v0Gallery } from "@/config/tool-media";
-import { getV0SiteCopy, getV0ToolCopy, type V0BentoCard, type V0ExampleCard, type V0ToolCardCopy } from "@/config/v0-content";
+import { getV0SiteCopy, getV0ToolCopy, type V0ExampleCard, type V0ToolCardCopy } from "@/config/v0-content";
 import { localizePath } from "@/lib/i18n";
 import { filterPublicImageTools, PUBLIC_IMAGE_TOOL_SLUGS } from "@/lib/public-tools";
 import { absoluteUrl } from "@/lib/seo";
@@ -23,6 +23,7 @@ import { Reveal } from "./reveal";
 import { SmoothScroll } from "./smooth-scroll";
 import { HomeHeroShowcase } from "./home-hero-showcase";
 import { AlternatingStorySection, type AlternatingStoryItem } from "./alternating-story-section";
+import { HomeBentoMarquee } from "./home-bento-marquee";
 import { ToolExecutionPanel } from "../tools/tool-execution-panel";
 
 const iconMap = {
@@ -31,11 +32,6 @@ const iconMap = {
   "magic-eraser": Eraser,
   "change-background": Layers3,
   "watermark-remover": Sparkles,
-  "cleanup-suite": ScissorsSquare,
-  "detail-recovery": ImageUp,
-  "scene-restage": Layers3,
-  "single-workbench": Sparkles,
-  "seo-surface": ImageIcon,
 } satisfies Record<string, typeof Sparkles>;
 
 const marketingLocaleCopy: Record<
@@ -467,33 +463,6 @@ function SectionHeading({ eyebrow, title, description, center = false }: { eyebr
   );
 }
 
-function BentoCard({ card }: { card: V0BentoCard }) {
-  const Icon = iconMap[card.id as keyof typeof iconMap] ?? Sparkles;
-  const wide = card.id === "cleanup-suite" || card.id === "single-workbench";
-
-  return (
-    <article className={`group relative rounded-[30px] border border-zinc-800 bg-zinc-900/70 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-zinc-700 ${wide ? "md:col-span-2" : ""}`}>
-      <div className="mb-8 flex items-start justify-between gap-5">
-        <div>
-          <div className="mb-4 grid h-11 w-11 place-items-center rounded-2xl bg-cyan-500/10 text-cyan-300">
-            <Icon className="h-5 w-5" strokeWidth={1.6} />
-          </div>
-          <p className="v0-eyebrow">{card.eyebrow}</p>
-          <h3 className="mt-4 max-w-[540px] text-2xl font-semibold leading-[1.03] tracking-[-0.05em] text-white">{card.title}</h3>
-          <p className="mt-3 max-w-[600px] text-sm leading-7 text-zinc-400">{card.description}</p>
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {card.points.map((point) => (
-          <span key={point} className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-300">
-            {point}
-          </span>
-        ))}
-      </div>
-    </article>
-  );
-}
-
 function ExampleCard({ item, imageIndex }: { item: V0ExampleCard; imageIndex: number }) {
   const image = v0Gallery[(imageIndex + 1) % v0Gallery.length] ?? v0Gallery[0];
 
@@ -639,34 +608,6 @@ function WorkspaceHeroStage({ locale }: { locale: Locale }) {
   );
 }
 
-function AuthPreviewPanel({ locale, mode }: { locale: Locale; mode: "login" | "register" }) {
-  const copy = getV0SiteCopy(locale).auth[mode];
-  const visual = mode === "login" ? v0Gallery[2] : v0Gallery[4];
-
-  return (
-    <div className="v0-gradient-border rounded-[36px] border border-zinc-800 bg-zinc-900/70 p-4 shadow-[0_40px_120px_-70px_rgba(0,0,0,0.72)] backdrop-blur-2xl lg:p-5">
-      <StageImage src={visual.src} alt={visual.alt} className="aspect-[1.28/1] rounded-[28px]" imageClassName="scale-[1.03]" />
-      <div className="mt-5 px-2 pb-2">
-        <p className="v0-eyebrow">{copy.badge}</p>
-        <h2 className="mt-4 max-w-[560px] text-pretty text-4xl font-semibold leading-[0.98] tracking-[-0.055em] text-white sm:text-[3rem]" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
-          {copy.title}
-        </h2>
-        <p className="mt-4 max-w-[620px] text-base leading-8 text-zinc-400">{copy.description}</p>
-        <div className="mt-8 grid gap-4">
-          {copy.bullets.map((item) => (
-            <div key={item} className="flex items-start gap-3 rounded-[22px] border border-zinc-800 bg-zinc-900/80 px-4 py-4">
-              <span className="mt-0.5 grid h-6 w-6 place-items-center rounded-full border border-zinc-800 bg-zinc-900 text-white">
-                <CheckCircle2 className="h-4 w-4" />
-              </span>
-              <p className="text-sm leading-7 text-zinc-300">{item}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function buildToolCards(locale: Locale, tools: ToolSummary[]): Array<V0ToolCardCopy & { isActive: boolean }> {
   const filtered = filterPublicImageTools(tools);
 
@@ -787,13 +728,9 @@ export async function HomePageView({ locale }: { locale: Locale }) {
             <Reveal>
               <SectionHeading eyebrow="Feature grid" title={siteCopy.home.bentoTitle} description={siteCopy.home.bentoDescription} center />
             </Reveal>
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {siteCopy.home.bentoCards.map((card) => (
-                <Reveal key={card.id}>
-                  <BentoCard card={card} />
-                </Reveal>
-              ))}
-            </div>
+            <Reveal>
+              <HomeBentoMarquee cards={siteCopy.home.bentoCards} />
+            </Reveal>
           </div>
         </section>
 
@@ -1182,9 +1119,13 @@ export function AuthPageView({ locale, mode }: { locale: Locale; mode: "login" |
   return (
     <LandingShell locale={locale}>
       <section className="v0-section pb-10 pt-10 md:pt-14 lg:pt-18">
-        <div className="mx-auto grid w-full max-w-6xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-          <AuthPreviewPanel locale={locale} mode={mode} />
-
+        {/**
+         * 登录/注册页采用“单卡片居中”布局：
+         * 1. 移除左侧预览区域，只保留右侧真实账户操作面板；
+         * 2. 容器限制为单列最大宽度，保证在大屏上也保持视觉聚焦；
+         * 3. 登录与注册共用同一组件，实现两页一致的结构和交互节奏。
+         */}
+        <div className="mx-auto w-full max-w-[760px]">
           <Reveal eager className="rounded-[36px] border border-zinc-800 bg-zinc-900/80 p-6 shadow-[0_40px_120px_-70px_rgba(0,0,0,0.72)] backdrop-blur-2xl lg:p-8">
             <p className="v0-eyebrow">{authCopy.badge}</p>
             <h1 className="mt-4 text-pretty text-4xl font-semibold leading-[0.98] tracking-[-0.055em] text-white sm:text-[3rem]" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>

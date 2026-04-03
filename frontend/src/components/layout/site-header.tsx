@@ -23,7 +23,7 @@ const localeFallbackCopy: Record<
     resourcesLabel: string;
     faqLabel: string;
     blogsLabel: string;
-    startFreeLabel: string;
+    registerLabel: string;
   }
 > = {
   en: {
@@ -32,7 +32,7 @@ const localeFallbackCopy: Record<
     resourcesLabel: "Resources",
     faqLabel: "FAQ",
     blogsLabel: "Blogs",
-    startFreeLabel: "Start free",
+    registerLabel: "Register",
   },
   "zh-CN": {
     imageToolEyebrow: "图片工具",
@@ -40,7 +40,7 @@ const localeFallbackCopy: Record<
     resourcesLabel: "资源",
     faqLabel: "FAQ",
     blogsLabel: "Blogs",
-    startFreeLabel: "免费开始",
+    registerLabel: "注册",
   },
   fr: {
     imageToolEyebrow: "Outil image",
@@ -48,7 +48,7 @@ const localeFallbackCopy: Record<
     resourcesLabel: "Ressources",
     faqLabel: "FAQ",
     blogsLabel: "Blogs",
-    startFreeLabel: "Commencer gratuitement",
+    registerLabel: "Créer un compte",
   },
   es: {
     imageToolEyebrow: "Herramienta de imagen",
@@ -56,7 +56,7 @@ const localeFallbackCopy: Record<
     resourcesLabel: "Recursos",
     faqLabel: "FAQ",
     blogsLabel: "Blogs",
-    startFreeLabel: "Comenzar gratis",
+    registerLabel: "Registrarse",
   },
 };
 
@@ -72,7 +72,9 @@ function DesktopGuestActions({ locale }: { locale: Locale }) {
   const copy = getV0SiteCopy(locale).navigation;
   const auth = useOptionalAuth();
   const resolvedUser = auth && !auth.loading ? auth.user : null;
-  const primaryCtaLabel = copy.primaryCta.label.trim() || localeFallbackCopy[locale].startFreeLabel;
+  const registerLabel = localeFallbackCopy[locale].registerLabel;
+  const accountBtnBaseClass =
+    "inline-flex h-9 min-w-[76px] items-center justify-center rounded-full border border-[color:var(--v0-border)] px-3 text-sm font-medium transition";
 
   if (resolvedUser) {
     return null;
@@ -82,15 +84,20 @@ function DesktopGuestActions({ locale }: { locale: Locale }) {
     <div className="hidden items-center gap-2 lg:flex">
       <Link
         href={localizePath(locale, "/login")}
-        className="inline-flex h-9 items-center rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] px-3.5 text-sm font-medium text-[color:var(--v0-text-2)] transition hover:border-[color:var(--v0-border-strong)] hover:bg-[color:var(--v0-panel)] hover:text-[color:var(--v0-text)]"
+        className={`${accountBtnBaseClass} v0-header-auth-login bg-[color:var(--v0-panel-muted)] hover:border-[color:var(--v0-border-strong)] hover:bg-[color:var(--v0-panel)]`}
       >
         {copy.loginLabel}
       </Link>
       <Link
-        href={localizePath(locale, copy.primaryCta.href)}
-        className="inline-flex h-9 items-center rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-accent)] px-4.5 text-sm font-semibold text-[color:var(--v0-accent-dark)] shadow-[var(--v0-glow)] transition hover:opacity-90"
+        href={localizePath(locale, "/register")}
+        /**
+         * 游客态右侧第二按钮固定为“注册”，与“登录”形成标准账户入口组合。
+         * 按钮文字直接绑定主题变量 `--v0-accent-dark`，避免被浅色主题的 `.text-white` 全局覆盖规则误伤。
+         * 这样在浅色主题是白字、深色主题是深字，和主色背景保持稳定对比度。
+         */
+        className={`${accountBtnBaseClass} v0-header-auth-register bg-[color:var(--v0-accent)] hover:opacity-90`}
       >
-        {primaryCtaLabel}
+        {registerLabel}
       </Link>
     </div>
   );
@@ -126,8 +133,8 @@ function MobileActions({ locale, onNavigate }: { locale: Locale; onNavigate: () 
       <Link href={localizePath(locale, "/login")} onClick={onNavigate} className="v0-btn v0-btn-ghost justify-center">
         {copy.loginLabel}
       </Link>
-      <Link href={localizePath(locale, copy.primaryCta.href)} onClick={onNavigate} className="v0-btn v0-btn-primary justify-center">
-        {copy.primaryCta.label}
+      <Link href={localizePath(locale, "/register")} onClick={onNavigate} className="v0-btn v0-btn-primary justify-center">
+        {localeFallbackCopy[locale].registerLabel}
       </Link>
     </div>
   );

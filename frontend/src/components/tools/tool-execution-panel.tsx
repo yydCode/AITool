@@ -2,17 +2,17 @@
 
 import Image, { type ImageLoaderProps } from "next/image";
 import { Download, ImagePlus, Sparkles } from "lucide-react";
-import { type ChangeEvent, type FormEvent, useState } from "react";
+import { type ChangeEvent, type FormEvent, type SetStateAction, useEffect, useState } from "react";
 
 import { MagicEraserMaskEditor } from "@/components/tools/magic-eraser-mask-editor";
 import { getLocaleMessages } from "@/config/marketing";
-import { useToolExecution } from "@/hooks/use-tool-execution";
+import { useToolExecution, type ToolExecutionSnapshot } from "@/hooks/use-tool-execution";
 import {
   createEmptyMagicEraserMask,
   createMagicEraserMaskAsset,
   hasMagicEraserMask,
 } from "@/lib/magic-eraser-mask";
-import { getToolWorkspaceCopy } from "@/lib/tool-workspace";
+import { getToolWorkspaceCopy, type ToolWorkspaceCopy } from "@/lib/tool-workspace";
 import type { ToolAssetInput, ToolDetail } from "@/types/contracts";
 import type { MagicEraserMaskDefinition } from "@/types/magic-eraser-mask";
 import type { Locale } from "@/types/marketing";
@@ -21,6 +21,17 @@ interface ToolExecutionPanelProps {
   locale: Locale;
   tool: ToolDetail;
   categoryValue?: string;
+  inputAsset?: ToolAssetInput | null;
+  onInputAssetChange?: (asset: ToolAssetInput | null) => void;
+  prompt?: string;
+  onPromptChange?: (value: string) => void;
+  optionValue?: string;
+  onOptionChange?: (value: string) => void;
+  magicEraserMask?: MagicEraserMaskDefinition;
+  onMaskChange?: (mask: MagicEraserMaskDefinition) => void;
+  initialExecutionState?: ToolExecutionSnapshot | null;
+  onOutputReady?: (state: ToolExecutionSnapshot) => void;
+  onExecutionStateChange?: (state: ToolExecutionSnapshot) => void;
 }
 
 const toolExecutionLocaleCopy: Record<
@@ -166,14 +177,22 @@ function AssetCard({
 
   return (
     <div className={[
-      "overflow-hidden rounded-[24px] border",
+      "group overflow-hidden rounded-[28px] border transition-all duration-300",
       muted
-        ? "border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)]"
-        : "border-[color:var(--v0-border-strong)] bg-[color:var(--v0-panel)]",
+        ? "border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] hover:border-[color:var(--v0-border-strong)]"
+        : "border-[color:var(--v0-border-strong)] bg-[color:var(--v0-panel)] shadow-md hover:shadow-lg",
       className,
     ].filter(Boolean).join(" ")}>
-      <div className="relative aspect-square">
-        <Image loader={passthroughLoader} unoptimized src={src.url} alt={alt} width={width} height={height} className="h-full w-full object-cover" />
+      <div className="relative aspect-square overflow-hidden">
+        <Image
+          loader={passthroughLoader}
+          unoptimized
+          src={src.url}
+          alt={alt}
+          width={width}
+          height={height}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
       </div>
     </div>
   );
@@ -220,37 +239,465 @@ function normalizeOptionValue(rawValue: string): string | number {
 
 function MetricPill({ label, value, helper }: { label: string; value: string; helper?: string | null }) {
   return (
-    <div className="v0-metric min-w-[136px] flex-1">
+    <div className="v0-metric min-w-[140px] flex-1 rounded-[18px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] px-4 py-3 transition-all hover:border-[color:var(--v0-border-strong)] hover:bg-[color:var(--v0-panel)]">
       <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{label}</p>
-      <p className="mt-1 break-all text-sm font-semibold text-[color:var(--v0-text)]">{value}</p>
-      {helper ? <p className="mt-1 text-xs text-[color:var(--v0-text-3)]">{helper}</p> : null}
+      <p className="mt-1.5 break-all text-sm font-bold text-[color:var(--v0-text)]">{value}</p>
+      {helper ? <p className="mt-1.5 text-xs text-[color:var(--v0-text-3)]">{helper}</p> : null}
     </div>
   );
 }
 
-export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutionPanelProps) {
+type ToolExecutionLocaleCopyValue = (typeof toolExecutionLocaleCopy)[Locale];
+
+interface WorkspaceControlPanelProps {
+  locale: Locale;
+  execution: ReturnType<typeof getLocaleMessages>["execution"];
+  workspace: ToolWorkspaceCopy;
+  localeCopy: ToolExecutionLocaleCopyValue;
+  isImageTool: boolean;
+  isMagicEraser: boolean;
+  inputAsset: ToolAssetInput | null;
+  prompt: string;
+  optionValue: string;
+  magicEraserMask: MagicEraserMaskDefinition;
+  hasMaskSelection: boolean;
+  isStreaming: boolean;
+  combinedError: string | null;
+  submit: (event: FormEvent<HTMLFormElement>) => Promise<void>;
+  handleFileChange: (event: ChangeEvent<HTMLInputElement>) => Promise<void>;
+  setPromptValue: (value: string) => void;
+  setOptionValueState: (value: string) => void;
+  setMagicEraserMaskValue: (value: SetStateAction<MagicEraserMaskDefinition>) => void;
+}
+
+function WorkspaceControlPanel({
+  locale,
+  execution,
+  workspace,
+  localeCopy,
+  isImageTool,
+  isMagicEraser,
+  inputAsset,
+  prompt,
+  optionValue,
+  magicEraserMask,
+  hasMaskSelection,
+  isStreaming,
+  combinedError,
+  submit,
+  handleFileChange,
+  setPromptValue,
+  setOptionValueState,
+  setMagicEraserMaskValue,
+}: WorkspaceControlPanelProps) {
+  return (
+    <form className="border-b border-[color:var(--v0-border)] bg-gradient-to-br from-[color:var(--v0-panel-strong)] to-[color:var(--v0-panel)] p-6 xl:border-b-0 xl:border-r xl:border-[color:var(--v0-border)] lg:p-7" onSubmit={submit}>
+      <div className="space-y-6">
+        <div className="space-y-3">
+          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[color:var(--v0-text-3)]">{execution.inputTitle}</p>
+          <h3 className="text-xl font-bold text-[color:var(--v0-text)]">{localeCopy.uploadSettingsTitle}</h3>
+          <p className="text-sm leading-7 text-[color:var(--v0-text-2)]">{workspace.fileHint}</p>
+        </div>
+
+        {isImageTool ? (
+          <div className="grid gap-6">
+            <label className="grid gap-3 text-sm font-semibold text-[color:var(--v0-text-2)]">
+              <span>{workspace.fileLabel}</span>
+              <div className="group relative">
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="v0-input cursor-pointer transition-all file:mr-4 file:rounded-full file:border-0 file:bg-gradient-to-r file:from-cyan-500 file:to-blue-500 file:px-5 file:py-2.5 file:text-sm file:font-bold file:text-white file:shadow-md file:transition-all hover:file:scale-105 hover:file:shadow-lg"
+                  onChange={(event) => {
+                    void handleFileChange(event);
+                  }}
+                />
+                <ImagePlus className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[color:var(--v0-text-3)] transition-colors group-hover:text-cyan-400" />
+              </div>
+            </label>
+
+            {workspace.promptLabel ? (
+              <label className="grid gap-3 text-sm font-semibold text-[color:var(--v0-text-2)]">
+                <span>{workspace.promptLabel}</span>
+                <textarea
+                  value={prompt}
+                  onChange={(event) => setPromptValue(event.target.value)}
+                  className="v0-input min-h-[136px] resize-none transition-all focus:ring-2 focus:ring-cyan-400/50"
+                  placeholder={workspace.promptPlaceholder ?? execution.promptPlaceholder}
+                />
+              </label>
+            ) : null}
+
+            {workspace.promptHint ? <p className="text-sm leading-7 text-[color:var(--v0-text-3)]">{workspace.promptHint}</p> : null}
+
+            {isMagicEraser ? (
+              inputAsset ? (
+                <MagicEraserMaskEditor
+                  locale={locale}
+                  asset={inputAsset}
+                  value={magicEraserMask}
+                  onChange={setMagicEraserMaskValue}
+                />
+              ) : (
+                <div className="rounded-[24px] border border-dashed border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-5 text-sm leading-7 text-[color:var(--v0-text-3)]">
+                  {localeCopy.maskPlaceholder}
+                </div>
+              )
+            ) : null}
+
+            {workspace.option ? (
+              <div className="grid gap-4">
+                <p className="text-sm font-semibold text-[color:var(--v0-text-2)]">{workspace.option.label}</p>
+                <div className="flex flex-wrap gap-2.5">
+                  {workspace.option.choices.map((choice) => (
+                    <button
+                      key={choice.value}
+                      type="button"
+                      className={[
+                        "rounded-full border px-5 py-2.5 text-xs font-bold transition-all duration-200",
+                        optionValue === choice.value
+                          ? "border-cyan-400/50 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 text-cyan-300 shadow-md scale-105"
+                          : "border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] text-[color:var(--v0-text-2)] hover:border-[color:var(--v0-border-strong)] hover:bg-[color:var(--v0-panel)] hover:scale-105",
+                      ].join(" ")}
+                      onClick={() => setOptionValueState(choice.value)}
+                    >
+                      {choice.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <div className="space-y-5">
+            <textarea
+              value={prompt}
+              onChange={(event) => setPromptValue(event.target.value)}
+              className="v0-input min-h-[260px] resize-none transition-all focus:ring-2 focus:ring-cyan-400/50"
+              placeholder={execution.promptPlaceholder}
+              required
+            />
+            <p className="text-sm leading-7 text-[color:var(--v0-text-3)]">{execution.promptHint}</p>
+          </div>
+        )}
+      </div>
+
+      {combinedError ? (
+        <div role="alert" className="mt-6 animate-in slide-in-from-top-2 rounded-[20px] border border-red-400/30 bg-gradient-to-br from-red-500/20 to-red-600/10 px-5 py-4 text-sm font-medium text-red-200 shadow-lg">
+          {combinedError}
+        </div>
+      ) : null}
+
+      <div className="mt-7 flex flex-wrap items-center gap-4">
+        <button
+          type="submit"
+          disabled={isStreaming}
+          className="v0-btn v0-btn-primary v0-shimmer group relative overflow-hidden transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-65 hover:scale-105 hover:shadow-lg"
+        >
+          {isStreaming ? (
+            <>
+              <span className="animate-pulse">{execution.submitRunning}</span>
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+            </>
+          ) : (
+            <>
+              {execution.submitIdle}
+              <Sparkles className="h-4 w-4 transition-transform group-hover:scale-110" />
+            </>
+          )}
+        </button>
+        <span className="text-sm font-medium text-[color:var(--v0-text-3)]" aria-live="polite">
+          {isMagicEraser
+            ? hasMaskSelection
+              ? localeCopy.maskReadyHint
+              : localeCopy.promptOnlyHint
+            : localeCopy.resultReadyHint}
+        </span>
+      </div>
+    </form>
+  );
+}
+
+interface WorkspaceResultPanelProps {
+  tool: ToolDetail;
+  execution: ReturnType<typeof getLocaleMessages>["execution"];
+  workspace: ToolWorkspaceCopy;
+  localeCopy: ToolExecutionLocaleCopyValue;
+  isImageTool: boolean;
+  isStreaming: boolean;
+  inputAsset: ToolAssetInput | null;
+  primaryOutput: ToolAssetInput | null;
+  outputAssets: ToolAssetInput[];
+  output: string;
+}
+
+function WorkspaceResultPanel({
+  tool,
+  execution,
+  workspace,
+  localeCopy,
+  isImageTool,
+  isStreaming,
+  inputAsset,
+  primaryOutput,
+  outputAssets,
+  output,
+}: WorkspaceResultPanelProps) {
+  return (
+    <div className="bg-gradient-to-br from-[color:var(--v0-panel)] to-[color:var(--v0-panel-strong)] p-6 lg:p-7">
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[color:var(--v0-text-3)]">{workspace.resultTitle}</p>
+        <span className={[
+          "rounded-full border px-4 py-2 text-xs font-bold transition-all",
+          isStreaming
+            ? "animate-pulse border-cyan-400/50 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 text-cyan-300"
+            : "border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] text-[color:var(--v0-text-2)]"
+        ].join(" ")}>
+          {isStreaming ? execution.submitRunning : execution.submitIdle}
+        </span>
+      </div>
+
+      {isImageTool ? (
+        <div data-testid="tool-output" className="mt-6 grid gap-5">
+          <div className="grid gap-5 xl:grid-cols-2">
+            <div className="rounded-[28px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-5 shadow-sm transition-all hover:shadow-md">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{localeCopy.inputPreviewTitle}</p>
+                <span className={[
+                  "rounded-full border px-3 py-1.5 text-[11px] font-bold transition-colors",
+                  inputAsset
+                    ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300"
+                    : "border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] text-[color:var(--v0-text-3)]"
+                ].join(" ")}>
+                  {inputAsset ? localeCopy.loaded : localeCopy.waiting}
+                </span>
+              </div>
+              <div className="mt-5">
+                {inputAsset ? (
+                  <AssetCard src={inputAsset} alt={localeCopy.inputPreviewTitle} muted className="rounded-[24px] transition-transform hover:scale-[1.02]" />
+                ) : (
+                  <div className="grid min-h-[280px] place-items-center rounded-[24px] border border-dashed border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-4 py-6 text-center text-sm leading-7 text-[color:var(--v0-text-3)]">
+                    {localeCopy.inputEmpty}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-[28px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-5 shadow-sm transition-all hover:shadow-md">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{localeCopy.outputPreviewTitle}</p>
+                <span className={[
+                  "rounded-full border px-3 py-1.5 text-[11px] font-bold transition-colors",
+                  primaryOutput
+                    ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300"
+                    : "border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] text-[color:var(--v0-text-3)]"
+                ].join(" ")}>
+                  {primaryOutput ? localeCopy.loaded : localeCopy.waiting}
+                </span>
+              </div>
+              <div className="mt-5">
+                {primaryOutput ? (
+                  <div className={["relative overflow-hidden rounded-[24px] border border-[color:var(--v0-border-strong)] bg-[color:var(--v0-panel)] shadow-md transition-all hover:scale-[1.02]", isStreaming ? "animate-pulse" : ""].join(" ")}>
+                    <div className="relative aspect-square">
+                      <Image
+                        loader={passthroughLoader}
+                        unoptimized
+                        src={primaryOutput.url}
+                        alt={workspace.resultTitle}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 50vw"
+                        className="object-cover"
+                      />
+                      <span className="absolute left-4 top-4 rounded-full border border-emerald-400/30 bg-emerald-400/20 px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-100 shadow-lg backdrop-blur-sm">
+                        {localeCopy.outputBadge}
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid min-h-[280px] place-items-center rounded-[24px] border border-dashed border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-4 py-6 text-center text-sm leading-7 text-[color:var(--v0-text-3)]">
+                    {localeCopy.outputEmpty}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-5 rounded-[28px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-5 shadow-sm lg:grid-cols-[1.2fr_0.8fr]">
+            <div>
+              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{localeCopy.downloadLaneTitle}</p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                {primaryOutput ? (
+                  <a
+                    href={primaryOutput.url}
+                    download={primaryOutput.filename ?? `${tool.slug}-result.png`}
+                    className="v0-btn v0-btn-primary group transition-all hover:scale-105 hover:shadow-lg"
+                  >
+                    {workspace.downloadLabel}
+                    <Download className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+                  </a>
+                ) : null}
+                {outputAssets.length > 1 ? (
+                  <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-4 py-2.5 text-xs font-bold text-[color:var(--v0-text-2)]">
+                    +{outputAssets.length - 1} {localeCopy.extraResultsLabel(outputAssets.length - 1)}
+                  </span>
+                ) : null}
+              </div>
+            </div>
+            <div>
+              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{localeCopy.reviewNoteTitle}</p>
+              <p className="mt-4 text-sm leading-7 text-[color:var(--v0-text-2)]">{localeCopy.reviewNoteDescription}</p>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <pre data-testid="tool-output" className="mt-6 min-h-[320px] overflow-auto whitespace-pre-wrap rounded-[32px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-6 text-sm leading-7 text-[color:var(--v0-text)] shadow-inner">
+          {output || execution.outputWaiting}
+        </pre>
+      )}
+    </div>
+  );
+}
+
+interface WorkspaceMetricsPanelProps {
+  execution: ReturnType<typeof getLocaleMessages>["execution"];
+  localeCopy: ToolExecutionLocaleCopyValue;
+  requestId: string | null;
+  latencyMs: number | null;
+  usage: ToolExecutionSnapshot["usage"];
+  providerTrace: ToolExecutionSnapshot["providerTrace"];
+}
+
+function WorkspaceMetricsPanel({
+  execution,
+  localeCopy,
+  requestId,
+  latencyMs,
+  usage,
+  providerTrace,
+}: WorkspaceMetricsPanelProps) {
+  return (
+    <div className="border-t border-[color:var(--v0-border)] bg-gradient-to-r from-[color:var(--v0-panel-strong)] to-[color:var(--v0-panel)] px-5 py-5 lg:px-7">
+      <div className="flex flex-wrap gap-3">
+        <MetricPill label={execution.metricLabels.requestId} value={requestId ?? "--"} />
+        <MetricPill label={execution.metricLabels.latency} value={latencyMs !== null ? `${latencyMs} ms` : "--"} />
+        <MetricPill
+          label={execution.metricLabels.usage}
+          value={usage ? execution.usageSummary(usage.input_tokens, usage.output_tokens) : "--"}
+          helper={usage?.resolution ?? null}
+        />
+        <MetricPill
+          label={execution.metricLabels.provider}
+          value={providerTrace ? `${providerTrace.provider} / ${providerTrace.routing_mode}` : "--"}
+          helper={usage?.image_count ? localeCopy.outputImageCountLabel(usage.image_count) : null}
+        />
+      </div>
+    </div>
+  );
+}
+
+export function ToolExecutionPanel({
+  locale,
+  tool,
+  categoryValue,
+  inputAsset: controlledInputAsset,
+  onInputAssetChange,
+  prompt: controlledPrompt,
+  onPromptChange,
+  optionValue: controlledOptionValue,
+  onOptionChange,
+  magicEraserMask: controlledMask,
+  onMaskChange,
+  initialExecutionState,
+  onOutputReady,
+  onExecutionStateChange,
+}: ToolExecutionPanelProps) {
   const messages = getLocaleMessages(locale);
   const execution = messages.execution;
   const workspace = getToolWorkspaceCopy(locale, tool.slug);
   const localeCopy = toolExecutionLocaleCopy[locale];
   const isMagicEraser = tool.slug === "magic-eraser";
-  const [prompt, setPrompt] = useState("");
-  const [inputAsset, setInputAsset] = useState<ToolAssetInput | null>(null);
+  const [internalPrompt, setInternalPrompt] = useState("");
+  const [internalInputAsset, setInternalInputAsset] = useState<ToolAssetInput | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
-  const [optionValue, setOptionValue] = useState(workspace.option?.defaultValue ?? "");
-  const [magicEraserMask, setMagicEraserMask] = useState<MagicEraserMaskDefinition>(
+  const [internalOptionValue, setInternalOptionValue] = useState(workspace.option?.defaultValue ?? "");
+  const [internalMagicEraserMask, setInternalMagicEraserMask] = useState<MagicEraserMaskDefinition>(
     createEmptyMagicEraserMask(),
   );
-  const { execute, output, outputAssets, isStreaming, error, requestId, latencyMs, usage, providerTrace } = useToolExecution(
-    tool.slug,
-    execution.messages,
-    locale,
-  );
+  const isPromptControlled = controlledPrompt !== undefined;
+  const isInputAssetControlled = controlledInputAsset !== undefined;
+  const isOptionControlled = controlledOptionValue !== undefined;
+  const isMaskControlled = controlledMask !== undefined;
+
+  const prompt = isPromptControlled ? controlledPrompt : internalPrompt;
+  const inputAsset = isInputAssetControlled ? controlledInputAsset : internalInputAsset;
+  const optionValue = isOptionControlled ? controlledOptionValue : internalOptionValue;
+  const magicEraserMask = isMaskControlled ? controlledMask : internalMagicEraserMask;
+
+  const setPromptValue = (value: string) => {
+    if (onPromptChange) {
+      onPromptChange(value);
+      return;
+    }
+
+    setInternalPrompt(value);
+  };
+
+  const setInputAssetValue = (asset: ToolAssetInput | null) => {
+    if (onInputAssetChange) {
+      onInputAssetChange(asset);
+      return;
+    }
+
+    setInternalInputAsset(asset);
+  };
+
+  const setOptionValueState = (value: string) => {
+    if (onOptionChange) {
+      onOptionChange(value);
+      return;
+    }
+
+    setInternalOptionValue(value);
+  };
+
+  const setMagicEraserMaskValue = (value: SetStateAction<MagicEraserMaskDefinition>) => {
+    const nextValue = typeof value === "function" ? value(magicEraserMask) : value;
+
+    if (onMaskChange) {
+      onMaskChange(nextValue);
+      return;
+    }
+
+    setInternalMagicEraserMask(nextValue);
+  };
+
+  const { execute, output, outputAssets, isStreaming, error, requestId, latencyMs, usage, providerTrace } =
+    useToolExecution(tool.slug, execution.messages, locale, {
+      initialState: initialExecutionState,
+      onStateChange: onExecutionStateChange,
+    });
 
   const combinedError = fileError ?? error;
   const isImageTool = tool.mode === "image";
   const primaryOutput = outputAssets[0] ?? null;
   const hasMaskSelection = hasMagicEraserMask(magicEraserMask);
+
+  useEffect(() => {
+    if (!onOutputReady) {
+      return;
+    }
+
+    onOutputReady({
+      output,
+      outputAssets,
+      isStreaming,
+      requestId,
+      latencyMs,
+      error,
+      usage,
+      providerTrace,
+    });
+  }, [error, isStreaming, latencyMs, onOutputReady, output, outputAssets, providerTrace, requestId, usage]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -294,264 +741,83 @@ export function ToolExecutionPanel({ locale, tool, categoryValue }: ToolExecutio
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) {
-      setInputAsset(null);
-      setMagicEraserMask(createEmptyMagicEraserMask());
+      setInputAssetValue(null);
+      setMagicEraserMaskValue(createEmptyMagicEraserMask());
       return;
     }
 
     try {
       setFileError(null);
       const asset = await fileToAsset(file);
-      setInputAsset(asset);
-      setMagicEraserMask(createEmptyMagicEraserMask());
+      setInputAssetValue(asset);
+      setMagicEraserMaskValue(createEmptyMagicEraserMask());
     } catch {
       setFileError(localeCopy.fileReadError);
     }
   };
 
   return (
-    <section id="workspace" className="v0-workspace-section scroll-mt-28 pb-0 pt-0">
-      <div className="mx-auto w-full max-w-6xl">
-        <div className="v0-gradient-border v0-workbench-grid rounded-[36px] border border-[color:var(--v0-border)] p-3 shadow-[var(--v0-shadow)] backdrop-blur-2xl lg:p-4">
-          <div className="overflow-hidden rounded-[32px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-strong)] shadow-[var(--v0-shadow)]">
-            <div className="flex flex-wrap items-center gap-3 border-b border-[color:var(--v0-border)] px-5 py-4 lg:px-6">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-[color:var(--v0-text-2)]">
-                  {localeCopy.workspaceBadge}
-                </span>
-                <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] px-3 py-1 text-[11px] font-semibold text-[color:var(--v0-text-2)]">
-                  {categoryValue ?? tool.category}
-                </span>
-                <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] px-3 py-1 text-[11px] font-semibold text-[color:var(--v0-text-2)]">
-                  {tool.default_model}
-                </span>
-              </div>
-            </div>
-
-            <div className="grid xl:grid-cols-[400px_minmax(0,1fr)]">
-              <form className="border-b border-[color:var(--v0-border)] p-5 xl:border-b-0 xl:border-r xl:border-[color:var(--v0-border)] lg:p-6" onSubmit={submit}>
-                <div className="space-y-5">
-                  <div className="space-y-2">
-                    <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[color:var(--v0-text-3)]">{execution.inputTitle}</p>
-                    <h3 className="text-lg font-semibold text-[color:var(--v0-text)]">{localeCopy.uploadSettingsTitle}</h3>
-                    <p className="text-sm leading-7 text-[color:var(--v0-text-2)]">{workspace.fileHint}</p>
-                  </div>
-
-                  {isImageTool ? (
-                    <div className="grid gap-5">
-                      <label className="grid gap-2 text-sm font-medium text-[color:var(--v0-text-2)]">
-                        <span>{workspace.fileLabel}</span>
-                        <div className="relative">
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="v0-input cursor-pointer file:mr-4 file:rounded-full file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-semibold file:text-zinc-950"
-                            onChange={handleFileChange}
-                          />
-                          <ImagePlus className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[color:var(--v0-text-3)]" />
-                        </div>
-                      </label>
-
-                      {workspace.promptLabel ? (
-                        <label className="grid gap-2 text-sm font-medium text-[color:var(--v0-text-2)]">
-                          <span>{workspace.promptLabel}</span>
-                          <textarea
-                            value={prompt}
-                            onChange={(event) => setPrompt(event.target.value)}
-                            className="v0-input min-h-[136px] resize-none"
-                            placeholder={workspace.promptPlaceholder ?? execution.promptPlaceholder}
-                          />
-                        </label>
-                      ) : null}
-
-                      {workspace.promptHint ? <p className="text-sm leading-7 text-[color:var(--v0-text-3)]">{workspace.promptHint}</p> : null}
-
-                      {isMagicEraser ? (
-                        inputAsset ? (
-                          <MagicEraserMaskEditor
-                            locale={locale}
-                            asset={inputAsset}
-                            value={magicEraserMask}
-                            onChange={setMagicEraserMask}
-                          />
-                        ) : (
-                          <div className="rounded-[24px] border border-dashed border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-4 text-sm leading-7 text-[color:var(--v0-text-3)]">
-                            {localeCopy.maskPlaceholder}
-                          </div>
-                        )
-                      ) : null}
-
-                      {workspace.option ? (
-                        <div className="grid gap-3">
-                          <p className="text-sm font-medium text-[color:var(--v0-text-2)]">{workspace.option.label}</p>
-                          <div className="flex flex-wrap gap-2">
-                            {workspace.option.choices.map((choice) => (
-                              <button
-                                key={choice.value}
-                                type="button"
-                                className={[
-                                  "rounded-full border px-4 py-2 text-xs font-semibold transition",
-                                  optionValue === choice.value
-                                    ? "border-[color:var(--v0-border)] bg-[color:var(--v0-accent)] text-[color:var(--v0-accent-dark)]"
-                                    : "border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] text-[color:var(--v0-text-2)] hover:bg-[color:var(--v0-panel)]",
-                                ].join(" ")}
-                                onClick={() => setOptionValue(choice.value)}
-                              >
-                                {choice.label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ) : null}
-
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      <textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} className="v0-input min-h-[260px] resize-none" placeholder={execution.promptPlaceholder} required />
-                      <p className="text-sm leading-7 text-[color:var(--v0-text-3)]">{execution.promptHint}</p>
-                    </div>
-                  )}
-                </div>
-
-                {combinedError ? (
-                  <p
-                    role="alert"
-                    className="mt-5 rounded-[18px] border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-200"
-                  >
-                    {combinedError}
-                  </p>
-                ) : null}
-
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <button type="submit" disabled={isStreaming} className="v0-btn v0-btn-primary v0-shimmer disabled:cursor-not-allowed disabled:opacity-65">
-                    {isStreaming ? execution.submitRunning : execution.submitIdle}
-                    <Sparkles className="h-4 w-4" />
-                  </button>
-                  <span className="text-sm text-[color:var(--v0-text-3)]" aria-live="polite">
-                    {isMagicEraser
-                      ? hasMaskSelection
-                        ? localeCopy.maskReadyHint
-                        : localeCopy.promptOnlyHint
-                      : localeCopy.resultReadyHint}
-                  </span>
-                </div>
-              </form>
-
-              <div className="p-5 lg:p-6">
-                <div className="flex items-center justify-between gap-4">
-                  <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[color:var(--v0-text-3)]">{workspace.resultTitle}</p>
-                  <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] px-3 py-1.5 text-xs font-semibold text-[color:var(--v0-text-2)]">
-                    {isStreaming ? execution.submitRunning : execution.submitIdle}
-                  </span>
-                </div>
-
-                {isImageTool ? (
-                  <div data-testid="tool-output" className="mt-5 grid gap-4">
-                    <div className="grid gap-4 xl:grid-cols-2">
-                      <div className="rounded-[24px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-4">
-                        <div className="flex items-center justify-between gap-3">
-                          <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{localeCopy.inputPreviewTitle}</p>
-                          <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-3 py-1 text-[11px] font-semibold text-[color:var(--v0-text-2)]">
-                            {inputAsset ? localeCopy.loaded : localeCopy.waiting}
-                          </span>
-                        </div>
-                        <div className="mt-4">
-                          {inputAsset ? (
-                            <AssetCard src={inputAsset} alt={localeCopy.inputPreviewTitle} muted className="rounded-[20px]" />
-                          ) : (
-                            <div className="grid min-h-[280px] place-items-center rounded-[20px] border border-dashed border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-4 py-6 text-center text-sm leading-7 text-[color:var(--v0-text-3)]">
-                              {localeCopy.inputEmpty}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="rounded-[24px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-4">
-                        <div className="flex items-center justify-between gap-3">
-                          <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{localeCopy.outputPreviewTitle}</p>
-                          <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-3 py-1 text-[11px] font-semibold text-[color:var(--v0-text-2)]">
-                            {primaryOutput ? localeCopy.loaded : localeCopy.waiting}
-                          </span>
-                        </div>
-                        <div className="mt-4">
-                          {primaryOutput ? (
-                            <div className={["relative overflow-hidden rounded-[20px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)]", isStreaming ? "animate-pulse" : ""].join(" ")}>
-                              <div className="relative aspect-square">
-                                <Image
-                                  loader={passthroughLoader}
-                                  unoptimized
-                                  src={primaryOutput.url}
-                                  alt={workspace.resultTitle}
-                                  fill
-                                  sizes="(max-width: 1024px) 100vw, 50vw"
-                                  className="object-cover"
-                                />
-                                <span className="absolute left-4 top-4 rounded-full border border-emerald-400/18 bg-emerald-400/12 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-100">
-                                  {localeCopy.outputBadge}
-                                </span>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="grid min-h-[280px] place-items-center rounded-[20px] border border-dashed border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-4 py-6 text-center text-sm leading-7 text-[color:var(--v0-text-3)]">
-                              {localeCopy.outputEmpty}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="grid gap-4 rounded-[24px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-4 lg:grid-cols-[1.2fr_0.8fr]">
-                      <div>
-                        <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{localeCopy.downloadLaneTitle}</p>
-                        <div className="mt-4 flex flex-wrap gap-3">
-                          {primaryOutput ? (
-                            <a href={primaryOutput.url} download={primaryOutput.filename ?? `${tool.slug}-result.png`} className="v0-btn v0-btn-primary">
-                              {workspace.downloadLabel}
-                              <Download className="h-4 w-4" />
-                            </a>
-                          ) : null}
-                          {outputAssets.length > 1 ? (
-                            <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-3 py-2 text-xs font-semibold text-[color:var(--v0-text-2)]">
-                              +{outputAssets.length - 1} {localeCopy.extraResultsLabel(outputAssets.length - 1)}
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
-                      <div>
-                        <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{localeCopy.reviewNoteTitle}</p>
-                        <p className="mt-3 text-sm leading-7 text-[color:var(--v0-text-2)]">
-                          {localeCopy.reviewNoteDescription}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <pre data-testid="tool-output" className="mt-5 min-h-[320px] overflow-auto whitespace-pre-wrap rounded-[28px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-5 text-sm leading-7 text-[color:var(--v0-text)]">
-                    {output || execution.outputWaiting}
-                  </pre>
-                )}
-              </div>
-            </div>
-
-            <div className="border-t border-[color:var(--v0-border)] px-4 py-4 lg:px-6">
-              <div className="flex flex-wrap gap-2">
-                <MetricPill label={execution.metricLabels.requestId} value={requestId ?? "--"} />
-                <MetricPill label={execution.metricLabels.latency} value={latencyMs !== null ? `${latencyMs} ms` : "--"} />
-                <MetricPill
-                  label={execution.metricLabels.usage}
-                  value={usage ? execution.usageSummary(usage.input_tokens, usage.output_tokens) : "--"}
-                  helper={usage?.resolution ?? null}
-                />
-                <MetricPill
-                  label={execution.metricLabels.provider}
-                  value={providerTrace ? `${providerTrace.provider} / ${providerTrace.routing_mode}` : "--"}
-                  helper={usage?.image_count ? localeCopy.outputImageCountLabel(usage.image_count) : null}
-                />
-              </div>
-            </div>
+    <div className="v0-gradient-border v0-workbench-grid rounded-[36px] border border-[color:var(--v0-border-strong)] p-4 shadow-[0_12px_48px_-12px_rgba(0,0,0,0.3)] backdrop-blur-3xl transition-all duration-300 hover:shadow-[0_16px_64px_-16px_rgba(0,0,0,0.4)] lg:p-5">
+      <div className="overflow-hidden rounded-[32px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-strong)] shadow-[0_8px_32px_-8px_rgba(0,0,0,0.2)]">
+        <div className="flex flex-wrap items-center gap-3 border-b border-[color:var(--v0-border)] bg-gradient-to-r from-[color:var(--v0-panel-strong)] to-[color:var(--v0-panel)] px-6 py-5 lg:px-7">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="rounded-full border border-[color:var(--v0-border-strong)] bg-gradient-to-br from-purple-500/10 to-blue-500/10 px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.18em] text-purple-300 shadow-sm">
+              {localeCopy.workspaceBadge}
+            </span>
+            <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] px-4 py-1.5 text-[11px] font-bold text-[color:var(--v0-text-2)]">
+              {categoryValue ?? tool.category}
+            </span>
+            <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] px-4 py-1.5 text-[11px] font-bold text-[color:var(--v0-text-2)]">
+              {tool.default_model}
+            </span>
           </div>
         </div>
+
+        <div className="grid xl:grid-cols-[430px_minmax(0,1fr)]">
+          <WorkspaceControlPanel
+            locale={locale}
+            execution={execution}
+            workspace={workspace}
+            localeCopy={localeCopy}
+            isImageTool={isImageTool}
+            isMagicEraser={isMagicEraser}
+            inputAsset={inputAsset}
+            prompt={prompt}
+            optionValue={optionValue}
+            magicEraserMask={magicEraserMask}
+            hasMaskSelection={hasMaskSelection}
+            isStreaming={isStreaming}
+            combinedError={combinedError}
+            submit={submit}
+            handleFileChange={handleFileChange}
+            setPromptValue={setPromptValue}
+            setOptionValueState={setOptionValueState}
+            setMagicEraserMaskValue={setMagicEraserMaskValue}
+          />
+
+          <WorkspaceResultPanel
+            tool={tool}
+            execution={execution}
+            workspace={workspace}
+            localeCopy={localeCopy}
+            isImageTool={isImageTool}
+            isStreaming={isStreaming}
+            inputAsset={inputAsset}
+            primaryOutput={primaryOutput}
+            outputAssets={outputAssets}
+            output={output}
+          />
+        </div>
+
+        <WorkspaceMetricsPanel
+          execution={execution}
+          localeCopy={localeCopy}
+          requestId={requestId}
+          latencyMs={latencyMs}
+          usage={usage}
+          providerTrace={providerTrace}
+        />
       </div>
-    </section>
+    </div>
   );
 }

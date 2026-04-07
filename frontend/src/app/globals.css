@@ -167,6 +167,59 @@ main {
   z-index: 1;
 }
 
+/**
+ * 独立工作台深色主题命名空间。
+ *
+ * 设计意图：
+ * - `/workspace` 固定为专业控制台风格，不跟随全站浅/深主题切换；
+ * - 仅在 `.workspace-app` 作用域下覆写 `--v0-*` 变量，避免污染营销页；
+ * - 背景层次强调“应用界面”而非“内容落地页”，让执行体验更专业稳定。
+ */
+.workspace-app {
+  --v0-bg: #05070b;
+  --v0-bg-soft: #0a0f19;
+  --v0-bg-elevated: #101829;
+  --v0-panel: rgba(12, 16, 26, 0.86);
+  --v0-panel-strong: rgba(15, 22, 37, 0.96);
+  --v0-panel-muted: rgba(255, 255, 255, 0.035);
+  --v0-border: rgba(255, 255, 255, 0.1);
+  --v0-border-strong: rgba(255, 255, 255, 0.2);
+  --v0-text: #f5f7ff;
+  --v0-text-2: rgba(245, 247, 255, 0.78);
+  --v0-text-3: rgba(245, 247, 255, 0.54);
+  --v0-accent: #ecf1ff;
+  --v0-accent-dark: #080d17;
+  --v0-shadow: 0 40px 120px -74px rgba(0, 0, 0, 0.82);
+  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 8% -5%, rgba(76, 132, 255, 0.2), transparent 36%),
+    radial-gradient(circle at 88% 0%, rgba(52, 201, 255, 0.16), transparent 32%),
+    linear-gradient(180deg, #04070f 0%, #070d18 45%, #05080f 100%);
+}
+
+.workspace-app::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72), transparent 86%);
+  opacity: 0.16;
+  z-index: -2;
+}
+
+.workspace-app::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(2, 6, 14, 0.2), rgba(2, 6, 14, 0.72));
+  z-index: -1;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -414,6 +467,30 @@ summary::-webkit-details-marker {
     var(--v0-glow);
 }
 
+/**
+ * 覆盖图层文案的专用色彩类。
+ *
+ * 设计意图：
+ * - 这组类只服务于图片覆盖文案（标题/描述），不参与全站通用文本策略；
+ * - 避免被浅色主题的 `.text-white { ... !important }` 全局可读性兜底误伤；
+ * - 通过“组件私有类 + 主题白名单覆盖”确保自动判色结果能稳定落地。
+ */
+.v0-overlay-title-light {
+  color: rgb(255 255 255);
+}
+
+.v0-overlay-title-dark {
+  color: rgb(9 9 11);
+}
+
+.v0-overlay-description-light {
+  color: oklab(0.966998 0.000272095 -0.000936747 / 0.92);
+}
+
+.v0-overlay-description-dark {
+  color: rgba(15, 23, 42, 0.9);
+}
+
 .v0-divider {
   height: 1px;
   width: 100%;
@@ -594,6 +671,29 @@ html[data-theme="light"] .hover\:text-zinc-200:hover {
   color: #0f172a !important;
 }
 
+/**
+ * 覆盖图层文案在浅色主题下的专用白名单。
+ *
+ * 背景：
+ * - 浅色主题全局兜底会把 `text-white` 统一改成深色；
+ * - 覆盖图层文案需要基于像素采样结果动态落浅/深色，不能被全局改写。
+ */
+html[data-theme="light"] .v0-overlay-title-light {
+  color: rgb(255 255 255) !important;
+}
+
+html[data-theme="light"] .v0-overlay-title-dark {
+  color: rgb(9 9 11) !important;
+}
+
+html[data-theme="light"] .v0-overlay-description-light {
+  color: oklab(0.966998 0.000272095 -0.000936747 / 0.92) !important;
+}
+
+html[data-theme="light"] .v0-overlay-description-dark {
+  color: rgba(15, 23, 42, 0.9) !important;
+}
+
 html[data-theme="light"] .shadow-\[0_26px_90px_-44px_rgba\(0\,0\,0\,0\.76\)\] {
   box-shadow: 0 26px 84px -58px rgba(15, 23, 42, 0.28) !important;
 }
@@ -667,4 +767,81 @@ html[data-theme="light"] .shadow-\[0_26px_90px_-44px_rgba\(0\,0\,0\,0\.76\)\] {
   stroke-dasharray: 1000;
   stroke-dashoffset: 1000;
   animation: draw-line 2s ease-out forwards;
+}
+
+/**
+ * 工作台专用动画增强。
+ *
+ * 设计意图：
+ * - 为工作台界面添加流畅的进入、退出和状态变化动画
+ * - 提升专业感和交互反馈质量
+ */
+@keyframes slide-in-from-bottom {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slide-in-from-top {
+  from {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+.slide-in-from-bottom-4 {
+  animation: slide-in-from-bottom 0.3s ease-out;
+}
+
+.slide-in-from-top-2 {
+  animation: slide-in-from-top 0.2s ease-out;
+}
+
+.scale-in {
+  animation: scale-in 0.2s ease-out;
+}
+
+/**
+ * 工作台卡片悬停增强效果。
+ */
+.workspace-card-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.workspace-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.4);
 }

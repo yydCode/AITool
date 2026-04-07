@@ -1,7 +1,6 @@
 """认证与安全工具。"""
 
 from datetime import UTC, datetime, timedelta
-from typing import cast
 
 from jose import JWTError, jwt
 from passlib.context import CryptContext
@@ -16,18 +15,18 @@ class InvalidTokenError(Exception):
 
 
 def hash_password(password: str) -> str:
-    return cast(str, pwd_context.hash(password))
+    return pwd_context.hash(password)
 
 
 def verify_password(password: str, password_hash: str) -> bool:
-    return cast(bool, pwd_context.verify(password, password_hash))
+    return pwd_context.verify(password, password_hash)
 
 
 def create_access_token(subject: str) -> str:
     expire = datetime.now(tz=UTC) + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
     payload = {"sub": subject, "exp": expire}
     encoded = jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
-    return cast(str, encoded)
+    return encoded
 
 
 def decode_access_token(token: str) -> str:

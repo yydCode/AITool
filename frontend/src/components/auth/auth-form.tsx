@@ -34,7 +34,7 @@ export function AuthForm({ mode, locale, copy }: AuthFormProps) {
       } else {
         await register({ email, name, password });
       }
-      router.push(localizePath(locale, "/tools"));
+      router.push(localizePath(locale, "/workspace"));
     } catch {
       setError(copy.errorMessage);
     } finally {
@@ -43,29 +43,70 @@ export function AuthForm({ mode, locale, copy }: AuthFormProps) {
   };
 
   return (
-    <form className="grid gap-4" onSubmit={onSubmit}>
+    <form className="grid gap-5" onSubmit={onSubmit}>
       {mode === "register" ? (
-        <label className="grid gap-2 text-sm font-medium text-white/82">
+        <label className="grid gap-3 text-sm font-semibold text-white/90">
           <span>{copy.nameLabel}</span>
-          <input className="v0-input" value={name} onChange={(event) => setName(event.target.value)} required />
+          <input
+            className="v0-input"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder={copy.nameLabel}
+            required
+          />
         </label>
       ) : null}
 
-      <label className="grid gap-2 text-sm font-medium text-white/82">
+      <label className="grid gap-3 text-sm font-semibold text-white/90">
         <span>{copy.emailLabel}</span>
-        <input type="email" className="v0-input" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        <input
+          type="email"
+          className="v0-input"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder={copy.emailLabel}
+          required
+        />
       </label>
 
-      <label className="grid gap-2 text-sm font-medium text-white/82">
+      <label className="grid gap-3 text-sm font-semibold text-white/90">
         <span>{copy.passwordLabel}</span>
-        <input type="password" className="v0-input" value={password} minLength={8} onChange={(event) => setPassword(event.target.value)} required />
+        <input
+          type="password"
+          className="v0-input"
+          value={password}
+          minLength={8}
+          onChange={(event) => setPassword(event.target.value)}
+          placeholder="••••••••"
+          required
+        />
       </label>
 
-      {error ? <p className="rounded-[18px] border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">{error}</p> : null}
+      {error ? (
+        <div
+          role="alert"
+          className="animate-in slide-in-from-top-2 rounded-[20px] border border-red-400/30 bg-gradient-to-br from-red-500/20 to-red-600/10 px-5 py-4 text-sm font-medium text-red-200 shadow-lg"
+        >
+          {error}
+        </div>
+      ) : null}
 
-      <button type="submit" disabled={submitting} className="v0-btn v0-btn-primary v0-shimmer mt-2 w-full justify-center disabled:cursor-not-allowed disabled:opacity-65">
-        {submitting ? copy.submitSubmitting : copy.submitIdle}
-        <ArrowRight className="h-4 w-4" />
+      <button
+        type="submit"
+        disabled={submitting}
+        className="v0-btn v0-btn-primary v0-shimmer group mt-3 w-full justify-center transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-65 hover:scale-[1.02] hover:shadow-xl"
+      >
+        {submitting ? (
+          <>
+            <span className="animate-pulse">{copy.submitSubmitting}</span>
+            <div className="h-4 w-4 animate-spin rounded-full border-2 border-[color:var(--v0-accent-dark)] border-t-transparent"></div>
+          </>
+        ) : (
+          <>
+            {copy.submitIdle}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </>
+        )}
       </button>
     </form>
   );

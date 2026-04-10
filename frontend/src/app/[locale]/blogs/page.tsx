@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { BlogsPageView } from "@/components/marketing/blogs-page-view";
 import { routing } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/seo";
+import { getCmsBlogsPage } from "@/lib/cms/payload-service";
 import type { Locale, SeoEntry } from "@/types/marketing";
 
 interface LocalizedBlogsPageProps {
@@ -49,7 +50,8 @@ export async function generateMetadata({ params }: LocalizedBlogsPageProps): Pro
     return {};
   }
 
-  return buildMetadata(locale, blogsSeoByLocale[locale]);
+  const cmsPage = await getCmsBlogsPage(locale);
+  return buildMetadata(locale, cmsPage?.seo ?? blogsSeoByLocale[locale]);
 }
 
 export default async function LocalizedBlogsPage({ params }: LocalizedBlogsPageProps) {
@@ -59,5 +61,22 @@ export default async function LocalizedBlogsPage({ params }: LocalizedBlogsPageP
     notFound();
   }
 
-  return <BlogsPageView locale={locale} />;
+  const cmsPage = await getCmsBlogsPage(locale);
+
+  return (
+    <BlogsPageView
+      locale={locale}
+      contentOverride={
+        cmsPage
+          ? {
+              badge: cmsPage.badge,
+              title: cmsPage.title,
+              description: cmsPage.description,
+              featureCta: cmsPage.featureCta,
+              entries: cmsPage.entries,
+            }
+          : undefined
+      }
+    />
+  );
 }

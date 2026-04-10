@@ -1,16 +1,26 @@
 """ORM 模型导出。"""
 
 from app.models.api_key import APIKey
+from app.models.audit_log import AuditLog
 from app.models.base import Base
+from app.models.billing_subscription import Subscription
+from app.models.credit_ledger import CreditLedger
+from app.models.entitlement_snapshot import EntitlementSnapshot
 from app.models.tool import Tool, ToolCategory
 from app.models.usage import UsageLog
 from app.models.user import User
+from app.models.user_session import UserSession
 
 __all__ = [
     "APIKey",
+    "AuditLog",
     "Base",
+    "CreditLedger",
+    "EntitlementSnapshot",
+    "Subscription",
     "Tool",
     "ToolCategory",
     "UsageLog",
     "User",
+    "UserSession",
 ]

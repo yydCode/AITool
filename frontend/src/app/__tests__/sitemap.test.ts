@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 
 describe("sitemap", () => {
-  it("includes language alternates for public routes", () => {
-    const entries = sitemap();
+  it("includes language alternates for public routes", async () => {
+    const entries = await sitemap();
     const homeEntry = entries.find((entry) => entry.url.endsWith("/"));
 
     expect(homeEntry).toBeTruthy();

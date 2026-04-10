@@ -1,5 +1,7 @@
 """认证与安全工具。"""
 
+import hashlib
+import secrets
 from datetime import UTC, datetime, timedelta
 
 from jose import JWTError, jwt
@@ -40,3 +42,18 @@ def decode_access_token(token: str) -> str:
         raise InvalidTokenError("missing subject")
 
     return subject
+
+
+def create_refresh_token() -> str:
+    """生成高熵 refresh token 原文(仅返回一次给客户端)。"""
+    return secrets.token_urlsafe(48)
+
+
+def hash_refresh_token(token: str) -> str:
+    """对 refresh token 做不可逆哈希, 数据库仅保存摘要。"""
+    return hashlib.sha256(f"{settings.JWT_SECRET_KEY}:{token}".encode()).hexdigest()
+
+
+def refresh_token_expire_at() -> datetime:
+    """统一 refresh token 过期时间口径。"""
+    return datetime.now(tz=UTC) + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)

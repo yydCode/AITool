@@ -16,6 +16,7 @@ os.environ.setdefault("LITELLM_API_KEY", "test-key")
 os.environ.setdefault("RESPONSES_API_URL", "")
 os.environ.setdefault("RESPONSES_API_KEY", "")
 os.environ.setdefault("IMAGE_PROMPT_HELPER_MODEL", "")
+os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
 
 from app.core.database import engine
 from app.main import app

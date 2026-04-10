@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { FaqPageView } from "@/components/marketing/faq-page-view";
 import { routing } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/seo";
+import { getCmsFaqContent, getCmsFaqSeo } from "@/lib/cms/payload-service";
 import type { Locale, SeoEntry } from "@/types/marketing";
 
 interface LocalizedFaqPageProps {
@@ -49,7 +50,8 @@ export async function generateMetadata({ params }: LocalizedFaqPageProps): Promi
     return {};
   }
 
-  return buildMetadata(locale, faqSeoByLocale[locale]);
+  const cmsSeo = await getCmsFaqSeo(locale);
+  return buildMetadata(locale, cmsSeo ?? faqSeoByLocale[locale]);
 }
 
 export default async function LocalizedFaqPage({ params }: LocalizedFaqPageProps) {
@@ -59,5 +61,19 @@ export default async function LocalizedFaqPage({ params }: LocalizedFaqPageProps
     notFound();
   }
 
-  return <FaqPageView locale={locale} />;
+  const cmsContent = await getCmsFaqContent(locale);
+  return (
+    <FaqPageView
+      locale={locale}
+      contentOverride={
+        cmsContent
+          ? {
+              title: cmsContent.title,
+              subtitle: cmsContent.subtitle,
+              items: cmsContent.items,
+            }
+          : undefined
+      }
+    />
+  );
 }

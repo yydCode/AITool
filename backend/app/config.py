@@ -74,13 +74,31 @@ class Settings(BaseSettings):
     JWT_SECRET_KEY: str = "change-this-in-production"
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_MINUTES: int = 60 * 24
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 30
+    PAYLOAD_PUBLIC_SERVER_URL: str | None = None
+    PAYLOAD_ADMIN_SSO_BRIDGE_SECRET: str | None = None
 
     # 业务策略
     DEFAULT_USER_CREDITS: int = 100
     MIN_EXECUTION_CREDITS: int = 5
 
+    # Stripe 计费
+    STRIPE_SECRET_KEY: str | None = None
+    STRIPE_WEBHOOK_SECRET: str | None = None
+    STRIPE_API_BASE_URL: str = "https://api.stripe.com/v1"
+    STRIPE_PRICE_SUBSCRIPTION_PRO: str | None = None
+    STRIPE_PRICE_CREDIT_PACK_SMALL: str | None = None
+    STRIPE_CREDIT_PACK_SMALL_DELTA: int = 100
+
     # 环境行为
     AUTO_CREATE_TABLES: bool = True
+
+    # 基础防滥用限流(每分钟)
+    RATE_LIMIT_ENABLED: bool = True
+    RATE_LIMIT_LOGIN_PER_MINUTE: int = 20
+    RATE_LIMIT_BILLING_PER_MINUTE: int = 15
+    RATE_LIMIT_WEBHOOK_PER_MINUTE: int = 60
+    RATE_LIMIT_EXECUTION_PER_MINUTE: int = 30
 
     # CORS
     CORS_ORIGINS: Annotated[list[str], NoDecode] = Field(

@@ -2,12 +2,18 @@ import type { MetadataRoute } from "next";
 
 import { env } from "@/config/env";
 import { defaultLocale, enabledLocales } from "@/i18n/locales";
+import { listCmsBlogPathsForSitemap } from "@/lib/cms/payload-service";
 import { getIndexablePaths } from "@/lib/public-routes";
 import { getLocaleFromPathname, localizePath, localeToHreflang, stripLocalePrefix } from "@/lib/i18n";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+function dedupePaths(paths: string[]): string[] {
+  return Array.from(new Set(paths));
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const publicPaths = getIndexablePaths();
+  const cmsBlogPaths = await listCmsBlogPathsForSitemap();
+  const publicPaths = dedupePaths([...getIndexablePaths(), ...cmsBlogPaths]);
 
   return publicPaths.map((path) => {
     const logicalPath = stripLocalePrefix(path);

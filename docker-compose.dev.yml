@@ -16,6 +16,11 @@ services:
       - NEXT_PUBLIC_API_BASE_URL=http://localhost:${BACKEND_HOST_PORT:-8000}
       - INTERNAL_API_BASE_URL=http://backend:8000
       - NEXT_PUBLIC_SITE_URL=http://localhost:${FRONTEND_HOST_PORT:-3010}
+      - PAYLOAD_ENABLED=${PAYLOAD_ENABLED:-true}
+      - PAYLOAD_BASE_URL=${PAYLOAD_BASE_URL:-http://localhost:3011}
+      - PAYLOAD_API_KEY=${PAYLOAD_API_KEY:-}
+      - PAYLOAD_API_KEY_HEADER_MODE=${PAYLOAD_API_KEY_HEADER_MODE:-auto}
+      - CMS_REVALIDATE_SECRET=${CMS_REVALIDATE_SECRET:-change-this-cms-webhook-secret}
 
   backend:
     build:
@@ -27,3 +32,8 @@ services:
       - ./backend/app:/app/app
     environment:
       - LOG_FORMAT=colored
+
+  payload-cms:
+    volumes:
+      - ./payload-cms/src:/app/src
+      - ./payload-cms/payload.config.mjs:/app/payload.config.mjs

@@ -6,6 +6,7 @@ import { PricingPageView } from "@/components/marketing/page-views";
 import { getLocaleMessages } from "@/config/marketing";
 import { routing } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/seo";
+import { getCmsPricingContent, getCmsPricingSeo } from "@/lib/cms/payload-service";
 
 interface LocalizedPageProps {
   params: Promise<{ locale: string }>;
@@ -18,7 +19,8 @@ export async function generateMetadata({ params }: LocalizedPageProps): Promise<
     return {};
   }
 
-  return buildMetadata(locale, getLocaleMessages(locale).pricing.seo);
+  const cmsSeo = await getCmsPricingSeo(locale);
+  return buildMetadata(locale, cmsSeo ?? getLocaleMessages(locale).pricing.seo);
 }
 
 export default async function LocalizedPricingPage({ params }: LocalizedPageProps) {
@@ -28,5 +30,6 @@ export default async function LocalizedPricingPage({ params }: LocalizedPageProp
     notFound();
   }
 
-  return <PricingPageView locale={locale} />;
+  const cmsContent = await getCmsPricingContent(locale);
+  return <PricingPageView locale={locale} contentOverride={cmsContent ?? undefined} />;
 }

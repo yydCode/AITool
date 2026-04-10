@@ -24,28 +24,60 @@ interface ToolExecutionState {
   providerTrace: NonNullable<SSEDoneEvent["provider_trace"]> | null;
 }
 
+export type ToolExecutionSnapshot = ToolExecutionState;
+
 interface ToolExecutionMessages {
   loginRequired: string;
   requestFailed: (status: number) => string;
   parseError: string;
 }
 
-export function useToolExecution(toolSlug: string, messages: ToolExecutionMessages, locale: Locale) {
-  const [state, setState] = useState<ToolExecutionState>({
-    output: "",
-    outputAssets: [],
-    isStreaming: false,
-    requestId: null,
-    latencyMs: null,
-    error: null,
-    usage: null,
-    providerTrace: null,
-  });
+interface UseToolExecutionOptions {
+  initialState?: ToolExecutionSnapshot | null;
+  onStateChange?: (state: ToolExecutionSnapshot) => void;
+}
+
+function createDefaultToolExecutionState(initialState?: ToolExecutionSnapshot | null): ToolExecutionState {
+  return {
+    output: initialState?.output ?? "",
+    outputAssets: initialState?.outputAssets ?? [],
+    isStreaming: initialState?.isStreaming ?? false,
+    requestId: initialState?.requestId ?? null,
+    latencyMs: initialState?.latencyMs ?? null,
+    error: initialState?.error ?? null,
+    usage: initialState?.usage ?? null,
+    providerTrace: initialState?.providerTrace ?? null,
+  };
+}
+
+export function useToolExecution(
+  toolSlug: string,
+  messages: ToolExecutionMessages,
+  locale: Locale,
+  options: UseToolExecutionOptions = {},
+) {
+  const { initialState = null, onStateChange } = options;
+  const [state, setState] = useState<ToolExecutionState>(() => createDefaultToolExecutionState(initialState));
   const abortRef = useRef<AbortController | null>(null);
+  const onStateChangeRef = useRef(onStateChange);
 
   useEffect(() => {
     return () => abortRef.current?.abort();
   }, []);
+
+  useEffect(() => {
+    onStateChangeRef.current = onStateChange;
+  }, [onStateChange]);
+
+  useEffect(() => {
+    /**
+     * 将外部回调放进 ref，仅在执行状态真正变化时通知外层。
+     *
+     * 这样可以避免父组件每次 render 传入新函数引用时触发“伪变化”，
+     * 防止统一工作台受控模式下出现不必要的状态回写与重复渲染。
+     */
+    onStateChangeRef.current?.(state);
+  }, [state]);
 
   const execute = useCallback(
     async (input: ToolExecuteRequest["input"], model?: string) => {

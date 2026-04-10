@@ -66,6 +66,8 @@ loki_host_port=$(load_env_value "LOKI_HOST_PORT")
 loki_host_port="${loki_host_port:-3100}"
 grafana_host_port=$(load_env_value "GRAFANA_HOST_PORT")
 grafana_host_port="${grafana_host_port:-3001}"
+payload_host_port=$(load_env_value "PAYLOAD_HOST_PORT")
+payload_host_port="${payload_host_port:-3011}"
 
 check_service "frontend" "$frontend_url" "200" || all_ok=false
 check_service "backend" "http://localhost:${backend_host_port}/health" "200" || all_ok=false
@@ -81,6 +83,7 @@ fi
 
 check_service "loki" "http://localhost:${loki_host_port}/ready" "200" || all_ok=false
 check_service "grafana" "http://localhost:${grafana_host_port}/api/health" "200" || all_ok=false
+check_service "payload-cms" "http://localhost:${payload_host_port}" "200 302" || all_ok=false
 
 if $all_ok; then
   echo "✅ 所有服务正常"

@@ -13,10 +13,54 @@ export interface AuthPayload {
   name?: string;
 }
 
+export interface RefreshTokenRequest {
+  refresh_token: string;
+  device_id: string;
+}
+
+export interface LogoutRequest {
+  refresh_token: string;
+}
+
 export interface AuthResponse {
   access_token: string;
+  refresh_token: string;
   token_type: "bearer";
   user: UserProfile;
+}
+
+export type BillingProduct = "subscription_pro" | "credit_pack_small";
+
+export interface CheckoutSessionRequest {
+  product: BillingProduct;
+  success_url: string;
+  cancel_url: string;
+}
+
+export interface CheckoutSessionResponse {
+  session_id: string;
+  checkout_url: string;
+}
+
+export interface PortalSessionRequest {
+  return_url: string;
+}
+
+export interface PortalSessionResponse {
+  portal_url: string;
+}
+
+export interface SubscriptionSnapshot {
+  plan_code: string;
+  status: string;
+  current_period_end: string | null;
+  cancel_at_period_end: boolean;
+}
+
+export interface CmsSsoBridgeResponse {
+  studio_url: string;
+  expires_at: number;
+  role: string;
 }
 
 export interface ToolSummary {

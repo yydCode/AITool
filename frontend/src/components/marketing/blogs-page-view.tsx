@@ -11,6 +11,7 @@ interface BlogEntry {
   date: string;
   title: string;
   summary: string;
+  slug?: string;
 }
 
 const blogsStoryCopy: Record<
@@ -244,8 +245,16 @@ const blogsPageCopy: Record<
  * 2. 内容以“更新摘要”形式呈现，避免用户点击后遇到空页或 404。
  * 3. 提供回到功能区的直达入口，维持首页信息架构闭环。
  */
-export function BlogsPageView({ locale }: { locale: Locale }) {
-  const copy = blogsPageCopy[locale];
+export interface BlogsPageContentOverride {
+  badge: string;
+  title: string;
+  description: string;
+  featureCta: string;
+  entries: BlogEntry[];
+}
+
+export function BlogsPageView({ locale, contentOverride }: { locale: Locale; contentOverride?: BlogsPageContentOverride }) {
+  const copy = contentOverride ?? blogsPageCopy[locale];
   const storyCopy = blogsStoryCopy[locale];
 
   return (
@@ -278,11 +287,19 @@ export function BlogsPageView({ locale }: { locale: Locale }) {
           <div className="grid gap-4">
             {copy.entries.map((entry) => (
               <article
-                key={`${entry.date}-${entry.title}`}
+                key={entry.slug ?? `${entry.date}-${entry.title}`}
                 className="rounded-[24px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] p-5 shadow-[var(--v0-shadow)] backdrop-blur-xl"
               >
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{entry.date}</p>
-                <h2 className="mt-2 text-xl font-semibold tracking-[-0.03em] text-[color:var(--v0-text)]">{entry.title}</h2>
+                {entry.slug ? (
+                  <h2 className="mt-2 text-xl font-semibold tracking-[-0.03em] text-[color:var(--v0-text)]">
+                    <Link href={localizePath(locale, `/blogs/${entry.slug}`)} className="hover:underline">
+                      {entry.title}
+                    </Link>
+                  </h2>
+                ) : (
+                  <h2 className="mt-2 text-xl font-semibold tracking-[-0.03em] text-[color:var(--v0-text)]">{entry.title}</h2>
+                )}
                 <p className="mt-3 text-sm leading-7 text-[color:var(--v0-text-2)]">{entry.summary}</p>
               </article>
             ))}

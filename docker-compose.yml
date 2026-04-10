@@ -1,5 +1,5 @@
 # Docker Compose - 生产环境编排
-# 8 服务：frontend + backend + llm-proxy + loki + promtail + grafana + db + redis
+# 9 服务：frontend + backend + payload-cms + llm-proxy + loki + promtail + grafana + db + redis
 
 services:
   # === 应用层 ===
@@ -47,8 +47,35 @@ services:
       - PUBLIC_ASSET_DIR=${PUBLIC_ASSET_DIR:-.runtime/public-assets}
       - PUBLIC_ASSET_TTL_SECONDS=${PUBLIC_ASSET_TTL_SECONDS:-3600}
       - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-this-in-production}
+      - REFRESH_TOKEN_EXPIRE_DAYS=${REFRESH_TOKEN_EXPIRE_DAYS:-30}
+      - PAYLOAD_PUBLIC_SERVER_URL=${PAYLOAD_PUBLIC_SERVER_URL:-http://localhost:3011}
+      - PAYLOAD_ADMIN_SSO_BRIDGE_SECRET=${PAYLOAD_ADMIN_SSO_BRIDGE_SECRET:-change-this-cms-bridge-secret}
+      - RATE_LIMIT_ENABLED=${RATE_LIMIT_ENABLED:-true}
+      - RATE_LIMIT_LOGIN_PER_MINUTE=${RATE_LIMIT_LOGIN_PER_MINUTE:-20}
+      - RATE_LIMIT_BILLING_PER_MINUTE=${RATE_LIMIT_BILLING_PER_MINUTE:-15}
+      - RATE_LIMIT_WEBHOOK_PER_MINUTE=${RATE_LIMIT_WEBHOOK_PER_MINUTE:-60}
+      - RATE_LIMIT_EXECUTION_PER_MINUTE=${RATE_LIMIT_EXECUTION_PER_MINUTE:-30}
       - LOG_FORMAT=json
     depends_on: [db, redis, llm-proxy]
+    logging: *json-logging
+
+  payload-cms:
+    build:
+      context: ./payload-cms
+      args:
+        NODE_BASE_IMAGE: ${NODE_BASE_IMAGE:-docker.m.daocloud.io/library/node:20-alpine}
+    ports: ["${PAYLOAD_HOST_PORT:-3011}:3011"]
+    environment:
+      - PAYLOAD_PORT=3011
+      - PAYLOAD_SECRET=${PAYLOAD_SECRET:-change-this-payload-secret}
+      - PAYLOAD_ADMIN_SESSION_SECRET=${PAYLOAD_ADMIN_SESSION_SECRET:-change-this-payload-admin-session-secret}
+      - PAYLOAD_ADMIN_SSO_BRIDGE_SECRET=${PAYLOAD_ADMIN_SSO_BRIDGE_SECRET:-change-this-cms-bridge-secret}
+      - PAYLOAD_API_KEY=${PAYLOAD_API_KEY:-}
+      - PAYLOAD_PUBLIC_SERVER_URL=http://localhost:${PAYLOAD_HOST_PORT:-3011}
+      - FRONTEND_PUBLIC_URL=http://localhost:${FRONTEND_HOST_PORT:-3010}
+      - PAYLOAD_DATABASE_URI=file:/app/.data/payload.db
+    volumes:
+      - payload-data:/app/.data
     logging: *json-logging
 
   # === AI 层 ===
@@ -110,5 +137,6 @@ services:
 volumes:
   pgdata:
   redisdata:
+  payload-data:
   loki-data:
   grafana-data:

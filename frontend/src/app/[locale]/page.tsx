@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { HomePageView } from "@/components/marketing/page-views";
 import { getLocaleMessages } from "@/config/marketing";
 import { buildMetadata } from "@/lib/seo";
+import { getCmsHomeContent, getCmsHomeSeo } from "@/lib/cms/payload-service";
 import { routing } from "@/i18n/routing";
 
 interface LocalizedPageProps {
@@ -18,7 +19,8 @@ export async function generateMetadata({ params }: LocalizedPageProps): Promise<
     return {};
   }
 
-  return buildMetadata(locale, getLocaleMessages(locale).home.seo);
+  const cmsSeo = await getCmsHomeSeo(locale);
+  return buildMetadata(locale, cmsSeo ?? getLocaleMessages(locale).home.seo);
 }
 
 export default async function LocalizedHomePage({ params }: LocalizedPageProps) {
@@ -28,5 +30,6 @@ export default async function LocalizedHomePage({ params }: LocalizedPageProps) 
     notFound();
   }
 
-  return <HomePageView locale={locale} />;
+  const cmsContent = await getCmsHomeContent(locale);
+  return <HomePageView locale={locale} contentOverride={cmsContent ?? undefined} />;
 }

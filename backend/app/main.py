@@ -13,6 +13,7 @@ from app.config import settings
 from app.core.database import AsyncSessionLocal, engine
 from app.core.errors import validation_exception_handler_entrypoint
 from app.core.middleware import RequestIdMiddleware
+from app.core.rate_limit import RateLimitMiddleware
 from app.logging_config import setup_logging
 from app.models import Base
 from app.services import ToolService
@@ -45,6 +46,7 @@ app = FastAPI(
 )
 
 app.add_middleware(RequestIdMiddleware)
+app.add_middleware(RateLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,

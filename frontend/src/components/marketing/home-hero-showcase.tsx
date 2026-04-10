@@ -7,8 +7,8 @@ import { useEffect, useMemo, useState } from "react";
 
 import { getToolStageMedia } from "@/config/tool-media";
 import { getV0ToolCopy } from "@/config/v0-content";
-import { localizePath } from "@/lib/i18n";
 import { PUBLIC_IMAGE_TOOL_SLUGS } from "@/lib/public-tools";
+import { buildWorkspaceToolHref } from "@/lib/workspace-routing";
 import type { Locale } from "@/types/marketing";
 
 const AUTOPLAY_MS = 4200;
@@ -115,7 +115,7 @@ export function HomeHeroShowcase({ locale }: { locale: Locale }) {
               return (
                 <Link
                   key={tool.slug}
-                  href={localizePath(locale, `/tools/${tool.slug}`)}
+                  href={buildWorkspaceToolHref(locale, tool.slug)}
                   className="group relative block w-full rounded-[20px] px-4 py-4 text-left transition-all duration-200 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/50"
                   aria-current={isActive ? "true" : undefined}
                   onMouseEnter={() => {

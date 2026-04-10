@@ -1,6 +1,6 @@
 import { CircleHelp } from "lucide-react";
 
-import { getV0SiteCopy } from "@/config/v0-content";
+import { getV0SiteCopy, type V0FaqEntry } from "@/config/v0-content";
 import type { Locale } from "@/types/marketing";
 
 import { LandingShell } from "../layout/landing-shell";
@@ -31,10 +31,19 @@ const faqPageLocaleCopy: Record<Locale, { title: string; subtitle: string }> = {
  * 2. 复用定价页 FAQ 文案源，避免额外维护重复问答数据。
  * 3. 卡片保持统一节奏和高对比排版，保证深色与浅色主题下都清晰可读。
  */
-export function FaqPageView({ locale }: { locale: Locale }) {
+export interface FaqPageContentOverride {
+  title?: string;
+  subtitle?: string;
+  items?: V0FaqEntry[];
+}
+
+export function FaqPageView({ locale, contentOverride }: { locale: Locale; contentOverride?: FaqPageContentOverride }) {
   const siteCopy = getV0SiteCopy(locale);
   const pageCopy = faqPageLocaleCopy[locale];
   const pricingCopy = siteCopy.pricing;
+  const title = contentOverride?.title ?? pageCopy.title;
+  const subtitle = contentOverride?.subtitle ?? pageCopy.subtitle;
+  const faqItems = contentOverride?.items ?? pricingCopy.faq;
 
   return (
     <LandingShell locale={locale}>
@@ -45,13 +54,13 @@ export function FaqPageView({ locale }: { locale: Locale }) {
               className="text-balance text-5xl font-bold tracking-[-0.055em] text-[color:var(--v0-text)] sm:text-6xl"
               style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}
             >
-              {pageCopy.title}
+              {title}
             </h1>
-            <p className="mt-4 text-base leading-8 text-[color:var(--v0-text-2)]">{pageCopy.subtitle}</p>
+            <p className="mt-4 text-base leading-8 text-[color:var(--v0-text-2)]">{subtitle}</p>
           </div>
 
           <div className="mt-10 grid gap-5 md:mt-12">
-            {pricingCopy.faq.map((item) => (
+            {faqItems.map((item) => (
               <article
                 key={item.question}
                 className="rounded-[28px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-5 py-5 backdrop-blur-xl sm:px-7 sm:py-6"

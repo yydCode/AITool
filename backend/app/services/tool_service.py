@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.core.i18n import DEFAULT_LOCALE, Locale, MessageKey, translate_message
 from app.models import Tool, ToolCategory, User
-from app.repositories import ToolRepository, UsageRepository, UserRepository
+from app.repositories import BillingRepository, ToolRepository, UsageRepository, UserRepository
 from app.schemas.common import (
     SSEAsset,
     SSEDoneEvent,
@@ -299,6 +299,7 @@ class ToolService:
         self.tool_repo = ToolRepository(session)
         self.user_repo = UserRepository(session)
         self.usage_repo = UsageRepository(session)
+        self.billing_repo = BillingRepository(session)
         self.llm_service = llm_service or LLMService()
         self.fal_provider = FalImageProvider()
         self.bytedance_provider = ByteDanceImageProvider()
@@ -421,8 +422,13 @@ class ToolService:
             output_tokens = self._estimate_tokens(output_text)
             latency_ms = int((time.perf_counter() - start_perf) * 1000)
             credits_cost = max(reserved_credits, ceil((input_tokens + output_tokens) / 100))
-            credits_after = max(user.credits - credits_cost, 0)
-            await self.user_repo.update_credits(user, credits_after)
+            await self._deduct_credits_with_ledger(
+                user=user,
+                credits_to_deduct=credits_cost,
+                request_id=request_id,
+                tool_slug=resolved_tool_slug,
+                memo="text tool execution credits deduction",
+            )
 
             usage = SSEUsage(
                 input_tokens=input_tokens,
@@ -550,8 +556,13 @@ class ToolService:
                 request_base_url=request_base_url,
             )
             latency_ms = int((time.perf_counter() - start_perf) * 1000)
-            credits_after = max(user.credits - reserved_credits, 0)
-            await self.user_repo.update_credits(user, credits_after)
+            await self._deduct_credits_with_ledger(
+                user=user,
+                credits_to_deduct=reserved_credits,
+                request_id=request_id,
+                tool_slug=tool_slug,
+                memo="image tool execution credits deduction",
+            )
 
             usage = SSEUsage(
                 input_tokens=result.input_tokens + helper_result.input_tokens,
@@ -1244,6 +1255,44 @@ class ToolService:
         if isinstance(execution, dict):
             return execution
         return {}
+
+    async def _deduct_credits_with_ledger(
+        self,
+        *,
+        user: User,
+        credits_to_deduct: int,
+        request_id: str,
+        tool_slug: str,
+        memo: str,
+    ) -> None:
+        """
+        统一处理执行扣费与账本写入, 保证每次扣费都能追溯。
+
+        设计约束:
+        1. `request_id` 作为幂等主键, 避免请求重放导致重复扣费;
+        2. 扣费与账本在同一事务中执行, 避免“余额已变但无流水”的不一致;
+        3. 扣费流水使用负 delta, 和充值流水保持统一语义。
+        """
+        if credits_to_deduct <= 0:
+            return
+
+        idempotency_key = f"usage:deduct:{request_id}"
+        existing = await self.billing_repo.get_credit_ledger_by_idempotency_key(idempotency_key)
+        if existing is not None:
+            return
+
+        balance_after = max(user.credits - credits_to_deduct, 0)
+        await self.user_repo.update_credits(user, balance_after)
+        await self.billing_repo.create_credit_ledger(
+            user_id=user.id,
+            delta=-credits_to_deduct,
+            balance_after=balance_after,
+            reason="tool_execution",
+            source_type="tool_execute",
+            source_ref=request_id,
+            idempotency_key=idempotency_key,
+            memo=f"{memo}; tool_slug={tool_slug}",
+        )
 
     @staticmethod
     def _to_summary(tool: Tool) -> ToolSummary:

@@ -7,7 +7,14 @@ from app.api.deps import get_current_user
 from app.core.database import get_db_session
 from app.models import User
 from app.repositories import UsageRepository
-from app.schemas.user import UsageListResponse, UsageRecordResponse, UserResponse
+from app.schemas.user import (
+    UsageListResponse,
+    UsageRecordResponse,
+    UserResponse,
+    UserSessionListResponse,
+    UserSessionResponse,
+)
+from app.services import AuthService
 
 router = APIRouter(prefix="/api/v1/users", tags=["users"])
 
@@ -20,6 +27,8 @@ async def current_user_info(user: User = Depends(get_current_user)) -> UserRespo
         name=user.name,
         credits=user.credits,
         plan=user.plan,
+        cms_role=user.cms_role,
+        backoffice_enabled=user.backoffice_enabled,
         created_at=user.created_at,
     )
 
@@ -55,3 +64,36 @@ async def current_user_usage(
         for row in rows
     ]
     return UsageListResponse(items=items, total=total)
+
+
+@router.get("/me/sessions", response_model=UserSessionListResponse)
+async def current_user_sessions(
+    user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> UserSessionListResponse:
+    service = AuthService(session)
+    rows = await service.list_active_sessions(user=user)
+    return UserSessionListResponse(
+        items=[
+            UserSessionResponse(
+                id=row.id,
+                device_id=row.device_id,
+                user_agent=row.user_agent,
+                ip_address=row.ip_address,
+                created_at=row.created_at,
+                expires_at=row.expires_at,
+            )
+            for row in rows
+        ]
+    )
+
+
+@router.delete("/me/sessions/{session_id}")
+async def revoke_user_session(
+    session_id: str,
+    user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> dict[str, bool]:
+    service = AuthService(session)
+    await service.revoke_session(user=user, session_id=session_id)
+    return {"ok": True}

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ToolLandingPageView } from "@/components/marketing/page-views";
 import { getToolMarketingEntry } from "@/config/marketing";
 import { routing } from "@/i18n/routing";
+import { getCmsToolLandingContent, getCmsToolLandingSeo } from "@/lib/cms/payload-service";
 import { buildMetadata } from "@/lib/seo";
 
 interface ToolDetailPageProps {
@@ -18,13 +19,13 @@ export async function generateMetadata({ params }: ToolDetailPageProps): Promise
     return {};
   }
 
-  const content = getToolMarketingEntry(locale, slug);
-
-  if (!content) {
-    return {};
+  const cmsSeo = await getCmsToolLandingSeo(locale, slug);
+  if (cmsSeo) {
+    return buildMetadata(locale, cmsSeo);
   }
 
-  return buildMetadata(locale, content.seo);
+  const content = getToolMarketingEntry(locale, slug);
+  return content ? buildMetadata(locale, content.seo) : {};
 }
 
 export default async function LocalizedToolDetailPage({ params }: ToolDetailPageProps) {
@@ -38,5 +39,6 @@ export default async function LocalizedToolDetailPage({ params }: ToolDetailPage
     notFound();
   }
 
-  return <ToolLandingPageView locale={locale} slug={slug} />;
+  const cmsContent = await getCmsToolLandingContent(locale, slug);
+  return <ToolLandingPageView locale={locale} slug={slug} contentOverride={cmsContent ?? undefined} />;
 }

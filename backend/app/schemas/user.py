@@ -22,11 +22,14 @@ class UserResponse(BaseModel):
     name: str
     credits: int
     plan: str
+    cms_role: str
+    backoffice_enabled: bool
     created_at: datetime
 
 
 class AuthResponse(BaseModel):
     access_token: str
+    refresh_token: str
     token_type: str = "bearer"
     user: UserResponse
 
@@ -51,3 +54,25 @@ class UsageRecordResponse(BaseModel):
 class UsageListResponse(BaseModel):
     items: list[UsageRecordResponse]
     total: int
+
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str = Field(min_length=32)
+    device_id: str = Field(min_length=1, max_length=128)
+
+
+class LogoutRequest(BaseModel):
+    refresh_token: str = Field(min_length=32)
+
+
+class UserSessionResponse(BaseModel):
+    id: str
+    device_id: str
+    user_agent: str | None
+    ip_address: str | None
+    created_at: datetime
+    expires_at: datetime
+
+
+class UserSessionListResponse(BaseModel):
+    items: list[UserSessionResponse]

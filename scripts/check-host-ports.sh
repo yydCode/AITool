@@ -88,6 +88,7 @@ COMPOSE_PROJECT_NAME=$(compose_project_name)
 PORT_CHECKS=(
   "frontend:FRONTEND_HOST_PORT:3010"
   "backend:BACKEND_HOST_PORT:8000"
+  "payload-cms:PAYLOAD_HOST_PORT:3011"
   "llm-proxy:LITELLM_HOST_PORT:4000"
   "loki:LOKI_HOST_PORT:3100"
   "grafana:GRAFANA_HOST_PORT:3001"

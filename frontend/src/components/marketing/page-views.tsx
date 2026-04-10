@@ -9,12 +9,15 @@ import { LandingShell } from "@/components/layout/landing-shell";
 import { WorkbenchShell } from "@/components/layout/workbench-shell";
 import { getLocaleMessages, getToolMarketingEntry } from "@/config/marketing";
 import { getToolStageCopy, getToolStageMedia, v0Gallery } from "@/config/tool-media";
-import { getV0SiteCopy, getV0ToolCopy, type V0ExampleCard, type V0ToolCardCopy } from "@/config/v0-content";
+import { getV0SiteCopy, getV0ToolCopy, type V0ExampleCard, type V0SiteCopy, type V0ToolCardCopy } from "@/config/v0-content";
 import { localizePath } from "@/lib/i18n";
+import { getCmsOpsConfig } from "@/lib/cms/payload-service";
 import { filterPublicImageTools, PUBLIC_IMAGE_TOOL_SLUGS } from "@/lib/public-tools";
 import { absoluteUrl } from "@/lib/seo";
-import { fetchToolDetail, fetchTools } from "@/services/tools";
+import { buildWorkspaceToolHref } from "@/lib/workspace-routing";
+import { fetchTools } from "@/services/tools";
 import type { ToolSummary } from "@/types/contracts";
+import type { CmsHomeContentOverride, CmsPricingContentOverride, CmsToolLandingContentOverride } from "@/types/cms";
 import type { Locale } from "@/types/marketing";
 
 import { StructuredData } from "./structured-data";
@@ -24,7 +27,7 @@ import { SmoothScroll } from "./smooth-scroll";
 import { HomeHeroShowcase } from "./home-hero-showcase";
 import { AlternatingStorySection, type AlternatingStoryItem } from "./alternating-story-section";
 import { HomeBentoMarquee } from "./home-bento-marquee";
-import { ToolExecutionPanel } from "../tools/tool-execution-panel";
+import { AdaptiveOverlayCopy } from "../shared/adaptive-overlay-copy";
 
 const iconMap = {
   "background-remover": ScissorsSquare,
@@ -68,6 +71,115 @@ const marketingLocaleCopy: Record<
     faqTitle: "FAQ",
   },
 };
+
+const homeToolSectionCopy: Record<
+  Locale,
+  {
+    viewMoreLabel: string;
+  }
+> = {
+  en: {
+    viewMoreLabel: "View Full Tool List",
+  },
+  "zh-CN": {
+    viewMoreLabel: "查看更多完整功能列表",
+  },
+  fr: {
+    viewMoreLabel: "Voir la liste complète des outils",
+  },
+  es: {
+    viewMoreLabel: "Ver la lista completa de herramientas",
+  },
+};
+
+const toolDetailLocaleCopy: Record<
+  Locale,
+  {
+    executeHint: string;
+    openInWorkspaceLabel: string;
+    browseAllToolsLabel: string;
+  }
+> = {
+  en: {
+    executeHint: "This page is for SEO and capability overview. Use the unified workspace to run and download results.",
+    openInWorkspaceLabel: "Run In Unified Workspace",
+    browseAllToolsLabel: "Browse All Tools",
+  },
+  "zh-CN": {
+    executeHint: "当前页面用于 SEO 与能力说明，执行请进入统一工作台。",
+    openInWorkspaceLabel: "在统一工作台中运行",
+    browseAllToolsLabel: "查看全部工具",
+  },
+  fr: {
+    executeHint: "Cette page sert au SEO et à la présentation. Lancez l’exécution depuis le workspace unifié.",
+    openInWorkspaceLabel: "Exécuter dans le workspace unifié",
+    browseAllToolsLabel: "Voir tous les outils",
+  },
+  es: {
+    executeHint: "Esta página es para SEO y presentación. Ejecuta y descarga desde el workspace unificado.",
+    openInWorkspaceLabel: "Ejecutar en workspace unificado",
+    browseAllToolsLabel: "Ver todas las herramientas",
+  },
+};
+
+const HOME_TOOL_ROW_VISIBLE_COUNT = 3;
+
+function mergeHomeCopy(base: V0SiteCopy["home"], override?: CmsHomeContentOverride): V0SiteCopy["home"] {
+  if (!override) {
+    return base;
+  }
+
+  return {
+    ...base,
+    ...override,
+    primaryCta: {
+      ...base.primaryCta,
+      ...(override.primaryCta ?? {}),
+    },
+    secondaryCta: {
+      ...base.secondaryCta,
+      ...(override.secondaryCta ?? {}),
+    },
+  };
+}
+
+function mergePricingCopy(base: V0SiteCopy["pricing"], override?: CmsPricingContentOverride): V0SiteCopy["pricing"] {
+  if (!override) {
+    return base;
+  }
+
+  return {
+    ...base,
+    ...override,
+    plans: override.plans ?? base.plans,
+    faq: override.faq ?? base.faq,
+  };
+}
+
+/**
+ * 统一把“进入执行工作台”的 CTA 跳转到 `/workspace`。
+ *
+ * 兼容策略：
+ * - 旧配置里的 `/tools` 入口会自动映射到独立工作台首页；
+ * - 旧配置里的 `/tools/{slug}`（含 `#workspace`）会映射到 `/workspace?tool={slug}`；
+ * - 非工具执行类链接保持原始站点路由。
+ */
+function resolveWorkspaceEntryHref(locale: Locale, href: string): string {
+  const normalized = href.trim();
+  const [pathOnly] = normalized.split("#");
+  const [pathname] = pathOnly.split("?");
+
+  if (pathname === "/tools") {
+    return localizePath(locale, "/workspace");
+  }
+
+  const toolMatch = pathname.match(/^\/tools\/([^/]+)$/);
+  if (toolMatch?.[1]) {
+    return buildWorkspaceToolHref(locale, toolMatch[1]);
+  }
+
+  return localizePath(locale, normalized);
+}
 
 const alternatingSectionCopy: Record<
   Locale,
@@ -515,10 +627,13 @@ function ToolCard({
             </span>
           </div>
           <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4">
-            <div>
-              <p className="text-2xl font-semibold tracking-[-0.05em] text-white">{tool.title}</p>
-              <p className="mt-2 max-w-[26rem] text-sm leading-7 text-zinc-300/90">{tool.description}</p>
-            </div>
+            <AdaptiveOverlayCopy
+              imageSrc={media.primary.src}
+              title={tool.title}
+              description={tool.description}
+              titleClassName="text-2xl font-semibold tracking-[-0.05em]"
+              descriptionClassName="mt-2 max-w-[26rem] text-sm leading-7"
+            />
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-zinc-700 bg-zinc-900/80 text-white">
               <Icon className="h-5 w-5" />
             </span>
@@ -534,7 +649,7 @@ function ToolCard({
       </div>
       <div className="mt-5 flex items-center justify-between gap-4">
         <span className="text-xs uppercase tracking-[0.18em] text-zinc-500">{getToolStageCopy(locale, tool.slug).overlayLabel}</span>
-        <Link href={localizePath(locale, `/tools/${tool.slug}`)} className="v0-btn v0-btn-secondary">
+        <Link href={buildWorkspaceToolHref(locale, tool.slug)} className="v0-btn v0-btn-secondary">
           {tool.ctaLabel}
           <ArrowRight className="h-4 w-4" />
         </Link>
@@ -608,10 +723,16 @@ function WorkspaceHeroStage({ locale }: { locale: Locale }) {
   );
 }
 
-function buildToolCards(locale: Locale, tools: ToolSummary[]): Array<V0ToolCardCopy & { isActive: boolean }> {
+function buildToolCardsWithOps(
+  locale: Locale,
+  tools: ToolSummary[],
+  hiddenToolSlugs: string[],
+): Array<V0ToolCardCopy & { isActive: boolean }> {
   const filtered = filterPublicImageTools(tools);
+  const hiddenToolSet = new Set(hiddenToolSlugs);
 
   return [...filtered]
+    .filter((tool) => !hiddenToolSet.has(tool.slug))
     .sort((left, right) => PUBLIC_IMAGE_TOOL_SLUGS.indexOf(left.slug as (typeof PUBLIC_IMAGE_TOOL_SLUGS)[number]) - PUBLIC_IMAGE_TOOL_SLUGS.indexOf(right.slug as (typeof PUBLIC_IMAGE_TOOL_SLUGS)[number]))
     .flatMap((tool) => {
       const copy = getV0ToolCopy(locale, tool.slug);
@@ -629,15 +750,30 @@ async function HomeToolCardsSection({
   locale: Locale;
   toolsPromise: Promise<ToolSummary[]>;
 }) {
-  const tools = buildToolCards(locale, await toolsPromise);
+  const [toolsData, opsConfig] = await Promise.all([toolsPromise, getCmsOpsConfig(locale)]);
+  const tools = buildToolCardsWithOps(locale, toolsData, opsConfig?.hiddenToolSlugs ?? []);
+  const visibleTools = tools.slice(0, HOME_TOOL_ROW_VISIBLE_COUNT);
+  const hasMoreTools = tools.length > visibleTools.length;
 
   return (
-    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-      {tools.map((tool) => (
-        <Reveal key={tool.slug}>
-          <ToolCard locale={locale} tool={tool} isActive={tool.isActive} />
-        </Reveal>
-      ))}
+    <div className="space-y-5">
+      {/* 首页工具区默认只保留一行精选卡片，避免未来工具数量增长后把首页拉得过长。 */}
+      <div className="grid gap-5 md:grid-cols-3">
+        {visibleTools.map((tool) => (
+          <Reveal key={tool.slug}>
+            <ToolCard locale={locale} tool={tool} isActive={tool.isActive} />
+          </Reveal>
+        ))}
+      </div>
+
+      {hasMoreTools ? (
+        <div className="flex justify-center md:justify-end">
+          <Link href={localizePath(locale, "/tools")} className="v0-btn v0-btn-secondary px-6 py-2.5 text-sm">
+            {homeToolSectionCopy[locale].viewMoreLabel}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -649,7 +785,8 @@ async function WorkspaceToolCardsSection({
   locale: Locale;
   toolsPromise: Promise<ToolSummary[]>;
 }) {
-  const tools = buildToolCards(locale, await toolsPromise);
+  const [toolsData, opsConfig] = await Promise.all([toolsPromise, getCmsOpsConfig(locale)]);
+  const tools = buildToolCardsWithOps(locale, toolsData, opsConfig?.hiddenToolSlugs ?? []);
 
   return (
     <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -662,8 +799,15 @@ async function WorkspaceToolCardsSection({
   );
 }
 
-export async function HomePageView({ locale }: { locale: Locale }) {
-  const siteCopy = getV0SiteCopy(locale);
+export async function HomePageView({
+  locale,
+  contentOverride,
+}: {
+  locale: Locale;
+  contentOverride?: CmsHomeContentOverride;
+}) {
+  const baseSiteCopy = getV0SiteCopy(locale);
+  const siteCopy = { ...baseSiteCopy, home: mergeHomeCopy(baseSiteCopy.home, contentOverride) };
   const seoMessages = getLocaleMessages(locale);
   /**
    * 首屏先启动工具目录请求，但不再阻塞整个首页返回。
@@ -709,7 +853,7 @@ export async function HomePageView({ locale }: { locale: Locale }) {
               </h1>
               <p className="mx-auto max-w-3xl text-lg leading-8 text-zinc-400">{siteCopy.home.description}</p>
               <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-                <Link href={localizePath(locale, siteCopy.home.primaryCta.href)} className="v0-btn v0-btn-primary v0-shimmer px-8 py-3 text-base">
+                <Link href={resolveWorkspaceEntryHref(locale, siteCopy.home.primaryCta.href)} className="v0-btn v0-btn-primary v0-shimmer px-8 py-3 text-base">
                   {siteCopy.home.primaryCta.label}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -750,7 +894,7 @@ export async function HomePageView({ locale }: { locale: Locale }) {
             <Reveal>
               <SectionHeading eyebrow="Tool set" title={siteCopy.home.toolSectionTitle} description={siteCopy.home.toolSectionDescription} />
             </Reveal>
-            <Suspense fallback={<ToolCardsFallbackGrid />}>
+            <Suspense fallback={<ToolCardsFallbackGrid count={3} />}>
               <HomeToolCardsSection locale={locale} toolsPromise={toolsPromise} />
             </Suspense>
           </div>
@@ -778,7 +922,7 @@ export async function HomePageView({ locale }: { locale: Locale }) {
             </h2>
             <p className="mx-auto mt-4 max-w-3xl text-lg leading-8 text-zinc-400">{siteCopy.home.finalDescription}</p>
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <Link href={localizePath(locale, siteCopy.home.primaryCta.href)} className="v0-btn v0-btn-primary v0-shimmer px-8 py-3 text-base">
+              <Link href={resolveWorkspaceEntryHref(locale, siteCopy.home.primaryCta.href)} className="v0-btn v0-btn-primary v0-shimmer px-8 py-3 text-base">
                 {siteCopy.home.primaryCta.label}
                 <ArrowRight className="h-4 w-4" />
               </Link>
@@ -793,8 +937,15 @@ export async function HomePageView({ locale }: { locale: Locale }) {
   );
 }
 
-export function PricingPageView({ locale }: { locale: Locale }) {
-  const siteCopy = getV0SiteCopy(locale);
+export function PricingPageView({
+  locale,
+  contentOverride,
+}: {
+  locale: Locale;
+  contentOverride?: CmsPricingContentOverride;
+}) {
+  const baseSiteCopy = getV0SiteCopy(locale);
+  const siteCopy = { ...baseSiteCopy, pricing: mergePricingCopy(baseSiteCopy.pricing, contentOverride) };
   const seoMessages = getLocaleMessages(locale);
 
   const structuredData = {
@@ -867,7 +1018,7 @@ export function PricingPageView({ locale }: { locale: Locale }) {
                 {marketingLocaleCopy[locale].createAccount}
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href={localizePath(locale, "/tools")} className="v0-btn v0-btn-secondary px-8 py-3 text-base">
+              <Link href={localizePath(locale, "/workspace")} className="v0-btn v0-btn-secondary px-8 py-3 text-base">
                 {marketingLocaleCopy[locale].openWorkspace}
               </Link>
             </div>
@@ -913,7 +1064,7 @@ export async function WorkspaceHomePageView({ locale }: { locale: Locale }) {
             </h1>
             <p className="max-w-[760px] text-lg leading-8 text-zinc-400">{siteCopy.workspace.description}</p>
             <div className="flex flex-wrap gap-3">
-              <Link href={localizePath(locale, siteCopy.workspace.primaryCta.href)} className="v0-btn v0-btn-primary v0-shimmer">
+              <Link href={resolveWorkspaceEntryHref(locale, siteCopy.workspace.primaryCta.href)} className="v0-btn v0-btn-primary v0-shimmer">
                 {siteCopy.workspace.primaryCta.label}
               </Link>
               <Link href={localizePath(locale, siteCopy.workspace.secondaryCta.href)} className="v0-btn v0-btn-secondary">
@@ -988,7 +1139,7 @@ export async function WorkspaceHomePageView({ locale }: { locale: Locale }) {
                 <p className="max-w-[760px] text-base leading-8 text-zinc-400">{siteCopy.workspace.finalDescription}</p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <Link href={localizePath(locale, siteCopy.workspace.primaryCta.href)} className="v0-btn v0-btn-primary v0-shimmer">
+                <Link href={resolveWorkspaceEntryHref(locale, siteCopy.workspace.primaryCta.href)} className="v0-btn v0-btn-primary v0-shimmer">
                   {siteCopy.workspace.primaryCta.label}
                 </Link>
                 <Link href={localizePath(locale, siteCopy.workspace.secondaryCta.href)} className="v0-btn v0-btn-secondary">
@@ -1003,11 +1154,23 @@ export async function WorkspaceHomePageView({ locale }: { locale: Locale }) {
   );
 }
 
-export async function ToolsDirectoryPageView({ locale }: { locale: Locale }) {
+export async function ToolsDirectoryPageView({
+  locale,
+}: {
+  locale: Locale;
+}) {
   return <WorkspaceHomePageView locale={locale} />;
 }
 
-export async function ToolLandingPageView({ locale, slug }: { locale: Locale; slug: string }) {
+export async function ToolLandingPageView({
+  locale,
+  slug,
+  contentOverride,
+}: {
+  locale: Locale;
+  slug: string;
+  contentOverride?: CmsToolLandingContentOverride;
+}) {
   const seoMessages = getLocaleMessages(locale);
   const marketingEntry = getToolMarketingEntry(locale, slug);
   const toolCopy = getV0ToolCopy(locale, slug);
@@ -1016,7 +1179,10 @@ export async function ToolLandingPageView({ locale, slug }: { locale: Locale; sl
     notFound();
   }
 
-  const tool = await fetchToolDetail(slug, locale);
+  const toolTitle = contentOverride?.title ?? toolCopy.title;
+  const toolEyebrow = contentOverride?.eyebrow ?? toolCopy.eyebrow;
+  const toolFaq = contentOverride?.faq ?? toolCopy.faq;
+  const executeHint = contentOverride?.executeHint ?? toolDetailLocaleCopy[locale].executeHint;
 
   const structuredData = [
     {
@@ -1050,7 +1216,7 @@ export async function ToolLandingPageView({ locale, slug }: { locale: Locale; sl
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: toolCopy.faq.map((item) => ({
+      mainEntity: toolFaq.map((item) => ({
         "@type": "Question",
         name: item.question,
         acceptedAnswer: {
@@ -1070,26 +1236,36 @@ export async function ToolLandingPageView({ locale, slug }: { locale: Locale; sl
           <Link href={localizePath(locale, "/tools")} className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
             <span>{seoMessages.common.toolsBreadcrumb}</span>
             <span>/</span>
-            <span>{toolCopy.title}</span>
+            <span>{toolTitle}</span>
           </Link>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h1 className="text-3xl font-semibold tracking-[-0.04em] text-white sm:text-[2.6rem]" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
-              {toolCopy.title}
+              {toolTitle}
             </h1>
             <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/54">
-              {toolCopy.eyebrow}
+              {toolEyebrow}
             </span>
+          </div>
+          <p className="max-w-3xl text-sm leading-7 text-zinc-400">{executeHint}</p>
+          {/**
+           * 工具详情页在 V1 仅承担 SEO 与能力说明职责；
+           * 真实执行统一导流到 `/workspace?tool={slug}`，确保所有工具都在同一个工作台内运行。
+           */}
+          <div className="flex flex-wrap gap-3">
+            <Link
+              data-testid="tool-to-workspace-cta"
+              href={buildWorkspaceToolHref(locale, slug)}
+              className="v0-btn v0-btn-primary v0-shimmer"
+            >
+              {toolDetailLocaleCopy[locale].openInWorkspaceLabel}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link href={localizePath(locale, "/tools")} className="v0-btn v0-btn-secondary">
+              {toolDetailLocaleCopy[locale].browseAllToolsLabel}
+            </Link>
           </div>
         </div>
       </section>
-
-      <div data-testid="tool-output">
-        <ToolExecutionPanel
-          locale={locale}
-          tool={tool}
-          categoryValue={toolCopy.eyebrow}
-        />
-      </div>
 
       <section className="v0-workspace-section pb-8 pt-5">
         <div className="mx-auto grid w-full max-w-6xl gap-4">
@@ -1097,7 +1273,7 @@ export async function ToolLandingPageView({ locale, slug }: { locale: Locale; sl
             <h2 className="text-2xl font-semibold tracking-[-0.03em] text-white">{marketingLocaleCopy[locale].faqTitle}</h2>
           </Reveal>
           <div className="grid gap-4">
-            {toolCopy.faq.map((item) => (
+            {toolFaq.map((item) => (
               <Reveal key={item.question}>
                 <article className="rounded-[24px] border border-zinc-800 bg-zinc-900/70 p-5 backdrop-blur-xl">
                   <h3 className="text-base font-semibold text-white">{item.question}</h3>
@@ -1120,26 +1296,26 @@ export function AuthPageView({ locale, mode }: { locale: Locale; mode: "login" |
     <LandingShell locale={locale}>
       <section className="v0-section pb-10 pt-10 md:pt-14 lg:pt-18">
         {/**
-         * 登录/注册页采用“单卡片居中”布局：
-         * 1. 移除左侧预览区域，只保留右侧真实账户操作面板；
-         * 2. 容器限制为单列最大宽度，保证在大屏上也保持视觉聚焦；
-         * 3. 登录与注册共用同一组件，实现两页一致的结构和交互节奏。
+         * 登录/注册页采用“标准登录框”风格：
+         * 1. 卡片宽度进一步收敛到约 460px，贴近常见 SaaS 认证页的单栏比例；
+         * 2. 标题层级从“营销主标题”降级为“表单标题”，减少视觉压迫感并突出输入操作；
+         * 3. 卡片圆角与切换区样式统一为中等强度，避免视觉元素过度抢占注意力。
          */}
-        <div className="mx-auto w-full max-w-[760px]">
-          <Reveal eager className="rounded-[36px] border border-zinc-800 bg-zinc-900/80 p-6 shadow-[0_40px_120px_-70px_rgba(0,0,0,0.72)] backdrop-blur-2xl lg:p-8">
+        <div className="mx-auto w-full max-w-[460px]">
+          <Reveal eager className="rounded-[24px] border border-zinc-800 bg-zinc-900/80 p-5 shadow-[0_34px_100px_-68px_rgba(0,0,0,0.75)] backdrop-blur-2xl sm:p-6">
             <p className="v0-eyebrow">{authCopy.badge}</p>
-            <h1 className="mt-4 text-pretty text-4xl font-semibold leading-[0.98] tracking-[-0.055em] text-white sm:text-[3rem]" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
+            <h1 className="mt-3 text-pretty text-[1.85rem] font-semibold leading-[1.1] tracking-[-0.03em] text-white sm:text-[2.05rem]" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
               {authCopy.title}
             </h1>
-            <p className="mt-4 text-base leading-8 text-zinc-400">{authCopy.description}</p>
+            <p className="mt-3 text-sm leading-6 text-zinc-400">{authCopy.description}</p>
 
-            <div className="v0-divider my-6" />
+            <div className="v0-divider my-5" />
 
             <AuthForm mode={mode} locale={locale} copy={content.form} />
 
-            <div className="mt-6 flex items-center justify-between gap-3 rounded-[22px] border border-zinc-800 bg-zinc-900/80 px-4 py-3 text-sm text-zinc-400">
+            <div className="mt-5 flex min-h-[50px] items-center justify-between gap-3 rounded-[14px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] px-4 py-3 text-sm text-[color:var(--v0-text-2)]">
               <span>{content.switchPrompt}</span>
-              <Link href={localizePath(locale, content.switchCta.href)} className="font-semibold text-white transition hover:text-zinc-200">
+              <Link href={localizePath(locale, content.switchCta.href)} className="font-semibold text-[color:var(--v0-text)] transition-opacity hover:opacity-80">
                 {content.switchCta.label}
               </Link>
             </div>

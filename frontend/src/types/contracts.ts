@@ -4,6 +4,8 @@ export interface UserProfile {
   name: string;
   credits: number;
   plan: string;
+  cms_role: string;
+  backoffice_enabled: boolean;
   created_at: string;
 }
 

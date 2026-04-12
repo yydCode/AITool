@@ -36,11 +36,11 @@ async function probePayload(): Promise<PayloadHealthProbeResult> {
   if (!env.payloadEnabled) {
     return { ok: false, message: "PAYLOAD_ENABLED is false" };
   }
-  if (!env.payloadBaseUrl.trim()) {
-    return { ok: false, message: "PAYLOAD_BASE_URL is empty" };
+  if (!env.payloadServerBaseUrl.trim()) {
+    return { ok: false, message: "PAYLOAD_INTERNAL_BASE_URL/PAYLOAD_BASE_URL is empty" };
   }
 
-  const probeUrl = `${env.payloadBaseUrl.replace(/\/+$/, "")}/api/${env.payloadCollectionHomePage}?limit=1`;
+  const probeUrl = `${env.payloadServerBaseUrl.replace(/\/+$/, "")}/api/${env.payloadCollectionHomePage}?limit=1`;
   const headersCandidates = buildAuthHeadersCandidates();
   let lastStatus: number | undefined;
   let lastStatusText: string | undefined;
@@ -87,6 +87,7 @@ export async function GET(): Promise<NextResponse> {
     {
       configured: env.payloadEnabled && Boolean(env.payloadBaseUrl.trim()),
       payloadBaseUrl: env.payloadBaseUrl,
+      payloadServerBaseUrl: env.payloadServerBaseUrl,
       studioMode: env.payloadStudioMode,
       apiKeyHeaderMode: env.payloadApiKeyHeaderMode,
       collections: {

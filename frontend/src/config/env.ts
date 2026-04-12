@@ -27,6 +27,12 @@ export const env = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3010",
   payloadEnabled: readBooleanEnv(process.env.PAYLOAD_ENABLED, false),
   payloadBaseUrl: process.env.PAYLOAD_BASE_URL ?? "",
+  /**
+   * 服务端读取 CMS 时优先使用内网地址：
+   * - 容器内场景可指向 `http://payload-cms:3011`，避免 `localhost` 指到当前容器；
+   * - 本地直跑未配置时回退到 `PAYLOAD_BASE_URL`，保证单机联调不受影响。
+   */
+  payloadServerBaseUrl: process.env.PAYLOAD_INTERNAL_BASE_URL ?? process.env.PAYLOAD_BASE_URL ?? "",
   payloadApiKey: process.env.PAYLOAD_API_KEY ?? "",
   payloadCollectionSiteSettings: process.env.PAYLOAD_COLLECTION_SITE_SETTINGS ?? "site-settings",
   payloadCollectionHomePage: process.env.PAYLOAD_COLLECTION_HOME_PAGE ?? "home-pages",

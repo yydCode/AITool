@@ -22,8 +22,8 @@
 
 | 任务 | 状态 | 验收/证据 | 更新时间 |
 | --- | --- | --- | --- |
-| 补齐 `payload-cms/payload.config.mjs` | Done | 已新增配置，集合与本地化常量已对齐 | 2026-04-09 21:52:32 CST |
-| 补齐 `payload-cms/src/server.js` | Done | 已实现 `/api/{collection}`、`/admin`、鉴权与 where 过滤 | 2026-04-09 21:52:32 CST |
+| 补齐官方 Payload 配置与入口 | Done | 已切换 `src/payload.config.ts` + 官方 Next 集成路由，`/admin` 与 `/api/{collection}` 可用 | 2026-04-10 20:26:00 CST |
+| 清理自定义 CMS Server 并迁移 | Done | 已移除自定义 `server.js`/`auth.js` 等模拟层，改为官方 Admin 与 REST | 2026-04-10 20:26:00 CST |
 | 补齐 schema 与约束 | Done | `src/validation.js` 已覆盖 SEO en 必填与 `toolSlug` 枚举 | 2026-04-09 21:52:32 CST |
 | 补齐 `payload-cms/README.md` | Done | 已补齐启动、变量、Webhook、常见故障 | 2026-04-09 21:52:32 CST |
 | 对齐 compose 挂载与入口 | Done | `docker-compose.dev.yml` 挂载路径已生效 | 2026-04-09 21:52:32 CST |
@@ -76,7 +76,7 @@
 ### A 阶段结束记录
 - 实际变更摘要：新增 `payload-cms` 可运行服务（配置、API、校验、持久化、README）。
 - 测试结果：`npm run cms:health` 全绿，`/api/cms/health` 返回 200。
-- 回滚点：移除 `payload-cms/src/*` 与 `payload.config.mjs`，恢复原 compose 引用。
+- 回滚点：回退 `payload-cms/src/payload.config.ts` 与 `src/app/(payload)` 官方集成文件，恢复旧实现。
 - 下一阶段入口：内容集合可被 seed 写入并被前端查询。
 
 ### B 阶段结束记录

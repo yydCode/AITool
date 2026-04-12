@@ -1,15 +1,30 @@
 {
   "name": "payload-cms",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node src/server.js",
-    "start": "node src/server.js"
+    "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev -p ${PAYLOAD_PORT:-3011}",
+    "build": "cross-env NODE_OPTIONS=--no-deprecation next build",
+    "start": "cross-env NODE_OPTIONS=--no-deprecation next start -p ${PAYLOAD_PORT:-3011}",
+    "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
+    "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
+    "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap"
   },
   "dependencies": {
+    "@payloadcms/db-sqlite": "3.82.0",
+    "@payloadcms/next": "3.82.0",
+    "@payloadcms/richtext-lexical": "3.82.0",
+    "cross-env": "^7.0.3",
     "dotenv": "^16.4.5",
-    "express": "^4.19.2",
-    "payload": "^3.82.0"
+    "next": "16.2.3",
+    "payload": "3.82.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "sharp": "^0.34.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.22",
+    "typescript": "^5.9.3"
   }
 }

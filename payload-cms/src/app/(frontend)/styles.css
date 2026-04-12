@@ -1,0 +1,64 @@
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", "SF Pro Display", "Segoe UI", sans-serif;
+  background: radial-gradient(circle at 20% 10%, #0ea5e922, transparent 45%), radial-gradient(circle at 80% 0%, #22d3ee22, transparent 40%), #020617;
+  color: #e2e8f0;
+}
+
+.landing {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.card {
+  width: min(640px, 100%);
+  border-radius: 16px;
+  border: 1px solid #1e293b;
+  background: #0f172acc;
+  padding: 24px;
+}
+
+.card h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+.card p {
+  margin-top: 12px;
+  color: #cbd5e1;
+}
+
+.actions {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border-radius: 999px;
+  text-decoration: none;
+  border: 1px solid #334155;
+  color: #f8fafc;
+  background: #0b1220;
+}
+
+.actions a:hover {
+  border-color: #38bdf8;
+  color: #67e8f9;
+}

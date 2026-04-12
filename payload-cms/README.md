@@ -1,9 +1,9 @@
-# payload-cms
+# payload-cms（官方 Payload Admin 集成）
 
-本目录提供 Harness L2 阶段可直接运行的 CMS 服务，实现目标是：
-- 保持与前端 `Payload` 数据读取接口兼容（`/api/{collection}`）；
-- 支撑 `frontend/scripts/cms-health.ts` 与 `frontend/scripts/seed-payload-content.ts`；
-- 提供 `/admin` 入口，承接 Studio 跳转与 SSO bridge。
+本目录已切换到 **官方 Payload + Next.js 集成模式**，用于提供：
+- 官方后台管理入口（`/admin`、`/admin/login`）；
+- 官方 REST API（`/api/{collection}`）；
+- 与前端 `cms:seed` / `cms:health` 保持兼容的 collection slug 与查询方式。
 
 ## 1. 启动方式
 
@@ -25,15 +25,44 @@ npm run dev
 ## 2. 关键环境变量
 
 - `PAYLOAD_PORT`：服务端口，默认 `3011`
-- `PAYLOAD_DATA_FILE`：JSON 持久化文件，默认 `.data/payload-cms-data.json`
-- `PAYLOAD_API_KEY`：API key（为空时允许匿名请求）
-- `PAYLOAD_SECRET`：Admin session 的兜底密钥
-- `PAYLOAD_ADMIN_SESSION_SECRET`：Admin session 专用密钥（优先于 `PAYLOAD_SECRET`）
-- `PAYLOAD_ADMIN_SSO_BRIDGE_SECRET`：后端 SSO bridge 共享密钥
-- `PAYLOAD_PUBLIC_SERVER_URL`：对外可访问 URL（用于前端 Studio 跳转）
-- `FRONTEND_PUBLIC_URL`：前端站点 URL（用于跨系统跳转提示）
+- `PAYLOAD_SECRET`：Payload 服务密钥（生产环境必须替换）
+- `PAYLOAD_DATABASE_URI`：SQLite 连接地址，默认 `file:./.data/payload.db`
+- `PAYLOAD_ADMIN_EMAIL`：默认管理员邮箱（首次启动自动创建）
+- `PAYLOAD_ADMIN_PASSWORD`：默认管理员密码（首次启动自动创建）
+- `PAYLOAD_ADMIN_NAME`：默认管理员名称
+- `PAYLOAD_ADMIN_ROLE`：默认管理员角色（`admin` / `editor`）
+- `PAYLOAD_ADMIN_ACCOUNTS`：可选，JSON 数组形式的多管理员账号配置（优先级高于单账号）
 
-## 3. 初始化与内容迁移
+示例：
+
+```json
+[
+  {
+    "email": "admin@toolwebsite.local",
+    "password": "change-this-admin-password",
+    "name": "Payload Admin",
+    "role": "admin"
+  }
+]
+```
+
+## 3. 后台管理员登录
+
+访问：
+
+```bash
+http://localhost:3011/admin/login
+```
+
+登录成功后进入：
+
+```bash
+http://localhost:3011/admin
+```
+
+说明：后台账号只存储在 Payload 的 `users` 集合中，与业务前台用户体系分离。
+
+## 4. 初始化与内容迁移
 
 在 `frontend/` 目录执行：
 
@@ -41,7 +70,7 @@ npm run dev
 npm run cms:seed
 ```
 
-脚本会按 Upsert 策略写入以下集合：
+脚本会按 upsert 策略写入以下集合：
 - `site-settings`
 - `home-pages`
 - `pricing-pages`
@@ -51,7 +80,7 @@ npm run cms:seed
 - `blog-posts`
 - `ops-configs`
 
-## 4. 健康检查
+## 5. 健康检查
 
 在 `frontend/` 目录执行：
 
@@ -59,36 +88,22 @@ npm run cms:seed
 npm run cms:health
 ```
 
-通过标准：
-- `GET /api/cms/health` 返回 200（前端聚合检查）
-- `npm run cms:health` 全部 collection 返回 OK
+也可直接检查服务：
 
-## 5. Webhook 配置
-
-前端重验证入口：
-
-- `POST /api/revalidate/cms`
-
-推荐配置：
-- Header: `x-cms-signature`
-- 签名算法: `HMAC-SHA256(rawBody)`
-- 密钥: `CMS_REVALIDATE_SECRET`
-
-请求体字段建议：
-- `type` / `_type`
-- `slug`
-- `toolSlug`
+```bash
+curl http://localhost:3011/health
+```
 
 ## 6. 常见故障
 
-1. `cms:health` 401/403
-- 检查 `PAYLOAD_API_KEY` 与 `PAYLOAD_API_KEY_HEADER_MODE` 是否匹配。
+1. `cms:health` 提示 500/连接失败
+- 检查 `PAYLOAD_BASE_URL` / `PAYLOAD_INTERNAL_BASE_URL` 是否可达。
+- Docker 场景下建议前端服务端读取内网地址：`PAYLOAD_INTERNAL_BASE_URL=http://payload-cms:3011`。
 
-2. `cms:seed` 报 `seo.title.en is required`
-- 说明写入内容未满足 SEO 最低约束；请补齐 `seo` 的 `en` 字段。
+2. `/admin/login` 无法登录
+- 确认 `PAYLOAD_ADMIN_EMAIL` / `PAYLOAD_ADMIN_PASSWORD` 配置正确。
+- 首次启动后会自动创建管理员；若已存在同邮箱账号，不会强制覆盖密码。
 
-3. `/[locale]/studio` 空白
-- 当前默认走 redirect 模式，确认 `PAYLOAD_BASE_URL` 可达并且 `/admin` 可打开。
-
-4. 数据丢失
-- 当前持久化文件为 `payload-cms/.data/payload-cms-data.json`，删除后会重新初始化为空数据集。
+3. 数据丢失
+- 默认 SQLite 文件在 `payload-cms/.data/payload.db`（或 docker volume `payload-data`）。
+- 删除该文件后，内容数据与管理员账号会清空。

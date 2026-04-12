@@ -18,6 +18,7 @@ services:
       - NEXT_PUBLIC_SITE_URL=http://localhost:${FRONTEND_HOST_PORT:-3010}
       - PAYLOAD_ENABLED=${PAYLOAD_ENABLED:-true}
       - PAYLOAD_BASE_URL=${PAYLOAD_BASE_URL:-http://localhost:3011}
+      - PAYLOAD_INTERNAL_BASE_URL=${PAYLOAD_INTERNAL_BASE_URL:-http://payload-cms:3011}
       - PAYLOAD_API_KEY=${PAYLOAD_API_KEY:-}
       - PAYLOAD_API_KEY_HEADER_MODE=${PAYLOAD_API_KEY_HEADER_MODE:-auto}
       - CMS_REVALIDATE_SECRET=${CMS_REVALIDATE_SECRET:-change-this-cms-webhook-secret}
@@ -30,10 +31,11 @@ services:
         PYTHON_BASE_IMAGE: ${PYTHON_BASE_IMAGE:-docker.m.daocloud.io/library/python:3.12-slim}
     volumes:
       - ./backend/app:/app/app
+      - ./backend/alembic:/app/alembic
+      - ./backend/alembic.ini:/app/alembic.ini
     environment:
       - LOG_FORMAT=colored
 
   payload-cms:
     volumes:
       - ./payload-cms/src:/app/src
-      - ./payload-cms/payload.config.mjs:/app/payload.config.mjs

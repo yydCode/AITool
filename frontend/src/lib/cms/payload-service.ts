@@ -56,7 +56,7 @@ function unwrapLocalizedObject(value: unknown, locale: Locale): Record<string, u
 }
 
 function isCmsConfigured(): boolean {
-  return env.payloadEnabled && env.payloadBaseUrl.trim().length > 0;
+  return env.payloadEnabled && env.payloadServerBaseUrl.trim().length > 0;
 }
 
 function buildPayloadAuthHeaderCandidates(): PayloadAuthHeaders[] {
@@ -83,7 +83,7 @@ function buildPayloadAuthHeaderCandidates(): PayloadAuthHeaders[] {
 }
 
 function buildCollectionUrl(collection: string, query: URLSearchParams): string {
-  const base = env.payloadBaseUrl.replace(/\/+$/, "");
+  const base = env.payloadServerBaseUrl.replace(/\/+$/, "");
   return `${base}/api/${collection}?${query.toString()}`;
 }
 

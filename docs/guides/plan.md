@@ -7,7 +7,7 @@
 
 ## Implementation Changes
 1. 阶段 A（先修基建，打通 CMS 可运行）
-- 新增并补齐 `payload-cms/payload.config.mjs`、`payload-cms/src/server.js`、collections/fields schema，确保 `docker-compose` 的 `payload-cms` 服务可直接启动在 `3011`。
+- 新增并补齐官方 Payload Next 集成结构（`payload-cms/src/payload.config.ts` + `src/app/(payload)/*` + collections schema），确保 `docker-compose` 的 `payload-cms` 服务可直接启动在 `3011`。
 - 补齐 `payload-cms/README.md`（启动、环境变量、账号初始化、Webhook 配置、常见故障）。
 - 对齐 `docker-compose.yml` 与 `docker-compose.dev.yml` 的挂载与入口，确保开发态和容器态一致。
 - 验收：`/api/cms/health` 返回 200，`/[locale]/studio` 可进入 Payload Admin，`npm run cms:health` 全绿。

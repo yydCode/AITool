@@ -16,6 +16,7 @@ services:
       - NEXT_PUBLIC_API_BASE_URL=http://localhost:${BACKEND_HOST_PORT:-8000}
       - INTERNAL_API_BASE_URL=http://backend:8000
       - NEXT_PUBLIC_SITE_URL=http://localhost:${FRONTEND_HOST_PORT:-3010}
+      - PAYLOAD_INTERNAL_BASE_URL=${PAYLOAD_INTERNAL_BASE_URL:-http://payload-cms:3011}
     depends_on: [backend]
     logging: &json-logging
       driver: "json-file"
@@ -49,6 +50,11 @@ services:
       - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-this-in-production}
       - REFRESH_TOKEN_EXPIRE_DAYS=${REFRESH_TOKEN_EXPIRE_DAYS:-30}
       - PAYLOAD_PUBLIC_SERVER_URL=${PAYLOAD_PUBLIC_SERVER_URL:-http://localhost:3011}
+      - PAYLOAD_INTERNAL_BASE_URL=${PAYLOAD_INTERNAL_BASE_URL:-http://payload-cms:3011}
+      - PAYLOAD_ADMIN_EMAIL=${PAYLOAD_ADMIN_EMAIL:-admin@toolwebsite.local}
+      - PAYLOAD_ADMIN_PASSWORD=${PAYLOAD_ADMIN_PASSWORD:-change-this-admin-password}
+      - PAYLOAD_API_KEY=${PAYLOAD_API_KEY:-}
+      - PAYLOAD_API_KEY_HEADER_MODE=${PAYLOAD_API_KEY_HEADER_MODE:-auto}
       - PAYLOAD_ADMIN_SSO_BRIDGE_SECRET=${PAYLOAD_ADMIN_SSO_BRIDGE_SECRET:-change-this-cms-bridge-secret}
       - RATE_LIMIT_ENABLED=${RATE_LIMIT_ENABLED:-true}
       - RATE_LIMIT_LOGIN_PER_MINUTE=${RATE_LIMIT_LOGIN_PER_MINUTE:-20}
@@ -68,11 +74,11 @@ services:
     environment:
       - PAYLOAD_PORT=3011
       - PAYLOAD_SECRET=${PAYLOAD_SECRET:-change-this-payload-secret}
-      - PAYLOAD_ADMIN_SESSION_SECRET=${PAYLOAD_ADMIN_SESSION_SECRET:-change-this-payload-admin-session-secret}
-      - PAYLOAD_ADMIN_SSO_BRIDGE_SECRET=${PAYLOAD_ADMIN_SSO_BRIDGE_SECRET:-change-this-cms-bridge-secret}
-      - PAYLOAD_API_KEY=${PAYLOAD_API_KEY:-}
-      - PAYLOAD_PUBLIC_SERVER_URL=http://localhost:${PAYLOAD_HOST_PORT:-3011}
-      - FRONTEND_PUBLIC_URL=http://localhost:${FRONTEND_HOST_PORT:-3010}
+      - PAYLOAD_ADMIN_EMAIL=${PAYLOAD_ADMIN_EMAIL:-admin@toolwebsite.local}
+      - PAYLOAD_ADMIN_PASSWORD=${PAYLOAD_ADMIN_PASSWORD:-change-this-admin-password}
+      - PAYLOAD_ADMIN_NAME=${PAYLOAD_ADMIN_NAME:-Payload Admin}
+      - PAYLOAD_ADMIN_ROLE=${PAYLOAD_ADMIN_ROLE:-admin}
+      - PAYLOAD_ADMIN_ACCOUNTS=${PAYLOAD_ADMIN_ACCOUNTS:-}
       - PAYLOAD_DATABASE_URI=file:/app/.data/payload.db
     volumes:
       - payload-data:/app/.data

@@ -32,8 +32,8 @@ export async function generateMetadata({ params }: StudioPageProps): Promise<Met
 
 /**
  * CMS Studio 访问策略：
- * 1. 默认通过业务后端 SSO bridge 跳转到 CMS `/admin`；
- * 2. 若 bridge 不可用，页面会展示回退入口，便于联调排障。
+ * 1. 后台统一使用独立管理员账号登录；
+ * 2. 前台用户账号不参与 CMS 鉴权，避免权限体系耦合。
  */
 export default async function LocalizedStudioPage({ params }: StudioPageProps) {
   const { locale } = await params;
@@ -54,16 +54,15 @@ export default async function LocalizedStudioPage({ params }: StudioPageProps) {
     );
   }
 
-  const studioUrl = `${env.payloadBaseUrl.replace(/\/+$/, "")}/admin`;
   return (
     <main className="mx-auto flex min-h-[65vh] w-full max-w-3xl items-center px-6 py-16">
       <section className="w-full rounded-[20px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] p-6">
         <h1 className="text-2xl font-semibold text-[color:var(--v0-text)]">CMS Studio</h1>
         <p className="mt-3 text-sm leading-7 text-[color:var(--v0-text-2)]">
-          当前入口会先通过业务登录态换取 CMS 会话，再跳转到管理后台。
+          当前入口采用官方 Payload Admin 独立管理员账号模式，登录后可直接进入后台内容管理。
         </p>
         <div className="mt-4">
-          <StudioBridgeLauncher locale={locale} payloadBaseUrl={studioUrl.replace(/\/admin$/, "")} />
+          <StudioBridgeLauncher locale={locale} payloadBaseUrl={env.payloadBaseUrl} />
         </div>
       </section>
     </main>

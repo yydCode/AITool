@@ -75,8 +75,22 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_MINUTES: int = 60 * 24
     REFRESH_TOKEN_EXPIRE_DAYS: int = 30
+    ADMIN_JWT_EXPIRE_MINUTES: int = 60 * 8
+    ADMIN_REFRESH_TOKEN_EXPIRE_DAYS: int = 14
     PAYLOAD_PUBLIC_SERVER_URL: str | None = None
+    PAYLOAD_INTERNAL_BASE_URL: str | None = None
     PAYLOAD_ADMIN_SSO_BRIDGE_SECRET: str | None = None
+    PAYLOAD_ADMIN_EMAIL: str | None = None
+    PAYLOAD_ADMIN_PASSWORD: str | None = None
+    PAYLOAD_API_KEY: str | None = None
+    PAYLOAD_API_KEY_HEADER_MODE: str = "auto"
+    PAYLOAD_COLLECTION_HOME_PAGE: str = "home-pages"
+    PAYLOAD_COLLECTION_PRICING_PAGE: str = "pricing-pages"
+    PAYLOAD_COLLECTION_FAQ_PAGE: str = "faq-pages"
+    PAYLOAD_COLLECTION_BLOGS_PAGE: str = "blogs-pages"
+    PAYLOAD_COLLECTION_TOOL_LANDING_PAGE: str = "tool-landing-pages"
+    PAYLOAD_COLLECTION_BLOG_POST: str = "blog-posts"
+    PAYLOAD_COLLECTION_OPS_CONFIG: str = "ops-configs"
 
     # 业务策略
     DEFAULT_USER_CREDITS: int = 100

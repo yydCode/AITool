@@ -1,5 +1,13 @@
 """Schema 导出。"""
 
+from app.schemas.admin_auth import (
+    AdminLoginRequest,
+    AdminLogoutRequest,
+    AdminProfileDTO,
+    AdminRefreshTokenRequest,
+    AdminSessionDTO,
+    AdminSessionStateResponse,
+)
 from app.schemas.analytics import FunnelEventDictionaryResponse, FunnelMetricsResponse
 from app.schemas.billing import (
     BillingWebhookResponse,
@@ -11,6 +19,13 @@ from app.schemas.billing import (
 )
 from app.schemas.cms import CmsSsoBridgeResponse
 from app.schemas.compliance import ComplianceTicketResponse
+from app.schemas.metrics import (
+    MetricsCostDTO,
+    MetricsDashboardDTO,
+    MetricsDictionaryResponse,
+    MetricsFunnelDTO,
+    MetricsRetentionDTO,
+)
 from app.schemas.tool import ToolDetail, ToolExecuteRequest, ToolSummary
 from app.schemas.user import (
     AuthResponse,
@@ -26,6 +41,12 @@ from app.schemas.user import (
 )
 
 __all__ = [
+    "AdminLoginRequest",
+    "AdminLogoutRequest",
+    "AdminProfileDTO",
+    "AdminRefreshTokenRequest",
+    "AdminSessionDTO",
+    "AdminSessionStateResponse",
     "AuthResponse",
     "BillingWebhookResponse",
     "CheckoutSessionRequest",
@@ -36,6 +57,11 @@ __all__ = [
     "FunnelMetricsResponse",
     "LoginRequest",
     "LogoutRequest",
+    "MetricsCostDTO",
+    "MetricsDashboardDTO",
+    "MetricsDictionaryResponse",
+    "MetricsFunnelDTO",
+    "MetricsRetentionDTO",
     "PortalSessionRequest",
     "PortalSessionResponse",
     "RefreshTokenRequest",

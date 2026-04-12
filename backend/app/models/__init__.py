@@ -1,5 +1,7 @@
 """ORM 模型导出。"""
 
+from app.models.admin_session import AdminSession
+from app.models.admin_user import AdminUser
 from app.models.api_key import APIKey
 from app.models.audit_log import AuditLog
 from app.models.base import Base
@@ -13,6 +15,8 @@ from app.models.user_session import UserSession
 
 __all__ = [
     "APIKey",
+    "AdminSession",
+    "AdminUser",
     "AuditLog",
     "Base",
     "CreditLedger",

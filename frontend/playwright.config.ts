@@ -1,4 +1,11 @@
-const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3011";
+/**
+ * Playwright 默认应指向前端站点，而不是 Payload CMS。
+ *
+ * 说明：
+ * 1. `3010` 是本项目前端默认端口；
+ * 2. CI 或本地自定义端口时，仍然优先使用 `PLAYWRIGHT_BASE_URL` 覆盖。
+ */
+const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3010";
 
 const config = {
     testDir: './e2e',

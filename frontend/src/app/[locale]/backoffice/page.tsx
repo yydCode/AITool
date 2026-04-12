@@ -16,8 +16,8 @@ export async function generateMetadata({ params }: BackofficePageProps): Promise
   }
 
   return {
-    title: "Backoffice Hub",
-    description: "Unified backoffice hub for CMS, ops config, and billing read models.",
+    title: "Backoffice Console",
+    description: "Operational backoffice console for content, ops config, billing analytics, compliance, and audit.",
     robots: { index: false, follow: false },
   };
 }

@@ -18,6 +18,28 @@ describe("cms mapper", () => {
     expect(resolveLocalizedString({ en: "   " }, "en")).toBeNull();
   });
 
+  it("unwraps serialized localized string payloads", () => {
+    const value = JSON.stringify({
+      en: "Create a sharper image workflow",
+      "zh-CN": "创建更清晰的图片工作流",
+    });
+
+    expect(resolveLocalizedString(value, "en")).toBe("Create a sharper image workflow");
+    expect(resolveLocalizedString(value, "zh-CN")).toBe("创建更清晰的图片工作流");
+  });
+
+  it("unwraps double-serialized localized string payloads", () => {
+    const nested = JSON.stringify({
+      en: JSON.stringify({
+        en: "AI IMAGE WORKFLOW",
+        "zh-CN": "AI 图片工作流",
+      }),
+    });
+
+    expect(resolveLocalizedString(nested, "en")).toBe("AI IMAGE WORKFLOW");
+    expect(resolveLocalizedString(nested, "zh-CN")).toBe("AI 图片工作流");
+  });
+
   it("supports non-localized object values", () => {
     const directObject = { label: "Open workspace", href: "/workspace" };
     expect(resolveLocalizedValue<{ label: string; href: string }>(directObject, "fr")).toEqual(directObject);

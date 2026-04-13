@@ -177,48 +177,104 @@ main {
  * - 背景层次强调“应用界面”而非“内容落地页”，让执行体验更专业稳定。
  */
 .workspace-app {
-  --v0-bg: #05070b;
-  --v0-bg-soft: #0a0f19;
-  --v0-bg-elevated: #101829;
-  --v0-panel: rgba(12, 16, 26, 0.86);
-  --v0-panel-strong: rgba(15, 22, 37, 0.96);
-  --v0-panel-muted: rgba(255, 255, 255, 0.035);
+  --v0-bg: #0d0d0d;
+  --v0-bg-soft: #151515;
+  --v0-bg-elevated: #1a1a1a;
+  --v0-panel: #171717;
+  --v0-panel-strong: #1a1a1a;
+  --v0-panel-muted: rgba(255, 255, 255, 0.04);
   --v0-border: rgba(255, 255, 255, 0.1);
-  --v0-border-strong: rgba(255, 255, 255, 0.2);
-  --v0-text: #f5f7ff;
-  --v0-text-2: rgba(245, 247, 255, 0.78);
-  --v0-text-3: rgba(245, 247, 255, 0.54);
-  --v0-accent: #ecf1ff;
-  --v0-accent-dark: #080d17;
-  --v0-shadow: 0 40px 120px -74px rgba(0, 0, 0, 0.82);
+  --v0-border-strong: rgba(255, 255, 255, 0.14);
+  --v0-text: #ffffff;
+  --v0-text-2: rgba(255, 255, 255, 0.78);
+  --v0-text-3: rgba(255, 255, 255, 0.44);
+  --v0-accent: #2563eb;
+  --v0-accent-dark: #ffffff;
+  --v0-shadow: 0 18px 48px -32px rgba(0, 0, 0, 0.72);
   min-height: 100vh;
   position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(circle at 8% -5%, rgba(76, 132, 255, 0.2), transparent 36%),
-    radial-gradient(circle at 88% 0%, rgba(52, 201, 255, 0.16), transparent 32%),
-    linear-gradient(180deg, #04070f 0%, #070d18 45%, #05080f 100%);
+  background: #0d0d0d;
 }
 
 .workspace-app::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 26px 26px;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72), transparent 86%);
-  opacity: 0.16;
-  z-index: -2;
+  content: none;
 }
 
 .workspace-app::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(2, 6, 14, 0.2), rgba(2, 6, 14, 0.72));
-  z-index: -1;
+  content: none;
+}
+
+.workspace-app .v0-btn,
+.workspace-app .cc-btn {
+  min-height: 40px;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.workspace-app .v0-btn:hover,
+.workspace-app .cc-btn:hover,
+.workspace-app .v0-btn:active,
+.workspace-app .cc-btn:active {
+  transform: none;
+}
+
+.workspace-app .v0-btn-primary,
+.workspace-app .cc-btn-primary,
+.workspace-app .cc-btn-light {
+  border-color: transparent;
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.workspace-app .v0-btn-primary:hover,
+.workspace-app .cc-btn-primary:hover,
+.workspace-app .cc-btn-light:hover {
+  background: #3b82f6;
+  box-shadow: none;
+}
+
+.workspace-app .v0-btn-secondary,
+.workspace-app .cc-btn-secondary,
+.workspace-app .v0-btn-ghost,
+.workspace-app .cc-btn-ghost {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.82);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.workspace-app .v0-btn-secondary:hover,
+.workspace-app .cc-btn-secondary:hover,
+.workspace-app .v0-btn-ghost:hover,
+.workspace-app .cc-btn-ghost:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.workspace-app .v0-input,
+.workspace-app .cc-input {
+  border-radius: 10px;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: #2a2a2a;
+  padding: 10px 12px;
+  color: #ffffff;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.workspace-app .v0-input:hover,
+.workspace-app .cc-input:hover,
+.workspace-app .v0-input:focus,
+.workspace-app .cc-input:focus {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #303030;
+  box-shadow: none;
+  transform: none;
 }
 
 a {

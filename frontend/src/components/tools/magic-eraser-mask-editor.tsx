@@ -274,22 +274,22 @@ export function MagicEraserMaskEditor({
   };
 
   return (
-    <section className="rounded-[24px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-4">
+    <section className="rounded-[20px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-[color:var(--v0-text)]">{helperCopy.title}</p>
-          <p className="mt-2 text-sm leading-7 text-[color:var(--v0-text-2)]">{helperCopy.subtitle}</p>
+          <p className="text-xs font-semibold text-[color:var(--v0-text)]">{helperCopy.title}</p>
+          <p className="mt-1.5 text-[11px] leading-5 text-[color:var(--v0-text-2)]">{helperCopy.subtitle}</p>
         </div>
-        <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-3 py-1 text-[11px] font-semibold text-[color:var(--v0-text-2)]">
+        <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-2.5 py-1 text-[10px] font-semibold text-[color:var(--v0-text-2)]">
           {hasSelection ? helperCopy.ready : helperCopy.idle}
         </span>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
           className={[
-            "rounded-full border px-4 py-2 text-xs font-semibold transition",
+            "rounded-full border px-3 py-1.5 text-[11px] font-semibold transition",
             mode === "brush"
               ? "border-[color:var(--v0-border)] bg-[color:var(--v0-accent)] text-[color:var(--v0-accent-dark)]"
               : "border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] text-[color:var(--v0-text-2)] hover:bg-[color:var(--v0-panel-muted)]",
@@ -301,7 +301,7 @@ export function MagicEraserMaskEditor({
         <button
           type="button"
           className={[
-            "rounded-full border px-4 py-2 text-xs font-semibold transition",
+            "rounded-full border px-3 py-1.5 text-[11px] font-semibold transition",
             mode === "box"
               ? "border-[color:var(--v0-border)] bg-[color:var(--v0-accent)] text-[color:var(--v0-accent-dark)]"
               : "border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] text-[color:var(--v0-text-2)] hover:bg-[color:var(--v0-panel-muted)]",
@@ -312,7 +312,7 @@ export function MagicEraserMaskEditor({
         </button>
         <button
           type="button"
-          className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-4 py-2 text-xs font-semibold text-[color:var(--v0-text-2)] transition hover:bg-[color:var(--v0-panel-muted)] disabled:cursor-not-allowed disabled:opacity-45"
+          className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-3 py-1.5 text-[11px] font-semibold text-[color:var(--v0-text-2)] transition hover:bg-[color:var(--v0-panel-muted)] disabled:cursor-not-allowed disabled:opacity-45"
           onClick={handleUndo}
           disabled={!hasSelection}
         >
@@ -320,7 +320,7 @@ export function MagicEraserMaskEditor({
         </button>
         <button
           type="button"
-          className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-4 py-2 text-xs font-semibold text-[color:var(--v0-text-2)] transition hover:bg-[color:var(--v0-panel-muted)] disabled:cursor-not-allowed disabled:opacity-45"
+          className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-3 py-1.5 text-[11px] font-semibold text-[color:var(--v0-text-2)] transition hover:bg-[color:var(--v0-panel-muted)] disabled:cursor-not-allowed disabled:opacity-45"
           onClick={handleClear}
           disabled={!hasSelection && !draftRectangle}
         >
@@ -328,9 +328,9 @@ export function MagicEraserMaskEditor({
         </button>
       </div>
 
-      <div className="mt-4 grid gap-3">
+      <div className="mt-3 grid gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <label className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">
+          <label className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">
             {helperCopy.brushSize}
           </label>
           <input
@@ -342,13 +342,13 @@ export function MagicEraserMaskEditor({
             onChange={(event) => setBrushSizePx(Number(event.target.value))}
             className="h-2 w-full max-w-xs cursor-pointer accent-[color:var(--v0-accent)]"
           />
-          <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-3 py-1 text-xs font-semibold text-[color:var(--v0-text-2)]">
+          <span className="rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] px-2.5 py-1 text-[10px] font-semibold text-[color:var(--v0-text-2)]">
             {brushSizePx}px
           </span>
         </div>
 
         <div
-          className="relative overflow-hidden rounded-[22px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] touch-none"
+          className="relative mx-auto w-full max-w-[248px] overflow-hidden rounded-[18px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] touch-none"
           style={{ aspectRatio: `${viewportWidth} / ${viewportHeight}` }}
         >
           <Image
@@ -423,7 +423,7 @@ export function MagicEraserMaskEditor({
           </svg>
         </div>
 
-        <p className="text-sm leading-7 text-[color:var(--v0-text-3)]">{helperCopy.hint}</p>
+        <p className="text-[11px] leading-5 text-[color:var(--v0-text-3)]">{helperCopy.hint}</p>
       </div>
     </section>
   );

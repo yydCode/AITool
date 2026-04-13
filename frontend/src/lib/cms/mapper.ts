@@ -8,13 +8,45 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function looksLikeSerializedJson(value: string): boolean {
+  const trimmed = value.trim();
+  return trimmed.startsWith("{") || trimmed.startsWith("[") || trimmed.startsWith('"');
+}
+
+/**
+ * Payload 里偶尔会出现“本地化对象被序列化成字符串”的脏数据。
+ *
+ * 这里做有限次数的安全解包，兼容两种常见异常形态：
+ * 1. `"{\"en\":\"Title\",\"zh-CN\":\"标题\"}"`；
+ * 2. `"{\"en\":\"{\\\"en\\\":\\\"Title\\\",...}\"}"` 这类双重序列化值。
+ */
+function normalizeSerializedValue(value: unknown): unknown {
+  let current = value;
+
+  for (let index = 0; index < 3; index += 1) {
+    if (typeof current !== "string" || !looksLikeSerializedJson(current)) {
+      return current;
+    }
+
+    try {
+      current = JSON.parse(current);
+    } catch {
+      return current;
+    }
+  }
+
+  return current;
+}
+
 function getLocalizedUnknown(value: unknown, locale: Locale): unknown {
-  if (!isRecord(value)) {
-    return value;
+  const normalizedValue = normalizeSerializedValue(value);
+  if (!isRecord(normalizedValue)) {
+    return normalizedValue;
   }
 
   const hasLocaleShape =
-    Object.prototype.hasOwnProperty.call(value, locale) || Object.prototype.hasOwnProperty.call(value, DEFAULT_LOCALE);
+    Object.prototype.hasOwnProperty.call(normalizedValue, locale) ||
+    Object.prototype.hasOwnProperty.call(normalizedValue, DEFAULT_LOCALE);
 
   /**
    * 兼容“非本地化对象”直接入库的场景：
@@ -22,14 +54,14 @@ function getLocalizedUnknown(value: unknown, locale: Locale): unknown {
    * - 只有命中 locale 结构时才走 locale -> en 的回退逻辑。
    */
   if (!hasLocaleShape) {
-    return value;
+    return normalizedValue;
   }
 
-  if (value[locale] !== undefined && value[locale] !== null) {
-    return value[locale];
+  if (normalizedValue[locale] !== undefined && normalizedValue[locale] !== null) {
+    return getLocalizedUnknown(normalizedValue[locale], locale);
   }
-  if (value[DEFAULT_LOCALE] !== undefined && value[DEFAULT_LOCALE] !== null) {
-    return value[DEFAULT_LOCALE];
+  if (normalizedValue[DEFAULT_LOCALE] !== undefined && normalizedValue[DEFAULT_LOCALE] !== null) {
+    return getLocalizedUnknown(normalizedValue[DEFAULT_LOCALE], locale);
   }
   return null;
 }

@@ -124,6 +124,14 @@ const toolDetailLocaleCopy: Record<
 
 const HOME_TOOL_ROW_VISIBLE_COUNT = 3;
 
+function mergeLocaleLink(base: { label: string; href: string }, override?: { label?: string; href?: string }) {
+  return {
+    ...base,
+    label: override?.label ?? base.label,
+    href: override?.href ?? base.href,
+  };
+}
+
 function mergeHomeCopy(base: V0SiteCopy["home"], override?: CmsHomeContentOverride): V0SiteCopy["home"] {
   if (!override) {
     return base;
@@ -132,14 +140,8 @@ function mergeHomeCopy(base: V0SiteCopy["home"], override?: CmsHomeContentOverri
   return {
     ...base,
     ...override,
-    primaryCta: {
-      ...base.primaryCta,
-      ...(override.primaryCta ?? {}),
-    },
-    secondaryCta: {
-      ...base.secondaryCta,
-      ...(override.secondaryCta ?? {}),
-    },
+    primaryCta: mergeLocaleLink(base.primaryCta, override.primaryCta),
+    secondaryCta: mergeLocaleLink(base.secondaryCta, override.secondaryCta),
   };
 }
 
@@ -164,8 +166,12 @@ function mergePricingCopy(base: V0SiteCopy["pricing"], override?: CmsPricingCont
  * - 旧配置里的 `/tools/{slug}`（含 `#workspace`）会映射到 `/workspace?tool={slug}`；
  * - 非工具执行类链接保持原始站点路由。
  */
-function resolveWorkspaceEntryHref(locale: Locale, href: string): string {
-  const normalized = href.trim();
+function resolveWorkspaceEntryHref(locale: Locale, href?: string | null): string {
+  const normalized = href?.trim();
+  if (!normalized) {
+    return localizePath(locale, "/workspace");
+  }
+
   const [pathOnly] = normalized.split("#");
   const [pathname] = pathOnly.split("?");
 
@@ -176,6 +182,15 @@ function resolveWorkspaceEntryHref(locale: Locale, href: string): string {
   const toolMatch = pathname.match(/^\/tools\/([^/]+)$/);
   if (toolMatch?.[1]) {
     return buildWorkspaceToolHref(locale, toolMatch[1]);
+  }
+
+  return localizePath(locale, normalized);
+}
+
+function resolveLocalizedHref(locale: Locale, href?: string | null, fallback = "/"): string {
+  const normalized = href?.trim();
+  if (!normalized) {
+    return localizePath(locale, fallback);
   }
 
   return localizePath(locale, normalized);
@@ -857,7 +872,7 @@ export async function HomePageView({
                   {siteCopy.home.primaryCta.label}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link href={localizePath(locale, siteCopy.home.secondaryCta.href)} className="v0-btn v0-btn-secondary px-8 py-3 text-base">
+                <Link href={resolveLocalizedHref(locale, siteCopy.home.secondaryCta.href)} className="v0-btn v0-btn-secondary px-8 py-3 text-base">
                   {siteCopy.home.secondaryCta.label}
                 </Link>
               </div>
@@ -926,7 +941,7 @@ export async function HomePageView({
                 {siteCopy.home.primaryCta.label}
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href={localizePath(locale, siteCopy.home.secondaryCta.href)} className="v0-btn v0-btn-secondary px-8 py-3 text-base">
+              <Link href={resolveLocalizedHref(locale, siteCopy.home.secondaryCta.href)} className="v0-btn v0-btn-secondary px-8 py-3 text-base">
                 {siteCopy.home.secondaryCta.label}
               </Link>
             </div>
@@ -1067,7 +1082,7 @@ export async function WorkspaceHomePageView({ locale }: { locale: Locale }) {
               <Link href={resolveWorkspaceEntryHref(locale, siteCopy.workspace.primaryCta.href)} className="v0-btn v0-btn-primary v0-shimmer">
                 {siteCopy.workspace.primaryCta.label}
               </Link>
-              <Link href={localizePath(locale, siteCopy.workspace.secondaryCta.href)} className="v0-btn v0-btn-secondary">
+              <Link href={resolveLocalizedHref(locale, siteCopy.workspace.secondaryCta.href)} className="v0-btn v0-btn-secondary">
                 {siteCopy.workspace.secondaryCta.label}
               </Link>
             </div>
@@ -1142,7 +1157,7 @@ export async function WorkspaceHomePageView({ locale }: { locale: Locale }) {
                 <Link href={resolveWorkspaceEntryHref(locale, siteCopy.workspace.primaryCta.href)} className="v0-btn v0-btn-primary v0-shimmer">
                   {siteCopy.workspace.primaryCta.label}
                 </Link>
-                <Link href={localizePath(locale, siteCopy.workspace.secondaryCta.href)} className="v0-btn v0-btn-secondary">
+                <Link href={resolveLocalizedHref(locale, siteCopy.workspace.secondaryCta.href)} className="v0-btn v0-btn-secondary">
                   {siteCopy.workspace.secondaryCta.label}
                 </Link>
               </div>

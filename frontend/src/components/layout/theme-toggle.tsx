@@ -14,6 +14,7 @@ import type { Locale } from "@/types/marketing";
 interface ThemeToggleProps {
   locale: Locale;
   compact?: boolean;
+  tone?: "default" | "inverse";
 }
 
 const themeToggleLabelMap: Record<
@@ -74,7 +75,7 @@ function getThemeLabel(locale: Locale, mode: ThemeMode): string {
  * 2. 切换结果同步写入 localStorage + cookie，保证刷新和新标签页一致。
  * 3. 通过全局事件通知其它组件刷新，避免各组件维护重复状态。
  */
-export function ThemeToggle({ locale, compact = false }: ThemeToggleProps) {
+export function ThemeToggle({ locale, compact = false, tone = "default" }: ThemeToggleProps) {
   const copy = themeToggleLabelMap[locale];
   const mode = useSyncExternalStore(
     subscribeTheme,
@@ -83,16 +84,24 @@ export function ThemeToggle({ locale, compact = false }: ThemeToggleProps) {
   );
 
   const shellClass = compact
-    ? "inline-flex items-center rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-[3px]"
-    : "inline-flex items-center rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-[3px] shadow-[var(--v0-shadow)]";
+    ? tone === "inverse"
+      ? "inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] p-[3px]"
+      : "inline-flex items-center rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-[3px]"
+    : tone === "inverse"
+      ? "inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] p-[3px] shadow-[0_18px_42px_-24px_rgba(0,0,0,0.62)]"
+      : "inline-flex items-center rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-[3px] shadow-[var(--v0-shadow)]";
 
   const buildButtonClass = (targetMode: ThemeMode): string => {
     const active = targetMode === mode;
     return [
       "inline-flex h-8 w-8 items-center justify-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)] focus-visible:ring-offset-1 focus-visible:ring-offset-[color:var(--v0-panel)]",
-      active
-        ? "bg-[color:var(--v0-accent)] text-[color:var(--v0-accent-dark)]"
-        : "text-[color:var(--v0-text-2)] hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)]",
+      tone === "inverse"
+        ? active
+          ? "bg-white text-zinc-950 focus-visible:ring-white/20 focus-visible:ring-offset-[#101217]"
+          : "text-zinc-400 hover:bg-white/5 hover:text-white focus-visible:ring-white/20 focus-visible:ring-offset-[#101217]"
+        : active
+          ? "bg-[color:var(--v0-accent)] text-[color:var(--v0-accent-dark)]"
+          : "text-[color:var(--v0-text-2)] hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)]",
     ].join(" ");
   };
 

@@ -14,7 +14,7 @@ interface LocaleSwitcherProps {
   locale: Locale;
   label: string;
   compact?: boolean;
-  tone?: "dark" | "light";
+  tone?: "dark" | "light" | "inverse";
   onNavigate?: () => void;
 }
 
@@ -24,9 +24,27 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const allLocales = enabledLocales;
   const shellClass =
-    tone === "dark"
+    tone === "inverse"
+      ? "border-white/10 bg-white/[0.04] text-zinc-300"
+      : tone === "dark"
       ? "border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] text-[color:var(--v0-text-2)]"
       : "border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] text-[color:var(--v0-text-2)]";
+  const triggerClass =
+    tone === "inverse"
+      ? "inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-zinc-950 transition hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-1 focus-visible:ring-offset-[#101217]"
+      : "inline-flex h-8 items-center gap-1.5 rounded-full bg-[color:var(--v0-accent)] px-3 text-[color:var(--v0-accent-dark)] transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)] focus-visible:ring-offset-1 focus-visible:ring-offset-[color:var(--v0-panel)]";
+  const menuClass =
+    tone === "inverse"
+      ? "absolute right-0 top-[calc(100%+6px)] z-50 min-w-[148px] rounded-2xl border border-white/10 bg-[#111317] p-1.5 shadow-[0_18px_42px_-24px_rgba(0,0,0,0.62)]"
+      : "absolute right-0 top-[calc(100%+6px)] z-50 min-w-[148px] rounded-2xl border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-strong)] p-1.5 shadow-[var(--v0-shadow)] backdrop-blur-xl";
+  const activeItemClass =
+    tone === "inverse"
+      ? "bg-white/8 text-white"
+      : "bg-[color:var(--v0-panel-muted)] text-[color:var(--v0-text)]";
+  const linkItemClass =
+    tone === "inverse"
+      ? "text-zinc-300 hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
+      : "text-[color:var(--v0-text-2)] hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]";
   const currentLocaleLabel = getLocaleDefinition(locale)?.label ?? locale;
 
   useEffect(() => {
@@ -62,7 +80,7 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[color:var(--v0-accent)] px-3 text-[color:var(--v0-accent-dark)] transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)] focus-visible:ring-offset-1 focus-visible:ring-offset-[color:var(--v0-panel)]"
+        className={triggerClass}
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={label}
@@ -78,7 +96,7 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.96 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute right-0 top-[calc(100%+6px)] z-50 min-w-[148px] rounded-2xl border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-strong)] p-1.5 shadow-[var(--v0-shadow)] backdrop-blur-xl"
+            className={menuClass}
             role="menu"
             aria-label={label}
           >
@@ -91,7 +109,7 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
                 return (
                   <div
                     key={targetLocale}
-                    className={`${itemClass} bg-[color:var(--v0-panel-muted)] text-[color:var(--v0-text)]`}
+                    className={`${itemClass} ${activeItemClass}`}
                     aria-current="true"
                   >
                     <span>{targetLabel}</span>
@@ -109,7 +127,7 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
                     onNavigate?.();
                   }}
                   prefetch={false}
-                  className={`${itemClass} text-[color:var(--v0-text-2)] hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]`}
+                  className={`${itemClass} ${linkItemClass}`}
                   role="menuitem"
                 >
                   <span>{targetLabel}</span>

@@ -62,7 +62,7 @@ const localeFallbackCopy: Record<
 
 function BrandMark() {
   return (
-    <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-500 text-sm font-bold text-white shadow-[0_18px_36px_-18px_rgba(82,185,255,0.76)]">
+    <span className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-[#16181d] text-sm font-semibold text-white">
       A
     </span>
   );
@@ -74,7 +74,7 @@ function DesktopGuestActions({ locale }: { locale: Locale }) {
   const resolvedUser = auth && !auth.loading ? auth.user : null;
   const registerLabel = localeFallbackCopy[locale].registerLabel;
   const accountBtnBaseClass =
-    "inline-flex h-9 min-w-[76px] items-center justify-center rounded-full border border-[color:var(--v0-border)] px-3 text-sm font-medium transition";
+    "inline-flex h-10 min-w-[84px] items-center justify-center rounded-xl border border-white/10 px-3.5 text-sm font-medium transition";
 
   if (resolvedUser) {
     return null;
@@ -84,7 +84,7 @@ function DesktopGuestActions({ locale }: { locale: Locale }) {
     <div className="hidden items-center gap-2 lg:flex">
       <Link
         href={localizePath(locale, "/login")}
-        className={`${accountBtnBaseClass} v0-header-auth-login bg-[color:var(--v0-panel-muted)] hover:border-[color:var(--v0-border-strong)] hover:bg-[color:var(--v0-panel)]`}
+        className={`${accountBtnBaseClass} bg-transparent text-zinc-300 hover:bg-white/5 hover:text-white`}
       >
         {copy.loginLabel}
       </Link>
@@ -95,7 +95,7 @@ function DesktopGuestActions({ locale }: { locale: Locale }) {
          * 按钮文字直接绑定主题变量 `--v0-accent-dark`，避免被浅色主题的 `.text-white` 全局覆盖规则误伤。
          * 这样在浅色主题是白字、深色主题是深字，和主色背景保持稳定对比度。
          */
-        className={`${accountBtnBaseClass} v0-header-auth-register bg-[color:var(--v0-accent)] hover:opacity-90`}
+        className={`${accountBtnBaseClass} border-transparent bg-white text-zinc-950 hover:bg-zinc-100`}
       >
         {registerLabel}
       </Link>
@@ -218,22 +218,22 @@ function SharedHeader({ locale }: { locale: Locale }) {
       initial={false}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="sticky top-0 z-50 px-4 pt-4 md:px-8"
+      className="sticky top-0 z-50 px-4 pt-4 md:px-6 xl:px-8"
     >
-      <div className="mx-auto w-full max-w-6xl">
+      <div className="mx-auto w-full max-w-[1320px]">
         <nav
           aria-label={copy.ariaLabel}
-          className="relative flex items-center justify-between rounded-full border border-[color:var(--v0-nav-border)] bg-[var(--v0-nav-bg)] px-4 py-2.5 shadow-[var(--v0-shadow)] backdrop-blur-xl lg:px-5"
+          className="relative flex items-center justify-between rounded-[22px] border border-[color:var(--v0-nav-border)] bg-[#0f1115]/96 px-5 py-2.5 shadow-[0_12px_32px_-24px_rgba(0,0,0,0.55)] backdrop-blur-md lg:px-6 xl:px-7"
         >
           <Link href={localizePath(locale, "/")} className="flex items-center gap-3">
             <BrandMark />
             <div className="hidden sm:block">
-              <p className="text-sm font-semibold text-[color:var(--v0-text)]">{copy.brandName}</p>
-              <p className="mt-1 text-xs text-[color:var(--v0-text-3)]">{copy.brandTagline}</p>
+              <p className="text-sm font-medium text-white">{copy.brandName}</p>
+              <p className="mt-0.5 text-xs text-zinc-500">{copy.brandTagline}</p>
             </div>
           </Link>
 
-          <div className="hidden items-center gap-1 md:flex">
+          <div className="hidden items-center gap-1 xl:flex">
             {links.map((item) => {
               if (item.href === localizedImageToolsHref) {
                 return (
@@ -258,7 +258,7 @@ function SharedHeader({ locale }: { locale: Locale }) {
                           return nextValue;
                         })
                       }
-                      className="relative inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-sm text-[color:var(--v0-text-2)] transition-colors hover:text-[color:var(--v0-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]"
+                      className="relative inline-flex h-9 items-center gap-1 rounded-lg px-3.5 text-sm text-zinc-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]"
                       aria-expanded={desktopToolsOpen}
                       aria-haspopup="menu"
                     >
@@ -319,7 +319,7 @@ function SharedHeader({ locale }: { locale: Locale }) {
                           return nextValue;
                         })
                       }
-                      className="relative inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-sm text-[color:var(--v0-text-2)] transition-colors hover:text-[color:var(--v0-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]"
+                      className="relative inline-flex h-9 items-center gap-1 rounded-lg px-3.5 text-sm text-zinc-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]"
                       aria-expanded={desktopResourcesOpen}
                       aria-haspopup="menu"
                     >
@@ -360,7 +360,7 @@ function SharedHeader({ locale }: { locale: Locale }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="relative inline-flex h-9 items-center rounded-full px-3.5 text-sm text-[color:var(--v0-text-2)] transition-colors hover:text-[color:var(--v0-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]"
+                  className="relative inline-flex h-9 items-center rounded-lg px-3.5 text-sm text-zinc-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]"
                 >
                   <span className="relative z-10">{item.label}</span>
                 </Link>
@@ -368,9 +368,9 @@ function SharedHeader({ locale }: { locale: Locale }) {
             })}
           </div>
 
-          <div className="hidden items-center gap-1.5 md:flex">
-            <ThemeToggle locale={locale} compact />
-            <LocaleSwitcher locale={locale} label={copy.languageLabel} compact />
+          <div className="hidden items-center gap-1.5 lg:flex">
+            <ThemeToggle locale={locale} compact tone="inverse" />
+            <LocaleSwitcher locale={locale} label={copy.languageLabel} compact tone="inverse" />
             {resolvedUser ? (
               <HeaderAccountMenu
                 locale={locale}
@@ -384,7 +384,7 @@ function SharedHeader({ locale }: { locale: Locale }) {
 
           <button
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-full border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] text-[color:var(--v0-text-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)] md:hidden"
+            className="grid h-10 w-10 place-items-center rounded-xl border border-[color:var(--v0-border)] bg-[color:var(--v0-panel)] text-[color:var(--v0-text-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)] md:hidden"
             aria-expanded={mobileMenuOpen}
             aria-label={copy.ariaLabel}
             onClick={() => setMobileMenuOpen((value) => !value)}

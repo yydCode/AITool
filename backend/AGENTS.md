@@ -1,60 +1,42 @@
-# 后端开发指南 (FastAPI)
+# 后端子项目 AGENTS
 
-## 📍 当前位置：后端子项目 (`/backend`)
+## 1. 作用域
 
-采用 FastAPI (Python 3.12) + SQLAlchemy 2.0 (Async) 架构。
+你当前位于 `backend/`，这里负责鉴权、额度/计费、工具编排、供应商适配、SSE 输出、后台 API 与结构化日志。
+先服从根入口 [`../AGENTS.md`](../AGENTS.md)，再应用本地规则。
 
-## 🏗️ 四层架构约束
+## 2. 本地事实源
 
-为保证代码高内聚低耦合，我们实施了严格的四层架构设计，**数据只能单向从上层至下层传递，禁止跨层级反向调用**。
+- [后端在全局架构中的位置](../docs/architecture/overview.md)
+- [数据流说明](../docs/architecture/data-flow.md)
+- [前后端 API 契约](../docs/architecture/api-contract.md)
+- [日志排错指南](../docs/guides/debug-with-logs.md)
 
-*   **第 5 层：API 路由 (`app/api/`)**
-    *   职责：接收 HTTP 请求，执行 Pydantic 数据验证，将请求分发给对应的 Service 处理，返回标准化响应。
-*   **第 4 层：业务逻辑 (`app/services/`)**
-    *   职责：处理核心业务。如串联数据库、调用 LiteLLM 等大模型接口。
-    *   注意：这里只处理逻辑，不编写 SQL。
-*   **第 3 层：数据访问 (`app/repositories/`)**
-    *   职责：封装所有对数据库的增删改查（CRUD）操作。返回纯净的 ORM 模型对象。
-*   **第 2 层：校验模型 (`app/schemas/`)**
-    *   职责：Pydantic 模型，负责输入验证和序列化。
-*   **第 1 层：数据库实体 (`app/models/`)**
-    *   职责：SQLAlchemy ORM 映射模型，反映真实的数据库表结构。
+## 3. 分层约束
 
-## 🛠️ 关键指令集
+后端采用分层单向依赖，禁止跨层反向调用：
 
-### 1. 语法检查和类型约束
-```bash
-make lint       # 运行 Ruff 分析，检查包含导入顺序、冗余代码等
-make typecheck  # 运行 Mypy (Strict 模式)
-```
-*所有新增的函数签名都必须包含显式的类型注解。*
+- 第 5 层：`app/api/`，HTTP 路由、请求解析、响应装配
+- 第 4 层：`app/services/`，业务编排、供应商路由、事务边界
+- 第 3 层：`app/repositories/`，数据库 CRUD 与查询封装
+- 第 2 层：`app/schemas/`，Pydantic 校验与序列化模型
+- 第 1 层：`app/models/`，SQLAlchemy ORM 实体
 
-### 2. 数据库迁移
-当你修改了 `app/models/` 下的文件时：
-```bash
-alembic revision --autogenerate -m "Add new table"
-alembic upgrade head
-```
+## 4. 后端任务闭环
 
-### 3. 测试
-```bash
-make test       # 运行 Pytest
-```
+1. 先判断问题属于 API、编排、数据访问、契约模型还是供应商适配，不要把查询、编排和响应拼装混写在一个 Service 中。
+2. 涉及新接口或 SSE 字段时，先同步考虑 `docs/architecture/api-contract.md` 与前端类型契约。
+3. 修改模型时，检查是否需要 Alembic 迁移；修改供应商策略时，检查是否影响回退、成本计量和日志字段。
+4. 任何本地改动都仍然必须生成项目记忆，规则见 [`../docs/project-memory/README.md`](../docs/project-memory/README.md)。
+5. 提交前至少运行：
+   - `make lint`
+   - `make typecheck`
+   - `make test`
+6. 根目录最终仍需通过 `make check-p0`；若运行时报错，优先用 `check-health.sh` 与 `query-logs.sh` 回溯，不要用 `print` 盲调。
 
-## 🧩 后端代码组织与注释规范
+## 5. 本地纪律
 
-1. **坚持模块化拆分**：后端代码必须围绕分层架构拆分，API、Service、Repository、Schema、Model 各司其职；复杂能力应继续下沉为独立模块，而不是在单个 Service 文件中堆积所有逻辑。
-2. **默认补充详细中文注释**：新增或修改类、函数、异步流程、供应商适配、重试逻辑、边界条件时，必须写清晰完整的中文注释，说明业务意图、输入输出、异常分支和约束条件。
-3. **注释强调设计原因与边界**：不要只解释“这行代码做了什么”，更要解释“为什么这样做”“依赖什么前提”“失败后如何处理”“哪些字段不能被破坏”。
-4. **控制单文件复杂度**：如果单个文件同时出现多条业务链路、多种外部集成、多类工具函数或明显过长，应主动拆为 provider、helper、assembler、constants、tests 等更小模块。
-5. **遵循主流后端范式**：保持类型优先、依赖方向清晰、事务边界明确、日志结构化、测试同步补齐，禁止为了赶进度写难以复用和难以维护的临时实现。
-
-## ⚠️ 核心规则
-
-1.  **AI 模型解耦**：所有与 AI 模型的通信（无论是 OpenAI 还是 Claude），都必须通过 LiteLLM 代理接口（在 `app/services/llm_service.py` 封装），**禁止**在业务代码中直接硬编码调用特定服务商的 SDK。
-2.  **强制结构化日志**：当在服务层遇到错误、警告或重要的状态流转时，必须使用 `structlog` 输出 JSON 格式的字典。禁止调用内置的 `print`。
-    ```python
-    import structlog
-    logger = structlog.get_logger()
-    logger.info("tool_invoked", tool_name="translation", duration_ms=120)
-    ```
+1. 所有业务代码必须先有明确类型与 Schema，再写逻辑；Mypy strict 失败不是可选项。
+2. 结构化日志是正式接口的一部分；服务层的重要状态流转、错误和供应商回退必须写 `structlog`，禁止 `print`。
+3. 图片主执行链路按能力路由治理：`fal` 负责背景移除/放大，`ByteDance` 负责局部修复/换背景/去水印，`LiteLLM` 只承担文本与辅助推理。
+4. 高风险能力要单独治理：供应商适配、扣费、回退、重试、上传资源处理都应拆成独立模块，不要把异常分支塞进一个超长函数。

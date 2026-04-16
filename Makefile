@@ -1,4 +1,4 @@
-.PHONY: setup dev dev-down preflight-ports check-p0 check-p1 check-all check-frontend check-backend logs health ui-verify gc-check doc-check new-tool smoke-bytedance help
+.PHONY: setup dev dev-down preflight-ports check-p0 check-p1 check-all check-frontend check-backend logs health ui-verify gc-check doc-check memory-new memory-check new-tool smoke-bytedance help
 
 # === 开发 ===
 dev: preflight-ports ## 启动开发环境（含可观测性堆栈）
@@ -22,6 +22,8 @@ check-p0:           ## P0 阻断检查：类型/Lint/单测/契约/文档
 	cd backend && make check
 	@echo "🔍 P0 契约检查..."
 	./scripts/check-contracts.sh
+	@echo "🔍 P0 项目记忆检查..."
+	./scripts/check-memory.sh
 	@echo "🔍 P0 文档引用检查..."
 	./scripts/check-docs.sh
 	@echo "✅ P0 全部通过"
@@ -62,6 +64,12 @@ gc-check:           ## 检测潜在的技术债
 
 doc-check:          ## 检查文档引用是否有效
 	./scripts/check-docs.sh
+
+memory-new:         ## 创建新的项目记忆条目（示例: make memory-new ARGS="--slug demo --title '标题' --summary '摘要' --scope 'frontend'"）
+	./scripts/create-memory-entry.sh $(ARGS)
+
+memory-check:       ## 校验当前改动是否包含合规的项目记忆记录
+	./scripts/check-memory.sh
 
 # === 引导 ===
 new-tool:           ## 打印「添加新工具」标准流程

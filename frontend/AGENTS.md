@@ -1,58 +1,48 @@
-# 前端开发指南 (Next.js 16)
+# 前端子项目 AGENTS
 
-## 📍 当前位置：前端子项目 (`/frontend`)
+## 1. 作用域
 
-所有前端代码均采用 Next.js 16 (App Router) + TypeScript 5 + Tailwind CSS 4。
+你当前位于 `frontend/`，这里负责 Next.js 16 前端、营销页、工作台、工具执行 UI、后台聚合壳层与 CMS 读模型接入。
+先服从根入口 [`../AGENTS.md`](../AGENTS.md)，再应用本地规则。
 
-## 🏗️ 六层架构约束
+## 2. 本地事实源
 
-我们的前端采用严格分层架构，**上层可以调用下层，但下层绝对禁止引用上层**（违反此规则会导致 Linter 报错）：
+- [前端在全局架构中的位置](../docs/architecture/overview.md)
+- [前后端 API 契约](../docs/architecture/api-contract.md)
+- [任务闭环与验证模型](../docs/harness/operating-model.md)
+- [项目页面 UI 设计与交互统一规范](../docs/guides/ui-design-rules.md)
+- [如何添加一个新的 AI 工具](../docs/guides/new-tool.md)
 
-*   **第 6 层：页面路由 (`src/app/`)**
-    *   职责：页面组装、纯服务器端获取初始数据、提供元数据（SEO）。
-    *   绝大部分为 RSC (React Server Components)。
-*   **第 5 层：UI 组件 (`src/components/`)**
-    *   职责：纯展示逻辑、可复用 UI、包含 Shadcn/UI 组件。
-    *   划分为 `ui/`（基础）、`tools/`（工具专用）、`layout/`（全局布局）。
-*   **第 4 层：业务 Hooks (`src/hooks/`)**
-    *   职责：React 客户端状态管理、连接 Services 和 UI。
-    *   所有 SSE 流式响应和工具执行逻辑封装于此（例如 `use-tool-execution.ts`）。
-*   **第 3 层：前端业务服务 (`src/services/`)**
-    *   职责：封装对后端 API 的调用，以及前端特有的纯逻辑转换。
-*   **第 2 层：通用工具 (`src/lib/`)**
-    *   职责：与业务无关的基础模块，如 `api-client.ts`（统一请求）、`logger.ts`（结构化日志）、`utils.ts`。
-*   **第 1 层：配置 (`src/config/`)**
-    *   职责：常量字典、环境变量引用。
-*   **第 0 层：类型定义 (`src/types/`)**
-    *   职责：全域共享的 TS Interfaces/Types。禁止包含任何可执行代码。
+## 3. 分层约束
 
-## 🛠️ 关键指令集
+前端采用严格分层，允许上层调用下层，禁止下层反向依赖上层：
 
-### 1. 代码质量验证
-```bash
-npm run check:types  # 类型检查
-npm run check:lint   # 静态分析
-npm run check:test   # 运行 Vitest
-```
+- 第 6 层：`src/app/`，页面路由、RSC 组装、首屏数据与元数据
+- 第 5 层：`src/components/`，展示组件与布局组件
+- 第 4 层：`src/hooks/`，客户端状态、SSE 编排、交互流程
+- 第 3 层：`src/services/`，后端 API 调用与前端业务转换
+- 第 2 层：`src/lib/`，无业务语义的通用基础设施
+- 第 1 层：`src/config/`，常量、环境变量、开关配置
+- 第 0 层：`src/types/`，纯类型定义，禁止可执行逻辑
 
-### 2. UI 自动化验证 (重要！)
-**任何对组件、布局或样式的修改，都必须运行：**
-```bash
-npm run verify:ui
-```
-此脚本会通过 Playwright 驱动无头浏览器访问你的页面，若存在控制台报错（如 Hydration Error、渲染崩溃）或缺失关键 DOM 元素，它会截停你并给予错误报告。
-截图报告保存在 `e2e/__screenshots__/` 中。
+## 4. 前端任务闭环
 
-## 🧩 前端代码组织与注释规范
+1. 页面改动先判断落点：路由组装、业务 Hook、展示组件、服务层或基础设施层，不要把整条链路塞进页面文件。
+2. 涉及工具执行、SSE、工作台状态、CMS 读模型时，先读已有 Hook / Service / Type，再决定是否新增模块。
+3. 任何复杂状态流、交互边界、样式约束、流式事件处理，都要补充中文注释，说明为什么这样拆、哪些顺序不能破坏。
+4. 任何本地改动都仍然必须生成项目记忆，规则见 [`../docs/project-memory/README.md`](../docs/project-memory/README.md)。
+5. UI 修改后必须运行：
+   - `npm run check:types`
+   - `npm run check:lint`
+   - `npm run check:i18n`
+   - `npm run check:test`
+   - `npm run verify:ui`
+6. 如果 UI 校验或页面运行异常，不要直接猜组件问题，先看控制台、网络请求、Hydration 错误，再决定是组件、Hook 还是 Service 失配。
 
-1. **坚持模块化开发**：页面、组件、Hooks、Services、Lib、Types 必须按职责拆分；复杂页面应优先拆为页面容器、业务 Hook、展示组件和数据服务，避免单文件承载完整业务闭环。
-2. **默认补充详细中文注释**：新增或修改组件、Hook、状态流、SSE 处理、表单编排、数据转换和复杂样式逻辑时，必须写清楚中文注释，说明职责、数据流、交互约束、边界状态和设计意图。
-3. **注释应解释原因与约束**：不要只重复 JSX 或变量名的字面意思，要说明为什么这么拆、为什么这样管理状态、哪些依赖顺序不能变、哪些 UI 行为必须保持一致。
-4. **控制单文件体量**：当页面文件、组件文件或 Hook 文件出现职责混杂、条件分支过多、可读性下降时，必须继续拆分，不允许把所有逻辑塞进一个超大文件。
-5. **遵循主流前端范式**：保持组件单一职责、状态来源清晰、类型定义前置、服务调用集中封装、展示与业务分离，并同步补充测试与验证脚本。
+## 5. 本地纪律
 
-## ⚠️ 常见排坑指南
-
-1.  **"use client" 界限**：优先使用 Server Components，仅在需要 Hooks (`useState`, `useEffect`) 或浏览器 API 时才在顶部标记 `"use client"`。
-2.  **避免 `any`**：如果在你的类型推断中遇到了困难，不要使用 `as any`，应该回退到定义清晰的类型文件。
-3.  **UI 库规范**：只能通过 `npx shadcn@latest add <component>` 添加基础组件，然后使用 Tailwind 搭配使用。禁止自建一套与规范相悖的原子样式。
+1. 优先使用 Server Components；只有在需要 Hooks 或浏览器 API 时才加 `"use client"`。
+2. 禁止用 `as any`、弱化类型或复制接口结构来绕过契约问题；应回到 `src/types/` 或 `src/services/` 补齐类型来源。
+3. 展示层不得直接调用后端或拼装业务协议；协议转换必须集中在 `src/services/` 与 `src/types/`。
+4. 新增基础 UI 组件优先遵循现有组件体系；不要在局部页面里再发明一套脱离全局样式语言的原子样式方案。
+5. 页面 UI 设计开发必须遵守 [`../docs/guides/ui-design-rules.md`](../docs/guides/ui-design-rules.md)，尤其是主题令牌复用、交互状态完整性和细节优化要求。

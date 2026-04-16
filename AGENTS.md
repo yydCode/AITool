@@ -1,89 +1,69 @@
-# AI 工具平台 (Harness Engineering 试点) - 顶级入口
+# AI 工具平台 - 仓库级 AGENTS 控制面入口
 
-欢迎！所有的开发任务必须遵循 Harness Engineering 原则。
-当前项目是一个 Monorepo 结构，包含明确的分层约束。
-当前处于 Harness L2 图片工具首版业务闭环阶段：
-- 已实现认证、工具目录与 5 个图片工具执行链路：
-  - `background-remover`
-  - `image-upscaler`
-  - `magic-eraser`
-  - `change-background`
-  - `watermark-remover`
-- `text-generator` 仍保留在后端，主要用于兼容历史入口和文本辅助链路，不再是公开主能力。
-- 图片主链路采用能力级路由：
-  - `fal` 优先承接背景移除、图像放大
-  - `ByteDance` 优先承接局部修复、换背景、去水印
-  - `LiteLLM / OpenRouter` 仅用于文本、VLM 与提示词辅助，不作为图片主执行入口
+本文件只保留稳定的仓库级规则、导航与完成定义。
+详细流程、局部约束和演进计划都应继续下沉到 `docs/` 与子目录 `AGENTS.md`，不要把根文件写成百科全书。
 
-## 📍 你的当前位置：项目根目录
+## 1. 先确认你在哪一层
 
-如果你需要了解具体模块的细节，**不要猜测，直接访问对应目录的内部导航文件**：
+进入具体目录后，不要猜测规则，直接读取对应入口：
 
-- **🖥️ 前端开发** (Next.js 16) -> 查看 [`frontend/AGENTS.md`](frontend/AGENTS.md)
-- **⚙️ 后端开发** (FastAPI) -> 查看 [`backend/AGENTS.md`](backend/AGENTS.md)
-- **🤖 大模型路由** (LiteLLM) -> 查看 [`litellm/AGENTS.md`](litellm/AGENTS.md)
-- **📊 可观测性栈** (Loki/Grafana) -> 查看 [`observability/AGENTS.md`](observability/AGENTS.md)
+- 前端应用：[`frontend/AGENTS.md`](frontend/AGENTS.md)
+- 后端服务：[`backend/AGENTS.md`](backend/AGENTS.md)
+- 模型代理：[`litellm/AGENTS.md`](litellm/AGENTS.md)
+- 可观测性：[`observability/AGENTS.md`](observability/AGENTS.md)
+- 内容中台：[`payload-cms/AGENTS.md`](payload-cms/AGENTS.md)
 
-## 🏗️ 架构概览
+## 2. 先读这些事实源
 
-如果你需要了解系统全局架构、数据流或前后端契约，请查阅：
+### Harness Engineering
+
+- [Harness 总览](docs/harness/overview.md)
+- [任务闭环与验证模型](docs/harness/operating-model.md)
+- [AGENTS 设计规范](docs/harness/agents-design.md)
+- [项目级演进路线图](docs/harness/roadmap.md)
+- [项目记忆系统](docs/project-memory/README.md)
+- [执行计划目录约定](docs/exec-plans/README.md)
+
+### 架构与契约
+
 - [系统架构总览](docs/architecture/overview.md)
 - [数据流说明](docs/architecture/data-flow.md)
 - [前后端 API 契约](docs/architecture/api-contract.md)
 
-## 🛠️ 全局工作流与指令
+### 常见任务
 
-### 1. 验证你的工作 (反馈层)
-在提交任何修改前，必须在根目录运行：
-```bash
-make check-p0
-```
-P0 为阻断检查，包含：前端类型/Lint/单测 + 后端 Ruff/Mypy/Pytest + 文档链接校验 + 契约一致性校验。
-
-如需完整回归（含非阻断项），运行：
-```bash
-make check-all
-```
-其中 `check-all = check-p0 + check-p1`，`check-p1` 包含 UI 自动验证与扩展回归检查。
-
-### 2. 本地开发环境
-首次拉取仓库先准备依赖：
-```bash
-make setup
-```
-
-启动整个协议栈：
-```bash
-make dev
-```
-或直接使用 docker-compose：
-```bash
-docker-compose -f docker-compose.yml -f docker-compose.dev.yml up --build
-```
-
-### 3. 排错流程 (可观测层)
-如果 `make check-all` 或运行时出现报错，**停止盲目修改代码**。按照以下步骤排查：
-- 运行 `./scripts/check-health.sh` 检查服务连通性
-- 运行 `./scripts/query-logs.sh --level error --last 30m` 提取结构化错误日志
-- 参考 [排错指南](docs/guides/debug-with-logs.md) 分析根因
-
-### 4. 常见开发任务
-如果你收到具体的开发需求，请严格按照以下标准流程执行：
 - [如何添加一个新的 AI 工具](docs/guides/new-tool.md)
 - [如何接入一个新的大模型](docs/guides/new-model.md)
 - [模型选型 Spike 机制](docs/guides/model-selection-spike.md)
+- [项目页面 UI 设计与交互统一规范](docs/guides/ui-design-rules.md)
+- [日志排错指南](docs/guides/debug-with-logs.md)
 
-## 🧩 代码组织与注释规范
+## 3. 当前产品基线
 
-1. **默认使用模块化开发**：新增功能时必须优先按职责拆分模块、服务、组件、类型和配置，避免把路由、业务逻辑、数据访问、视图渲染、工具函数混写在同一个文件中。
-2. **注释默认使用详细完整的中文**：新增或修改代码时，必须补充足够清晰的中文注释，至少说明模块职责、关键流程、输入输出、边界条件、异常处理和设计意图。
-3. **注释不能只翻译代码字面含义**：注释应重点解释“为什么这样设计”“这一段要保证什么”“有哪些前置条件或风险”，避免写成机械重复代码的无效注释。
-4. **单文件代码量要受控**：每个文件都应保持单一职责；如果一个文件已经承载多类职责、逻辑链路过长、复用困难或阅读成本明显升高，就必须继续拆分模块，而不是持续堆叠代码。
-5. **遵循主流工程范式**：默认采用分层设计、接口清晰、类型明确、依赖单向、复用抽象、测试同步更新的实现方式；禁止一次性脚本式、临时拼接式或难以维护的实现。
+- 当前公开主能力是 5 个图片工具：`background-remover`、`image-upscaler`、`magic-eraser`、`change-background`、`watermark-remover`
+- `text-generator` 仍保留在后端，用于兼容历史入口和文本/VLM/提示词辅助链路，不再是公开主能力
+- 图片主链路采用能力级路由：
+  - `fal` 优先承接背景移除、图像放大
+  - `ByteDance` 优先承接局部修复、换背景、去水印
+  - `LiteLLM / OpenRouter` 仅用于文本、VLM 与提示词辅助，不作为图片主执行入口
+- 内容与后台配置由 `payload-cms/` 承担；核心鉴权、计费、执行与日志主链路仍在 `backend/`
 
-## ⚠️ 核心规则约束
+## 4. 标准任务闭环
 
-1. **绝对服从 Linter**：如果我们自定义配置好的 ESLint/Ruff 给出了错误并附带 `[Codex 指令]`，绝对服从其指示。不要通过禁用 Linter 来绕开错误。
-2. **先写类型，后写逻辑**：前后端都必须处于最严格的类型检查模式下（TypeScript strict, Mypy strict）。
-3. **保持响应闭环**：如果不确定当前的请求目标是什么或者你遭遇了无法修复的关键问题，你应该停下来向使用者提问。
-4. **禁止绕过规则**：不得通过临时关闭检查、注释校验脚本或降低 CI 门禁来“通过构建”。
+1. 先判断任务归属层级；跨层任务先读根文档，再读各子模块入口。
+2. 先确认当前代码、契约、日志与配置，再动手实现；不允许靠记忆假设现状。
+3. 实现时保持依赖单向、类型优先、模块单一职责；新增或修改复杂逻辑时写清中文注释，解释职责、边界和设计原因。
+4. 任何项目改动都必须在 `docs/project-memory/entries/YYYY-MM-DD.md` 中追加一条项目记忆，并写入真实准确到分钟的时间戳，格式固定为 `YYYY-MM-DD  HH:MM`。
+5. 如果接口、数据流、操作路径或约束发生变化，同步更新对应 `docs/`、`AGENTS.md`、项目记忆与执行计划文档。
+6. 提交前必须在根目录运行 `make check-p0`；涉及 UI、交互或跨层回归时再运行 `make check-all`。
+7. 一旦 `check` 或运行时失败，先执行 `./scripts/check-health.sh`、`./scripts/query-logs.sh --level error --last 30m`，再参考 [排错指南](docs/guides/debug-with-logs.md) 继续定位。
+
+## 5. 全局工程纪律
+
+1. 绝对服从 Linter：如果 ESLint / Ruff 错误里附带 `[Codex 指令]`，必须按其要求修复，禁止用关闭规则的方式绕过。
+2. 先写类型，后写逻辑：前后端默认维持最严格类型检查模式，禁止把 `any`、弱校验或隐式结构当长期方案。
+3. 默认模块化拆分：路由、业务逻辑、数据访问、UI、工具函数、配置、类型必须按职责分层，不允许继续把多类职责堆进单个超大文件。
+4. 默认使用完整中文注释：注释重点解释为什么、边界是什么、失败如何处理，而不是重复代码字面意思。
+5. 项目记忆属于顶级要求：任何改动都必须附带详细记忆记录，并通过项目记忆校验脚本。
+6. 保持响应闭环：如果目标不清晰，或出现无法自主修复的关键阻塞，必须停下来向使用者确认。
+7. 禁止绕过规则：不得关闭检查、降低 CI 门禁、跳过契约更新或项目记忆更新，或用临时脚本污染正式链路来“通过构建”。

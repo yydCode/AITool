@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
  */
 export function WorkspaceShell({ children }: { children: ReactNode }) {
   return (
-    <div className="workspace-app min-h-screen text-[color:var(--v0-text)]">
+    <div className="workspace-app h-[100dvh] min-h-screen overflow-hidden text-[color:var(--v0-text)]">
       {children}
     </div>
   );

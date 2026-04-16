@@ -1,26 +1,30 @@
-# 可观测性系统指南
+# 可观测性子项目 AGENTS
 
-## 📍 当前位置：日志与指标采集层 (`/observability`)
+## 1. 作用域
 
-本项目使用 Loki (日志聚合) + Promtail (日志采集) + Grafana (可视化面板) 作为可观测性平台。所有的应用都会向外输出 **结构化 JSON 日志**，以便于通过 LogQL 进行查询和机器解析。
+你当前位于 `observability/`，这里负责 Loki、Promtail、Grafana 与日志查询脚本，是运行时恢复路径的一部分。
+先服从根入口 [`../AGENTS.md`](../AGENTS.md)，再应用本地规则。
 
-## 🔍 排错标准流程
+## 2. 本地事实源
 
-当你在运行测试或者启动时遇到代码报错，请**停止使用 print 来调试**，这是被严格禁止的。请按照以下标准顺序进行排查：
+- [Harness 总览](../docs/harness/overview.md)
+- [任务闭环与验证模型](../docs/harness/operating-model.md)
+- [数据流说明](../docs/architecture/data-flow.md)
+- [日志排错指南](../docs/guides/debug-with-logs.md)
 
-1. **服务检查**：运行 `./scripts/check-health.sh` 确认是否所有容器都在线。
-2. **快速过滤错误**：运行 `./scripts/query-logs.sh --level error --last 10m`。
-3. **定位业务模块**：如果你知道是某个具体的 AI 工具出错，运行 `./scripts/query-logs.sh --tool {slug} --last 30m`，其中 `{slug}` 是工具的外键 ID。
-4. **全链路追踪**：如果你在前端报错中得到了 `Headers["X-Request-ID"]`，可以拷贝它并运行 `./scripts/query-logs.sh --request-id <ID>` 来获取前后端该次请求的完整生命周期日志。
-5. **分析与修复**：仔细分析返回的 JSON 日志中的 `error` 和 `traceback` 字段，定位根因后再动手修改代码。
-6. **回归验证**：修复代码后，运行 `make check-all` 验证，然后再次运行 `check-health.sh` 确认故障恢复。
+## 3. 标准排错顺序
 
-## 📊 面板查看
+运行时失败后，先执行下面的恢复链路，而不是直接猜代码：
 
-人类使用者可以访问 `http://localhost:3001` 来查看 Grafana 面板，里面预配置了延迟 P95、吞吐量和错误率的可视化图表。
+1. `./scripts/check-health.sh`，确认服务是否在线
+2. `./scripts/query-logs.sh --level error --last 10m`，快速看最近错误
+3. 如果已知工具或请求 ID，进一步按 `--tool` 或 `--request-id` 缩小范围
+4. 在 Loki / Grafana 中确认错误是否为单点故障、级联故障或回退风暴
+5. 修复代码前后都要补项目记忆，规则见 [`../docs/project-memory/README.md`](../docs/project-memory/README.md)
+6. 修复代码后重新运行 `make check-p0` 或 `make check-all`
 
-## 🧩 可观测性配置规范
+## 4. 本地纪律
 
-1. 修改 Loki、Promtail、Grafana 相关配置或脚本时，默认采用模块化拆分，避免把采集、过滤、告警、面板逻辑混在单一超长文件中。
-2. 新增或调整复杂采集规则、日志字段、查询脚本、告警说明时，必须写详细完整的中文注释，说明用途、数据来源、依赖关系和排障方式。
-3. 保持配置结构、命名方式和目录职责清晰，遵循主流可观测性工程范式，避免临时性的调试配置长期污染正式链路。
+1. 禁止用 `print` 替代正式日志链路；系统错误必须能通过结构化字段回溯。
+2. 新增采集规则、查询脚本、告警说明时，必须补中文注释，写清数据来源、用途和故障影响。
+3. 查询脚本、标签名、日志字段属于控制面的一部分，修改时要考虑对排障、报表和自动化恢复的连锁影响。

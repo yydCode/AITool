@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 
-import { ToolLandingPageView } from "@/components/marketing/page-views";
+import { ToolLandingPageView } from "@/components/marketing/tool-landing-page-view";
 import { getToolMarketingEntry } from "@/config/marketing";
 import { routing } from "@/i18n/routing";
 import { getCmsToolLandingContent, getCmsToolLandingSeo } from "@/lib/cms/payload-service";

@@ -29,6 +29,11 @@ describe("useUnifiedWorkspaceState", () => {
           ...previous,
           prompt: "remove background",
           optionValue: "4",
+          backgroundRemoverOptions: {
+            ...previous.backgroundRemoverOptions,
+            featherStrength: 60,
+            outputFormat: "webp",
+          },
         }),
         "2",
       );
@@ -51,6 +56,8 @@ describe("useUnifiedWorkspaceState", () => {
     expect(result.current.state.sharedInputAsset).toEqual(sharedAsset);
     expect(backgroundSession.prompt).toBe("remove background");
     expect(backgroundSession.optionValue).toBe("4");
+    expect(backgroundSession.backgroundRemoverOptions.featherStrength).toBe(60);
+    expect(backgroundSession.backgroundRemoverOptions.outputFormat).toBe("webp");
     expect(eraserSession.prompt).toBe("erase logo");
     expect(result.current.state.selectedSlug).toBe("background-remover");
   });
@@ -69,8 +76,9 @@ describe("useUnifiedWorkspaceState", () => {
 
     expect(upscalerSession.prompt).toBe("");
     expect(upscalerSession.optionValue).toBe("2");
+    expect(upscalerSession.backgroundRemoverOptions.featherStrength).toBe(30);
+    expect(upscalerSession.backgroundRemoverOptions.outputFormat).toBe("png");
     expect(upscalerSession.executionState).toBeNull();
     expect(upscalerSession.magicEraserMask).toEqual(createEmptyMagicEraserMask());
   });
 });
-

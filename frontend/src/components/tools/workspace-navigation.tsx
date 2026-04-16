@@ -2,13 +2,17 @@
 
 import Link from "next/link";
 import {
-  CircleUserRound,
+  BellRing,
   Droplets,
   Eraser,
   FolderOpen,
+  Home,
   ImagePlus,
   Scissors,
+  Settings,
   Sparkles,
+  Upload,
+  UserRound,
   ZoomIn,
   type LucideIcon,
 } from "lucide-react";
@@ -25,7 +29,8 @@ export interface WorkspaceSidebarAction {
   id: string;
   href: string;
   label: string;
-  icon: "library" | "account";
+  icon: "library" | "account" | "home" | "assets" | "settings" | "notification";
+  isActive?: boolean;
 }
 
 interface WorkspaceSidebarProps {
@@ -33,7 +38,8 @@ interface WorkspaceSidebarProps {
   brandSubtitle: string;
   switcherLabel: string;
   tools: WorkspaceToolSwitchItem[];
-  actions: WorkspaceSidebarAction[];
+  topActions: WorkspaceSidebarAction[];
+  bottomActions: WorkspaceSidebarAction[];
   onSelectTool: (slug: string) => void;
 }
 
@@ -46,7 +52,11 @@ interface WorkspaceToolSwitchListProps {
 
 const sidebarActionIconMap: Record<WorkspaceSidebarAction["icon"], LucideIcon> = {
   library: FolderOpen,
-  account: CircleUserRound,
+  account: UserRound,
+  home: Home,
+  assets: Upload,
+  settings: Settings,
+  notification: BellRing,
 };
 
 const toolIconMap: Record<string, LucideIcon> = {
@@ -56,6 +66,14 @@ const toolIconMap: Record<string, LucideIcon> = {
   "change-background": ImagePlus,
   "watermark-remover": Droplets,
 };
+
+function RailTooltip({ label }: { label: string }) {
+  return (
+    <span className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 hidden -translate-y-1/2 whitespace-nowrap rounded-lg border border-white/15 bg-[#101215] px-2.5 py-1.5 text-xs text-zinc-100 shadow-[0_8px_24px_-16px_rgba(0,0,0,0.9)] group-hover:block group-focus-within:block">
+      {label}
+    </span>
+  );
+}
 
 function WorkspaceToolRailItem({
   tool,
@@ -67,23 +85,51 @@ function WorkspaceToolRailItem({
   const Icon = toolIconMap[tool.slug] ?? Sparkles;
 
   return (
-    <button
-      type="button"
-      title={tool.title}
-      aria-current={tool.isActive ? "page" : undefined}
-      data-tool-slug={tool.slug}
-      data-active={tool.isActive ? "true" : "false"}
-      onClick={onClick}
-      className={[
-        "flex h-12 w-12 flex-col items-center justify-center gap-0.5 rounded-xl border text-[10px] transition-colors",
-        tool.isActive
-          ? "border-white/10 bg-white/10 text-white"
-          : "border-transparent text-zinc-500 hover:border-white/6 hover:bg-white/5 hover:text-white",
-      ].join(" ")}
-    >
-      <Icon className="h-4.5 w-4.5" />
-      <span className="leading-none">{tool.title}</span>
-    </button>
+    <div className="group relative">
+      <button
+        type="button"
+        title={tool.title}
+        aria-label={tool.title}
+        aria-current={tool.isActive ? "page" : undefined}
+        data-tool-slug={tool.slug}
+        data-active={tool.isActive ? "true" : "false"}
+        onClick={onClick}
+        className={[
+          "flex h-12 w-full flex-col items-center justify-center gap-0.5 rounded-lg border px-1 text-zinc-400 transition-colors",
+          tool.isActive
+            ? "border-white/12 bg-white/10 text-white"
+            : "border-transparent hover:border-white/8 hover:bg-white/5 hover:text-white",
+        ].join(" ")}
+      >
+        <Icon className="h-5 w-5" />
+        <span className="max-w-full truncate text-[10px]">{tool.title}</span>
+      </button>
+      <RailTooltip label={tool.title} />
+    </div>
+  );
+}
+
+function WorkspaceSidebarActionItem({ action }: { action: WorkspaceSidebarAction }) {
+  const Icon = sidebarActionIconMap[action.icon];
+  return (
+    <div className="group relative">
+      <Link
+        href={action.href}
+        title={action.label}
+        aria-label={action.label}
+        data-testid={`workspace-rail-action-${action.id}`}
+        className={[
+          "flex h-12 w-full flex-col items-center justify-center gap-0.5 rounded-lg border px-1 transition-colors",
+          action.isActive
+            ? "border-white/12 bg-white/10 text-white"
+            : "border-transparent text-zinc-500 hover:border-white/8 hover:bg-white/5 hover:text-white",
+        ].join(" ")}
+      >
+        <Icon className="h-5 w-5" />
+        <span className="max-w-full truncate text-[10px]">{action.label}</span>
+      </Link>
+      <RailTooltip label={action.label} />
+    </div>
   );
 }
 
@@ -127,23 +173,29 @@ function WorkspaceToolDrawerItem({
 }
 
 /**
- * 工作台侧栏改成 Figma Make 类似的单轨工具栏：
- * - 左侧只承担工具切换与工作台级入口；
- * - 桌面端保持 64px 图标轨道，避免旧方案的多层导航与说明卡回潮；
- * - 移动端由抽屉视图补足文字说明，保证可发现性。
+ * 左侧轨道只承担“全局入口 + 工具切换”两类职责：
+ * - 图标密度和 hover 提示都对齐截图风格；
+ * - 保持 72px 窄轨，避免把执行区宽度挤压得过窄；
+ * - 移动端继续使用抽屉，不改变当前信息架构。
  */
 export function WorkspaceSidebar({
   brandTitle,
   brandSubtitle,
   switcherLabel,
   tools,
-  actions,
+  topActions,
+  bottomActions,
   onSelectTool,
 }: WorkspaceSidebarProps) {
   return (
-    <aside className="hidden w-16 shrink-0 border-r border-white/10 bg-[#1a1a1a] xl:flex xl:flex-col xl:items-center xl:py-4">
-      <div className="mb-8 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 text-white shadow-[0_10px_24px_-14px_rgba(59,130,246,0.75)]">
-        <Sparkles className="h-4.5 w-4.5" />
+    <aside
+      data-testid="workspace-left-rail"
+      className="hidden w-16 shrink-0 border-r border-white/10 bg-[#1a1a1a] xl:flex xl:flex-col xl:items-center xl:py-4"
+    >
+      <div className="mb-8 flex h-10 w-10 items-center justify-center">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-violet-600 text-white shadow-[0_12px_28px_-18px_rgba(59,130,246,0.8)]">
+          <Sparkles className="h-4.5 w-4.5" />
+        </div>
         <span className="sr-only">{brandTitle}</span>
       </div>
 
@@ -152,24 +204,18 @@ export function WorkspaceSidebar({
         <p>{brandSubtitle}</p>
       </div>
 
+      <div className="mb-3 flex w-full flex-col gap-1 px-2">
+        {topActions.map((action) => (
+          <WorkspaceSidebarActionItem key={action.id} action={action} />
+        ))}
+      </div>
+
       <WorkspaceToolSwitchList switcherLabel={switcherLabel} tools={tools} onSelectTool={onSelectTool} variant="rail" />
 
-      <div className="mt-auto flex flex-col gap-2 px-2">
-        {actions.map((action) => {
-          const Icon = sidebarActionIconMap[action.icon];
-
-          return (
-            <Link
-              key={action.id}
-              href={action.href}
-              title={action.label}
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-transparent text-zinc-500 transition-colors hover:border-white/6 hover:bg-white/5 hover:text-white"
-            >
-              <Icon className="h-4.5 w-4.5" />
-              <span className="sr-only">{action.label}</span>
-            </Link>
-          );
-        })}
+      <div className="mt-auto flex w-full flex-col gap-1 px-2">
+        {bottomActions.map((action) => (
+          <WorkspaceSidebarActionItem key={action.id} action={action} />
+        ))}
       </div>
     </aside>
   );
@@ -183,7 +229,7 @@ export function WorkspaceToolSwitchList({
 }: WorkspaceToolSwitchListProps) {
   if (variant === "rail") {
     return (
-      <nav aria-label={switcherLabel} data-testid="workspace-tool-nav" className="flex flex-1 flex-col gap-1 px-2">
+      <nav aria-label={switcherLabel} data-testid="workspace-tool-nav" className="flex w-full flex-1 flex-col gap-1 px-2">
         {tools.map((tool) => (
           <WorkspaceToolRailItem key={tool.slug} tool={tool} onClick={() => onSelectTool(tool.slug)} />
         ))}

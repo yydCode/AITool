@@ -90,6 +90,17 @@ _BYTEDANCE_SIZE_STEP = 64
 _BYTEDANCE_TRANSIENT_RETRY_ATTEMPTS = 2
 _BYTEDANCE_TRANSIENT_RETRY_DELAY_SECONDS = 1.0
 _EXPERIMENTAL_BACKGROUND_REMOVER_OPTIMIZE_PROMPT_OPTIONS = {"mode": "standard"}
+_BACKGROUND_REMOVER_ALLOWED_OUTPUT_FORMATS = frozenset({"png", "webp"})
+_BACKGROUND_REMOVER_ALLOWED_RECOGNITION_TYPES = frozenset({"general"})
+_BACKGROUND_REMOVER_ALLOWED_EDGE_PROCESSING = frozenset({"auto"})
+_BACKGROUND_REMOVER_DEFAULT_TOOL_OPTIONS: dict[str, Any] = {
+    "output_format": "png",
+    "recognition_type": "general",
+    "edge_processing": "auto",
+    "feather_strength": 30,
+    "keep_original_size": True,
+}
+_BACKGROUND_REMOVER_FAL_OPTION_KEYS = frozenset({"output_format"})
 _STRICT_MAGIC_ERASER_PROMPT = (
     "Remove only the user-specified target person or object from the image. "
     "Keep every other visible person, object, background element, readable text, logo, material, color, "
@@ -121,6 +132,10 @@ IMAGE_TOOL_DEFINITIONS: tuple[dict[str, Any], ...] = (
                         "type": "object",
                         "properties": {
                             "output_format": {"type": "string", "enum": ["png", "webp"]},
+                            "recognition_type": {"type": "string", "enum": ["general"]},
+                            "edge_processing": {"type": "string", "enum": ["auto"]},
+                            "feather_strength": {"type": "integer", "minimum": 0, "maximum": 100},
+                            "keep_original_size": {"type": "boolean"},
                         },
                     },
                 },
@@ -132,7 +147,7 @@ IMAGE_TOOL_DEFINITIONS: tuple[dict[str, Any], ...] = (
                 "fallback_model": None,
                 "helper_enabled": False,
                 "default_prompt": None,
-                "default_tool_options": {"output_format": "png"},
+                "default_tool_options": deepcopy(_BACKGROUND_REMOVER_DEFAULT_TOOL_OPTIONS),
             },
         },
     },
@@ -800,6 +815,8 @@ class ToolService:
         prompt = payload.input.prompt or cast(str | None, execution_config.get("default_prompt"))
         tool_options = cast(dict[str, Any], execution_config.get("default_tool_options", {})).copy()
         tool_options.update(payload.input.tool_options)
+        if tool.slug == "background-remover":
+            tool_options = self._normalize_background_remover_tool_options(tool_options)
         request = ImageExecutionRequest(
             tool_slug=tool.slug,
             prompt=prompt,
@@ -841,6 +858,20 @@ class ToolService:
         request: ImageExecutionRequest,
         request_base_url: str | None,
     ) -> ImageExecutionRequest:
+        if provider_name == "fal" and request.tool_slug == "background-remover":
+            return ImageExecutionRequest(
+                tool_slug=request.tool_slug,
+                prompt=request.prompt,
+                negative_prompt=request.negative_prompt,
+                input_asset=request.input_asset,
+                mask_asset=request.mask_asset,
+                tool_options={
+                    key: value
+                    for key, value in request.tool_options.items()
+                    if key in _BACKGROUND_REMOVER_FAL_OPTION_KEYS
+                },
+            )
+
         if provider_name != "bytedance":
             return request
 
@@ -1040,6 +1071,73 @@ class ToolService:
             return cast(int, value)
         return 2
 
+    def _normalize_background_remover_tool_options(self, raw_options: dict[str, Any]) -> dict[str, Any]:
+        """标准化背景移除参数, 保证前端新增控件都能稳定进入执行编排层。
+
+        设计要点:
+        1. 明确把非法值收敛到默认值, 避免 provider 侧收到未定义参数时随机失败;
+        2. `feather_strength` 强制落在 [0, 100], 便于后续 provider 映射时保持一致语义;
+        3. 始终返回固定键集合, 让链路埋点和回放更稳定。
+        """
+        options = deepcopy(_BACKGROUND_REMOVER_DEFAULT_TOOL_OPTIONS)
+
+        output_format = raw_options.get("output_format")
+        if isinstance(output_format, str):
+            normalized_output_format = output_format.strip().lower()
+            if normalized_output_format in _BACKGROUND_REMOVER_ALLOWED_OUTPUT_FORMATS:
+                options["output_format"] = normalized_output_format
+
+        recognition_type = raw_options.get("recognition_type")
+        if isinstance(recognition_type, str):
+            normalized_recognition_type = recognition_type.strip().lower()
+            if normalized_recognition_type in _BACKGROUND_REMOVER_ALLOWED_RECOGNITION_TYPES:
+                options["recognition_type"] = normalized_recognition_type
+
+        edge_processing = raw_options.get("edge_processing")
+        if isinstance(edge_processing, str):
+            normalized_edge_processing = edge_processing.strip().lower()
+            if normalized_edge_processing in _BACKGROUND_REMOVER_ALLOWED_EDGE_PROCESSING:
+                options["edge_processing"] = normalized_edge_processing
+
+        raw_feather_strength = raw_options.get("feather_strength")
+        feather_strength = self._to_int_or_none(raw_feather_strength)
+        if feather_strength is not None:
+            options["feather_strength"] = max(0, min(100, feather_strength))
+
+        raw_keep_original_size = raw_options.get("keep_original_size")
+        keep_original_size = self._to_bool_or_none(raw_keep_original_size)
+        if keep_original_size is not None:
+            options["keep_original_size"] = keep_original_size
+
+        return options
+
+    @staticmethod
+    def _to_int_or_none(value: Any) -> int | None:
+        if isinstance(value, bool):
+            return None
+        if isinstance(value, int):
+            return value
+        if isinstance(value, float):
+            return int(value)
+        if isinstance(value, str):
+            try:
+                return int(value.strip())
+            except ValueError:
+                return None
+        return None
+
+    @staticmethod
+    def _to_bool_or_none(value: Any) -> bool | None:
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            normalized = value.strip().lower()
+            if normalized in {"true", "1", "yes", "on"}:
+                return True
+            if normalized in {"false", "0", "no", "off"}:
+                return False
+        return None
+
     def _resolve_bytedance_size(
         self,
         *,
@@ -1221,7 +1319,7 @@ class ToolService:
                     "helper_enabled": False,
                     "default_prompt": _EXPERIMENTAL_BACKGROUND_REMOVER_PROMPT,
                     "default_tool_options": {
-                        "output_format": "png",
+                        **deepcopy(_BACKGROUND_REMOVER_DEFAULT_TOOL_OPTIONS),
                         "optimize_prompt_options": deepcopy(_EXPERIMENTAL_BACKGROUND_REMOVER_OPTIMIZE_PROMPT_OPTIONS),
                     },
                 }

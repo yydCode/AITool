@@ -126,6 +126,19 @@ def test_tools_list_and_detail(client: TestClient) -> None:
     assert payload["default_model"] == "fal-ai/bria/background/remove"
 
 
+def test_background_remover_detail_includes_workspace_parameter_schema(client: TestClient) -> None:
+    detail = client.get("/api/v1/tools/background-remover")
+    assert detail.status_code == 200
+    payload = detail.json()
+    options = payload["input_schema"]["properties"]["tool_options"]["properties"]
+    assert options["output_format"]["enum"] == ["png", "webp"]
+    assert options["recognition_type"]["enum"] == ["general"]
+    assert options["edge_processing"]["enum"] == ["auto"]
+    assert options["feather_strength"]["minimum"] == 0
+    assert options["feather_strength"]["maximum"] == 100
+    assert options["keep_original_size"]["type"] == "boolean"
+
+
 def test_tool_detail_uses_bytedance_model_when_experiment_enabled(
     client: TestClient,
     monkeypatch: MonkeyPatch,
@@ -140,6 +153,125 @@ def test_tool_detail_uses_bytedance_model_when_experiment_enabled(
     upscaler_detail = client.get("/api/v1/tools/image-upscaler")
     assert upscaler_detail.status_code == 200
     assert upscaler_detail.json()["default_model"] == "doubao-seedream-4-0-250828"
+
+
+def test_execute_background_remover_filters_non_fal_options_before_provider_call(
+    client: TestClient,
+    monkeypatch: MonkeyPatch,
+) -> None:
+    token = _register_and_get_token(client, email="fal-options@example.com")
+    captured: dict[str, Any] = {}
+
+    async def fake_fal_execute(
+        self: object,
+        *,
+        request: object,
+        provider_model: str,
+        routing_mode: str,
+    ) -> ImageExecutionResult:
+        del self, provider_model, routing_mode
+        request_payload = cast(Any, request)
+        captured["tool_options"] = dict(request_payload.tool_options)
+        return ImageExecutionResult(
+            output_assets=[ExecutionAsset(url="https://cdn.example.com/fal-options.png", role="output")],
+            provider="fal",
+            provider_model="fal-ai/bria/background/remove",
+            routing_mode="primary",
+            cost=0.02,
+            image_count=1,
+            resolution="1024x1024",
+        )
+
+    monkeypatch.setattr("app.services.providers.fal_image_provider.FalImageProvider.execute", fake_fal_execute)
+
+    payload = _image_request(
+        tool_options={
+            "output_format": "WEBP",
+            "recognition_type": "general",
+            "edge_processing": "auto",
+            "feather_strength": 87,
+            "keep_original_size": False,
+        }
+    )
+    with client.stream(
+        "POST",
+        "/api/v1/tools/background-remover/execute",
+        headers={"Authorization": f"Bearer {token}"},
+        json=payload,
+    ) as response:
+        assert response.status_code == 200
+        _ = _parse_sse_lines(list(response.iter_lines()))
+
+    assert captured["tool_options"] == {"output_format": "webp"}
+
+
+def test_execute_background_remover_normalizes_workspace_options_in_orchestration(
+    client: TestClient,
+    monkeypatch: MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "EXPERIMENT_ALL_IMAGE_TOOLS_WITH_BYTEDANCE", True)
+    token = _register_and_get_token(client, email="bg-normalize@example.com")
+    captured: dict[str, Any] = {}
+
+    async def fake_bytedance_execute(
+        self: object,
+        *,
+        request: object,
+        provider_model: str,
+        routing_mode: str,
+    ) -> ImageExecutionResult:
+        del self, provider_model, routing_mode
+        request_payload = cast(Any, request)
+        captured["tool_options"] = dict(request_payload.tool_options)
+        return ImageExecutionResult(
+            output_assets=[ExecutionAsset(url="https://cdn.example.com/bg-normalize.png", role="output")],
+            provider="bytedance",
+            provider_model="doubao-seedream-4-0-250828",
+            routing_mode="primary",
+            cost=0.03,
+            image_count=1,
+            resolution="1536x1536",
+        )
+
+    monkeypatch.setattr(
+        "app.services.providers.bytedance_image_provider.ByteDanceImageProvider.execute",
+        fake_bytedance_execute,
+    )
+
+    payload = _image_request(
+        tool_options={
+            "output_format": "unsupported",
+            "recognition_type": "weird",
+            "edge_processing": "unknown",
+            "feather_strength": 999,
+            "keep_original_size": "false",
+        }
+    )
+    cast(dict[str, object], payload["input"])["input_asset"] = {
+        "url": "https://example.com/input.png",
+        "mime_type": "image/png",
+        "filename": "input.png",
+        "width": 800,
+        "height": 1200,
+    }
+
+    with client.stream(
+        "POST",
+        "/api/v1/tools/background-remover/execute",
+        headers={"Authorization": f"Bearer {token}"},
+        json=payload,
+    ) as response:
+        assert response.status_code == 200
+        _ = _parse_sse_lines(list(response.iter_lines()))
+
+    tool_options = captured["tool_options"]
+    assert tool_options["output_format"] == "png"
+    assert tool_options["recognition_type"] == "general"
+    assert tool_options["edge_processing"] == "auto"
+    assert tool_options["feather_strength"] == 100
+    assert tool_options["keep_original_size"] is False
+    assert tool_options["size"] == "1408x2048"
+    assert tool_options["optimize_prompt_options"] == {"mode": "standard"}
 
 
 def test_execute_background_remover_success(client: TestClient, monkeypatch: MonkeyPatch) -> None:

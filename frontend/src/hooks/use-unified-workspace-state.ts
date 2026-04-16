@@ -2,14 +2,17 @@
 
 import { useCallback, useMemo, useState } from "react";
 
+import { DEFAULT_BACKGROUND_REMOVER_OPTIONS } from "@/config/workspace";
 import type { ToolAssetInput } from "@/types/contracts";
 import type { MagicEraserMaskDefinition } from "@/types/magic-eraser-mask";
+import type { BackgroundRemoverOptions } from "@/types/workspace";
 import { createEmptyMagicEraserMask } from "@/lib/magic-eraser-mask";
 import type { ToolExecutionSnapshot } from "@/hooks/use-tool-execution";
 
 interface ToolSessionState {
   prompt: string;
   optionValue: string;
+  backgroundRemoverOptions: BackgroundRemoverOptions;
   magicEraserMask: MagicEraserMaskDefinition;
   executionState: ToolExecutionSnapshot | null;
 }
@@ -27,6 +30,7 @@ function createSessionState(defaultOptionValue = ""): ToolSessionState {
   return {
     prompt: "",
     optionValue: defaultOptionValue,
+    backgroundRemoverOptions: { ...DEFAULT_BACKGROUND_REMOVER_OPTIONS },
     magicEraserMask: createEmptyMagicEraserMask(),
     executionState: null,
   };

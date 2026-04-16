@@ -197,6 +197,30 @@ main {
   background: #0d0d0d;
 }
 
+/**
+ * Figma 工作台页面专用字体。
+ *
+ * 说明：
+ * - Figma 导出的页面未声明自定义字体文件，默认依赖系统无衬线字体栈；
+ * - 这里在工作台根节点显式覆写字体，保证前端呈现与 Figma 一致。
+ */
+.workspace-app .figma-workspace-root {
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    "Noto Sans",
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Microsoft YaHei",
+    sans-serif;
+}
+
 .workspace-app::before {
   content: none;
 }
@@ -959,4 +983,24 @@ html[data-theme="light"] .shadow-\[0_26px_90px_-44px_rgba\(0\,0\,0\,0\.76\)\] {
 .workspace-card-hover:hover {
   transform: translateY(-2px);
   box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.4);
+}
+
+/**
+ * 工作台页面的深色锁定覆盖。
+ *
+ * 背景：
+ * - 全站浅色主题兼容层会把 `text-white` 强制改成深色，导致 Figma 工作台文本发暗。
+ * - `body::before/::after` 的全局网格和噪点会叠到工作台上，破坏原型纯黑底视觉。
+ */
+body.workspace-active::before,
+body.workspace-active::after {
+  display: none;
+}
+
+html[data-theme="light"] body.workspace-active .workspace-app .text-white {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] body.workspace-active .workspace-app [class*="text-white/"] {
+  color: rgba(255, 255, 255, 0.92) !important;
 }

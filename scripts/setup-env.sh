@@ -13,4 +13,7 @@ echo "⚙️ 安装 Playwright 浏览器..."
 echo "⚙️ 准备后端虚拟环境与依赖..."
 (cd backend && make setup)
 
+echo "⚙️ 配置仓库级 Git hooks..."
+git config core.hooksPath .githooks
+
 echo "✅ 环境准备完成"

@@ -59,5 +59,5 @@ export default async function LocalizedWorkspacePage({ params, searchParams }: W
   const toolParam = resolvedSearchParams.tool;
   const initialToolSlug = Array.isArray(toolParam) ? toolParam[0] : toolParam;
 
-  return <WorkspacePageView locale={locale} initialToolSlug={initialToolSlug ?? null} />;
+  return <WorkspacePageView initialToolSlug={initialToolSlug ?? null} />;
 }

@@ -15,8 +15,32 @@ const PAGES_TO_VERIFY: PageConfig[] = [
   { path: "/zh-cn/pricing", name: "pricing-zh", requiredElements: ["h1", "nav", "footer"] },
   { path: "/tools", name: "tools-directory-en", requiredElements: ["h1", "nav", "footer", "[data-testid='tool-card']"] },
   { path: "/zh-cn/tools", name: "tools-directory-zh", requiredElements: ["h1", "nav", "footer", "[data-testid='tool-card']"] },
-  { path: "/workspace", name: "workspace-app-en", requiredElements: ["h1", "nav", "[data-testid='workspace-app-bar']", "[data-testid='workspace-tool-nav']", "[data-testid='unified-workspace-main']"] },
-  { path: "/zh-cn/workspace", name: "workspace-app-zh", requiredElements: ["h1", "nav", "[data-testid='workspace-app-bar']", "[data-testid='workspace-tool-nav']", "[data-testid='unified-workspace-main']"] },
+  {
+    path: "/workspace",
+    name: "workspace-app-en",
+    requiredElements: [
+      "h1",
+      "nav",
+      "[data-testid='workspace-app-bar']",
+      "[data-testid='workspace-left-rail']",
+      "[data-testid='workspace-tool-nav']",
+      "[data-testid='unified-workspace-main']",
+      "[data-testid='workspace-params-panel']",
+    ],
+  },
+  {
+    path: "/zh-cn/workspace",
+    name: "workspace-app-zh",
+    requiredElements: [
+      "h1",
+      "nav",
+      "[data-testid='workspace-app-bar']",
+      "[data-testid='workspace-left-rail']",
+      "[data-testid='workspace-tool-nav']",
+      "[data-testid='unified-workspace-main']",
+      "[data-testid='workspace-params-panel']",
+    ],
+  },
   { path: "/tools/background-remover", name: "tool-detail-en", requiredElements: ["h1", "nav", "footer", "[data-testid='tool-to-workspace-cta']"] },
   { path: "/zh-cn/tools/background-remover", name: "tool-detail-zh", requiredElements: ["h1", "nav", "footer", "[data-testid='tool-to-workspace-cta']"] },
   { path: "/login", name: "login-en", requiredElements: ["form", "h1", "nav", "footer"] },
@@ -53,7 +77,7 @@ test("统一工作台支持通过 query 参数默认选中工具", async ({ page
 
 test("统一工作台遇到非法工具参数时回退默认工具", async ({ page }) => {
   await page.goto("/workspace?tool=not-exist-tool");
-  await expect(page.locator("[data-testid='workspace-tool-nav'] button[data-tool-slug='background-remover'][data-active='true']")).toBeVisible();
+  await expect(page.locator("[data-testid='workspace-tool-nav'] button[data-tool-slug='home'][data-active='true']")).toBeVisible();
 });
 
 test("工具详情页 CTA 会导流到统一工作台并自动选中工具", async ({ page }) => {
@@ -63,13 +87,18 @@ test("工具详情页 CTA 会导流到统一工作台并自动选中工具", asy
   await expect(page.locator("[data-testid='workspace-tool-nav'] button[data-tool-slug='image-upscaler'][data-active='true']")).toBeVisible();
 });
 
-test("移动端抽屉可切换工具", async ({ page }) => {
+test("移动端可切换工具", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/workspace?tool=background-remover");
-  await page.locator("button[aria-label='Open tool switcher']").click();
-  await page.locator("div.fixed.inset-0").locator("button[data-tool-slug='magic-eraser']").click();
+  await page.locator("[data-testid='workspace-tool-nav'] button[data-tool-slug='magic-eraser']").click();
   await expect(page).toHaveURL(/\/workspace\?tool=magic-eraser/);
-  await expect(page.locator("button[aria-label='Open tool switcher']")).toBeVisible();
+  await expect(page.locator("[data-testid='workspace-tool-nav'] button[data-tool-slug='magic-eraser'][data-active='true']")).toBeVisible();
+});
+
+test("左侧工具栏切换后 URL 同步", async ({ page }) => {
+  await page.goto("/workspace?tool=background-remover");
+  await page.locator("[data-testid='workspace-tool-nav'] button[data-tool-slug='change-background']").click();
+  await expect(page).toHaveURL(/\/workspace\?tool=change-background/);
 });
 
 test("文本工具公开页返回 404", async ({ page }) => {

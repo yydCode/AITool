@@ -30,7 +30,7 @@ class UserRepository:
         password_hash: str,
         credits: int,
         plan: str,
-        cms_role: str = "editor",
+        cms_role: str = "user",
         backoffice_enabled: bool = True,
     ) -> User:
         user = User(

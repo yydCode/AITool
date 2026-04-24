@@ -83,14 +83,26 @@ export function ContentCenterPanel({
       title: "ID",
       dataIndex: "id",
       key: "id",
-      width: 220,
-      render: (value: string) => <Typography.Text code>{value}</Typography.Text>,
+      width: 110,
+      render: (value: string) => (
+        <Typography.Text code ellipsis={{ tooltip: value }} style={{ maxWidth: 84, display: "inline-block" }}>
+          {value}
+        </Typography.Text>
+      ),
     },
     {
       title: "Title",
       dataIndex: "title",
       key: "title",
-      render: (value: string | null) => value ?? "-",
+      width: 280,
+      render: (value: string | null) =>
+        value ? (
+          <Typography.Text ellipsis={{ tooltip: value }} style={{ maxWidth: 260, display: "inline-block" }}>
+            {value}
+          </Typography.Text>
+        ) : (
+          "-"
+        ),
     },
     {
       title: "Status",
@@ -103,7 +115,7 @@ export function ContentCenterPanel({
       title: "Updated",
       dataIndex: "updated_at",
       key: "updated_at",
-      width: 210,
+      width: 190,
       render: (value: string | null) => toDisplayTime(value),
     },
   ];
@@ -113,7 +125,12 @@ export function ContentCenterPanel({
       title: "Version ID",
       dataIndex: "id",
       key: "id",
-      render: (value: string) => <Typography.Text code>{value}</Typography.Text>,
+      width: 220,
+      render: (value: string) => (
+        <Typography.Text code ellipsis={{ tooltip: value }} style={{ maxWidth: 200, display: "inline-block" }}>
+          {value}
+        </Typography.Text>
+      ),
     },
     {
       title: "Status",
@@ -165,8 +182,11 @@ export function ContentCenterPanel({
               loading={listLoading}
               size="small"
               pagination={false}
+              tableLayout="fixed"
+              scroll={{ x: 760 }}
               rowSelection={{
                 type: "radio",
+                columnWidth: 48,
                 selectedRowKeys: selectedDocId ? [selectedDocId] : [],
                 onChange: (keys) => {
                   const next = keys[0];
@@ -235,6 +255,8 @@ export function ContentCenterPanel({
               columns={versionColumns}
               pagination={false}
               size="small"
+              tableLayout="fixed"
+              scroll={{ x: 700 }}
             />
           </Space>
         ) : (

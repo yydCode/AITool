@@ -44,7 +44,7 @@ const toolPageLocaleCopy: Record<
     executeHint: "当前页面用于对齐能力说明与页面结构，真实执行仍在统一工作台完成。",
     openInWorkspaceLabel: "在统一工作台中运行",
     browseAllToolsLabel: "查看全部工具",
-    faqTitle: "FAQ",
+    faqTitle: "常见问题",
   },
   fr: {
     executeHint: "Cette page aligne la capacité et la structure UI. L’exécution réelle reste dans le workspace unifié.",
@@ -64,15 +64,34 @@ function SectionHeading({
   eyebrow,
   title,
   description,
+  locale,
 }: {
   eyebrow: string;
   title: string;
   description: string;
+  locale: Locale;
 }) {
+  const isChinese = locale === "zh-CN";
+
   return (
     <div className="space-y-4">
-      <p className="v0-eyebrow">{eyebrow}</p>
-      <h2 className="text-pretty text-3xl font-semibold leading-[0.98] tracking-[-0.05em] text-white sm:text-[2.7rem]" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
+      <p
+        className={
+          isChinese
+            ? "text-[11px] font-semibold tracking-[0.08em] text-zinc-500"
+            : "v0-eyebrow"
+        }
+      >
+        {eyebrow}
+      </p>
+      <h2
+        className={
+          isChinese
+            ? "text-pretty text-3xl font-semibold leading-[1.12] tracking-[-0.02em] text-white sm:text-[2.45rem]"
+            : "text-pretty text-3xl font-semibold leading-[0.98] tracking-[-0.05em] text-white sm:text-[2.7rem]"
+        }
+        style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}
+      >
         {title}
       </h2>
       <p className="max-w-[760px] text-base leading-8 text-zinc-400">{description}</p>
@@ -92,7 +111,14 @@ function StageImage({
   imageClassName?: string;
 }) {
   return (
-    <div className={["relative overflow-hidden rounded-[28px] border border-zinc-800 bg-zinc-900/80", className].filter(Boolean).join(" ")}>
+    <div
+      className={[
+        "pointer-events-none relative overflow-hidden rounded-[28px] border border-zinc-800 bg-zinc-900/80 select-none",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <Image
         src={src}
         alt={alt}
@@ -106,10 +132,30 @@ function StageImage({
   );
 }
 
-function MetricCard({ label, value, helper }: { label: string; value: string; helper: string }) {
+function MetricCard({
+  label,
+  value,
+  helper,
+  locale,
+}: {
+  label: string;
+  value: string;
+  helper: string;
+  locale: Locale;
+}) {
+  const isChinese = locale === "zh-CN";
+
   return (
     <div className="rounded-[24px] border border-zinc-800 bg-zinc-900/70 p-4 backdrop-blur-xl">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">{label}</p>
+      <p
+        className={
+          isChinese
+            ? "text-[11px] font-semibold tracking-[0.08em] text-zinc-500"
+            : "text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500"
+        }
+      >
+        {label}
+      </p>
       <p className="mt-3 text-lg font-semibold tracking-[-0.03em] text-white">{value}</p>
       <p className="mt-2 text-sm leading-7 text-zinc-400">{helper}</p>
     </div>
@@ -118,6 +164,7 @@ function MetricCard({ label, value, helper }: { label: string; value: string; he
 
 function RelatedToolCard({ locale, tool }: { locale: Locale; tool: V0ToolCardCopy }) {
   const Icon = iconMap[tool.slug] ?? Sparkles;
+  const isChinese = locale === "zh-CN";
 
   return (
     <Link
@@ -126,7 +173,15 @@ function RelatedToolCard({ locale, tool }: { locale: Locale; tool: V0ToolCardCop
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">{tool.eyebrow}</p>
+          <p
+            className={
+              isChinese
+                ? "text-[11px] font-semibold tracking-[0.08em] text-zinc-500"
+                : "text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500"
+            }
+          >
+            {tool.eyebrow}
+          </p>
           <h3 className="mt-3 text-lg font-semibold tracking-[-0.03em] text-white">{tool.title}</h3>
         </div>
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-zinc-700 bg-zinc-900 text-white">
@@ -161,6 +216,7 @@ export function ToolLandingPageView({
   }
 
   const localeCopy = toolPageLocaleCopy[locale];
+  const isChinese = locale === "zh-CN";
   const toolTitle = contentOverride?.title ?? toolCopy.title;
   const toolEyebrow = contentOverride?.eyebrow ?? toolCopy.eyebrow;
   const toolFaq = contentOverride?.faq ?? toolCopy.faq;
@@ -222,7 +278,13 @@ export function ToolLandingPageView({
       <section className="v0-section pb-6 pt-8 md:pt-10">
         <div className="v0-shell grid gap-6 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-start">
           <Reveal eager className="rounded-[32px] border border-zinc-800 bg-zinc-900/72 p-6 shadow-[0_36px_100px_-64px_rgba(0,0,0,0.8)] backdrop-blur-2xl sm:p-7 lg:p-8">
-            <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
+            <div
+              className={
+                isChinese
+                  ? "flex flex-wrap items-center gap-3 text-[11px] font-semibold tracking-[0.08em] text-zinc-500"
+                  : "flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500"
+              }
+            >
               <Link href={localizePath(locale, "/tools")} className="transition-colors hover:text-zinc-300">
                 {seoMessages.common.toolsBreadcrumb}
               </Link>
@@ -231,16 +293,35 @@ export function ToolLandingPageView({
             </div>
 
             <div className="mt-6 flex items-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-200">
+              <span
+                className={
+                  isChinese
+                    ? "inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900 px-4 py-2 text-[11px] font-semibold tracking-[0.08em] text-zinc-200"
+                    : "inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-200"
+                }
+              >
                 <Icon className="h-4 w-4" />
                 {toolEyebrow}
               </span>
-              <span className="rounded-full border border-zinc-800 bg-white/[0.03] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
+              <span
+                className={
+                  isChinese
+                    ? "rounded-full border border-zinc-800 bg-white/[0.03] px-4 py-2 text-[11px] font-semibold tracking-[0.08em] text-zinc-400"
+                    : "rounded-full border border-zinc-800 bg-white/[0.03] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400"
+                }
+              >
                 {experience.providerLabel}
               </span>
             </div>
 
-            <h1 className="mt-6 text-pretty text-[2.5rem] font-semibold leading-[0.9] tracking-[-0.07em] text-white sm:text-[3.4rem]" style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}>
+            <h1
+              className={
+                isChinese
+                  ? "mt-6 text-pretty text-[2.3rem] font-semibold leading-[1.06] tracking-[-0.02em] text-white sm:text-[3.05rem]"
+                  : "mt-6 text-pretty text-[2.5rem] font-semibold leading-[0.9] tracking-[-0.07em] text-white sm:text-[3.4rem]"
+              }
+              style={{ fontFamily: "var(--font-cal-sans), sans-serif" }}
+            >
               {toolTitle}
             </h1>
             <p className="mt-5 max-w-3xl text-lg leading-8 text-zinc-200">{toolCopy.description}</p>
@@ -282,7 +363,15 @@ export function ToolLandingPageView({
                 <StageImage src={stageMedia.primary.src} alt={stageMedia.primary.alt} className="aspect-[1.12/0.94] min-h-[280px]" imageClassName="scale-[1.03]" />
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 p-6">
                   <div className="rounded-[24px] border border-white/10 bg-black/42 p-4 backdrop-blur-md">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">{stageCopy.overlayLabel}</p>
+                    <p
+                      className={
+                        isChinese
+                          ? "text-[11px] font-semibold tracking-[0.08em] text-zinc-400"
+                          : "text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400"
+                      }
+                    >
+                      {stageCopy.overlayLabel}
+                    </p>
                     <h2 className="mt-3 text-xl font-semibold tracking-[-0.04em] text-white">{experience.blueprint.title}</h2>
                     <p className="mt-2 text-sm leading-7 text-zinc-300">{stageCopy.status}</p>
                   </div>
@@ -295,6 +384,7 @@ export function ToolLandingPageView({
                 eyebrow={experience.blueprint.eyebrow}
                 title={experience.blueprint.title}
                 description={experience.blueprint.description}
+                locale={locale}
               />
               <div className="mt-6 grid gap-3" data-testid="tool-capability-grid">
                 {experience.blueprint.zones.map((zone, index) => (
@@ -318,7 +408,7 @@ export function ToolLandingPageView({
         <div className="v0-shell grid gap-4 lg:grid-cols-3">
           {experience.metrics.map((metric) => (
             <Reveal key={metric.label}>
-              <MetricCard label={metric.label} value={metric.value} helper={metric.helper} />
+              <MetricCard label={metric.label} value={metric.value} helper={metric.helper} locale={locale} />
             </Reveal>
           ))}
         </div>
@@ -327,7 +417,12 @@ export function ToolLandingPageView({
       <section className="v0-section py-6">
         <div className="v0-shell grid gap-6 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)]">
           <Reveal className="rounded-[32px] border border-zinc-800 bg-zinc-900/72 p-6 backdrop-blur-xl sm:p-7">
-            <SectionHeading eyebrow={experience.support.eyebrow} title={experience.support.title} description={experience.support.description} />
+            <SectionHeading
+              eyebrow={experience.support.eyebrow}
+              title={experience.support.title}
+              description={experience.support.description}
+              locale={locale}
+            />
             <div className="mt-6 space-y-3">
               {experience.support.bullets.map((bullet) => (
                 <div key={bullet} className="flex items-start gap-3 rounded-[20px] border border-zinc-800 bg-black/18 px-4 py-4">
@@ -339,7 +434,12 @@ export function ToolLandingPageView({
           </Reveal>
 
           <Reveal className="rounded-[32px] border border-zinc-800 bg-zinc-900/72 p-6 backdrop-blur-xl sm:p-7">
-            <SectionHeading eyebrow={experience.layout.eyebrow} title={experience.layout.title} description={experience.layout.description} />
+            <SectionHeading
+              eyebrow={experience.layout.eyebrow}
+              title={experience.layout.title}
+              description={experience.layout.description}
+              locale={locale}
+            />
             <div className="mt-6 grid gap-3">
               {experience.layout.items.map((item) => (
                 <article key={item.title} className="rounded-[22px] border border-zinc-800 bg-black/18 p-4">
@@ -355,7 +455,12 @@ export function ToolLandingPageView({
       <section className="v0-section py-6">
         <div className="v0-shell grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <Reveal className="rounded-[32px] border border-zinc-800 bg-zinc-900/72 p-6 backdrop-blur-xl sm:p-7">
-            <SectionHeading eyebrow={experience.workflow.eyebrow} title={experience.workflow.title} description={experience.workflow.description} />
+            <SectionHeading
+              eyebrow={experience.workflow.eyebrow}
+              title={experience.workflow.title}
+              description={experience.workflow.description}
+              locale={locale}
+            />
             <div className="mt-6 space-y-4">
               {experience.workflow.steps.map((step, index) => (
                 <div key={step.title} className="grid gap-4 rounded-[22px] border border-zinc-800 bg-black/18 p-4 sm:grid-cols-[44px_minmax(0,1fr)]">
@@ -372,7 +477,12 @@ export function ToolLandingPageView({
           </Reveal>
 
           <Reveal className="rounded-[32px] border border-zinc-800 bg-zinc-900/72 p-6 backdrop-blur-xl sm:p-7">
-            <SectionHeading eyebrow={experience.checklist.eyebrow} title={experience.checklist.title} description={experience.checklist.description} />
+            <SectionHeading
+              eyebrow={experience.checklist.eyebrow}
+              title={experience.checklist.title}
+              description={experience.checklist.description}
+              locale={locale}
+            />
             <div className="mt-6 space-y-3">
               {experience.checklist.items.map((item) => (
                 <div key={item} className="flex items-start gap-3 rounded-[20px] border border-zinc-800 bg-black/18 px-4 py-4">
@@ -388,7 +498,12 @@ export function ToolLandingPageView({
       <section className="v0-section py-6">
         <div className="v0-shell grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
           <Reveal className="rounded-[32px] border border-zinc-800 bg-zinc-900/72 p-6 backdrop-blur-xl sm:p-7">
-            <SectionHeading eyebrow={localeCopy.faqTitle} title={marketingEntry.faq.title} description={marketingEntry.faq.description} />
+            <SectionHeading
+              eyebrow={localeCopy.faqTitle}
+              title={marketingEntry.faq.title}
+              description={marketingEntry.faq.description}
+              locale={locale}
+            />
             <div className="mt-6 grid gap-3">
               {toolFaq.map((item) => (
                 <article key={item.question} className="rounded-[22px] border border-zinc-800 bg-black/18 p-4">
@@ -404,6 +519,7 @@ export function ToolLandingPageView({
               eyebrow={marketingEntry.relatedTools.eyebrow}
               title={marketingEntry.relatedTools.title}
               description={marketingEntry.relatedTools.description}
+              locale={locale}
             />
             <div className="mt-6 grid gap-3">
               {relatedTools.map((tool) => (

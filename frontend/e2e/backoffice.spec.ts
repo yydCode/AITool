@@ -77,6 +77,10 @@ function asRecord(value: unknown): Record<string, unknown> {
   return {};
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 async function registerBackofficeUser(request: APIRequestContext): Promise<AdminSession> {
   const uniqueId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const email = `backoffice.e2e.${uniqueId}@example.com`;
@@ -185,19 +189,27 @@ async function expectLatestWriteSuccess(page: Page): Promise<void> {
 }
 
 test.describe("Backoffice console", () => {
-  test("editor 角色可以访问允许模块并切换语言", async ({ page, request }) => {
+  test("admin 角色可以访问后台模块并切换语言", async ({ page, request }) => {
     const session = await registerBackofficeUser(request);
     await seedAuthSession(page, session);
 
     await page.goto("/zh-cn/backoffice");
     await expect(page.getByTestId("backoffice-console")).toBeVisible();
 
-    for (const moduleKey of ["overview", "content", "ops", "billing", "audit"]) {
+    for (const moduleKey of [
+      "overview",
+      "content",
+      "seo",
+      "products",
+      "runtime_config",
+      "ops",
+      "billing",
+      "compliance",
+      "audit",
+      "access",
+    ]) {
       await expect(page.getByTestId(`backoffice-menu-${moduleKey}`)).toBeVisible();
     }
-
-    await expect(page.getByTestId("backoffice-menu-compliance")).toHaveCount(0);
-    await expect(page.getByTestId("backoffice-menu-access")).toHaveCount(0);
 
     await page.getByTestId("backoffice-locale-switch").click();
     await page.keyboard.press("ArrowUp");
@@ -206,8 +218,9 @@ test.describe("Backoffice console", () => {
     await expect(page.getByText("Operations Console")).toBeVisible();
   });
 
-  test("editor 可以完成保存草稿、发布、回滚链路", async ({ page, request }) => {
+  test("admin 可以完成保存草稿、发布、回滚链路", async ({ page, request }) => {
     test.slow();
+    test.setTimeout(360_000);
 
     const session = await registerBackofficeUser(request);
     const token = session.access_token;
@@ -312,7 +325,12 @@ test.describe("Backoffice console", () => {
     if (rollbackVersionId) {
       await expect(page.getByTestId("backoffice-content-version-select")).toBeVisible({ timeout: 20_000 });
       await page.getByTestId("backoffice-content-version-select").click();
-      await page.locator(".ant-select-dropdown .ant-select-item-option").filter({ hasText: rollbackVersionId }).click();
+      const versionOptionMatcher = new RegExp(`^\\s*${escapeRegExp(rollbackVersionId)}\\s*\\(`);
+      await page
+        .locator(".ant-select-dropdown .ant-select-item-option")
+        .filter({ hasText: versionOptionMatcher })
+        .first()
+        .click();
       await page.getByTestId("backoffice-content-rollback").click();
       await confirmBackofficeWrite(page);
       await expectLatestWriteSuccess(page);

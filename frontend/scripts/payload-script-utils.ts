@@ -193,27 +193,30 @@ export async function upsertSingleton(
   config: PayloadScriptConfig,
   collection: string,
   data: Record<string, unknown>,
-  options?: { dryRun?: boolean },
+  options?: { dryRun?: boolean; locale?: string },
 ): Promise<"created" | "updated"> {
-  const query = new URLSearchParams();
-  query.set("limit", "1");
-  query.set("locale", "all");
-  const docs = await queryCollection<PayloadDocument>(config, collection, query);
+  const listQuery = new URLSearchParams();
+  listQuery.set("limit", "1");
+  listQuery.set("locale", "all");
+  const docs = await queryCollection<PayloadDocument>(config, collection, listQuery);
   const existing = docs[0];
+  const writeQuery = new URLSearchParams();
+  writeQuery.set("locale", options?.locale ?? "all");
+  const writeQueryString = `?${writeQuery.toString()}`;
 
   if (options?.dryRun) {
     return existing ? "updated" : "created";
   }
 
   if (existing?.id) {
-    await payloadFetch(config, `${config.baseUrl}/api/${collection}/${existing.id}`, {
+    await payloadFetch(config, `${config.baseUrl}/api/${collection}/${existing.id}${writeQueryString}`, {
       method: "PATCH",
       body: JSON.stringify(data),
     });
     return "updated";
   }
 
-  await payloadFetch(config, `${config.baseUrl}/api/${collection}`, {
+  await payloadFetch(config, `${config.baseUrl}/api/${collection}${writeQueryString}`, {
     method: "POST",
     body: JSON.stringify(data),
   });
@@ -241,14 +244,22 @@ export async function upsertByField(
   }
 
   if (existing?.id) {
-    await payloadFetch(config, `${config.baseUrl}/api/${collection}/${existing.id}`, {
+    const writeQuery = new URLSearchParams();
+    /**
+     * 批量写入多语言文档时必须显式指定 `locale=all`，否则 Payload 会按单语言解析，
+     * 导致 localized 字段收到对象并触发 SQLite 绑定错误。
+     */
+    writeQuery.set("locale", options?.locale ?? "all");
+    await payloadFetch(config, `${config.baseUrl}/api/${collection}/${existing.id}?${writeQuery.toString()}`, {
       method: "PATCH",
       body: JSON.stringify(data),
     });
     return "updated";
   }
 
-  await payloadFetch(config, `${config.baseUrl}/api/${collection}`, {
+  const writeQuery = new URLSearchParams();
+  writeQuery.set("locale", options?.locale ?? "all");
+  await payloadFetch(config, `${config.baseUrl}/api/${collection}?${writeQuery.toString()}`, {
     method: "POST",
     body: JSON.stringify(data),
   });

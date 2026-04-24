@@ -196,6 +196,12 @@ export default buildConfig({
     client: {
       url: process.env.PAYLOAD_DATABASE_URI ?? "file:./.data/payload.db",
     },
+    /**
+     * 关闭开发态自动 push schema，避免在集合字段变更后触发交互式/重型对比流程，
+     * 导致内容 API 首次请求长时间阻塞甚至超时。
+     * 结构变更统一通过显式迁移流程处理。
+     */
+    push: false,
   }),
   sharp,
   typescript: {

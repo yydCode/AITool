@@ -8,7 +8,10 @@ from app.models.base import Base
 from app.models.billing_subscription import Subscription
 from app.models.credit_ledger import CreditLedger
 from app.models.entitlement_snapshot import EntitlementSnapshot
+from app.models.product_catalog import ProductCatalog
+from app.models.seo_entry import SeoEntry, SeoEntryVersion
 from app.models.tool import Tool, ToolCategory
+from app.models.tool_runtime_config import ToolRuntimeConfig, ToolRuntimeConfigVersion
 from app.models.usage import UsageLog
 from app.models.user import User
 from app.models.user_session import UserSession
@@ -21,9 +24,14 @@ __all__ = [
     "Base",
     "CreditLedger",
     "EntitlementSnapshot",
+    "ProductCatalog",
+    "SeoEntry",
+    "SeoEntryVersion",
     "Subscription",
     "Tool",
     "ToolCategory",
+    "ToolRuntimeConfig",
+    "ToolRuntimeConfigVersion",
     "UsageLog",
     "User",
     "UserSession",

@@ -1,7 +1,6 @@
 import { enabledLocales, type Locale } from "../src/i18n/locales";
-import { getLocaleMessages, getToolMarketingEntry } from "../src/config/marketing";
-import { getV0SiteCopy, getV0ToolCopy, type V0FaqEntry } from "../src/config/v0-content";
-import { PUBLIC_IMAGE_TOOL_SLUGS } from "../src/lib/public-tools";
+import { getLocaleMessages } from "../src/config/marketing";
+import { getV0SiteCopy, type V0FaqEntry } from "../src/config/v0-content";
 import type { SeoEntry } from "../src/types/marketing";
 
 import { loadPayloadScriptConfig, upsertByField, upsertSingleton } from "./payload-script-utils";
@@ -123,13 +122,6 @@ const blogsPageCopyByLocale: Record<Locale, { badge: string; title: string; desc
   },
 };
 
-const toolExecuteHintByLocale: Record<Locale, string> = {
-  en: "This page is for SEO and capability overview. Use the unified workspace to run and download results.",
-  "zh-CN": "当前页面用于 SEO 与能力说明，执行请进入统一工作台。",
-  fr: "Cette page sert au SEO et à la présentation. Lancez l’exécution depuis le workspace unifié.",
-  es: "Esta página es para SEO y presentación. Ejecuta y descarga desde el workspace unificado.",
-};
-
 const blogPosts: LocalizedBlogPost[] = [
   {
     slug: "navigation-refresh-2026-03-30",
@@ -229,13 +221,26 @@ function toLocalizedFaq(value: Record<Locale, V0FaqEntry[]>): Record<string, V0F
   return localized((locale) => value[locale]);
 }
 
-function toLocalizedSeo(value: Record<Locale, SeoEntry>): Record<string, unknown> {
+function toLocalizedSeoMeta(value: Record<Locale, SeoEntry>): Record<string, unknown> {
   return {
-    title: localized((locale) => value[locale].title),
-    description: localized((locale) => value[locale].description),
+    metaTitle: localized((locale) => value[locale].title),
+    metaDescription: localized((locale) => value[locale].description),
+    canonical: localized((locale) => value[locale].path),
     keywords: localized((locale) => value[locale].keywords),
     path: localized((locale) => value[locale].path),
-    ogImage: localized((locale) => value[locale].image),
+    robots: {
+      index: true,
+      follow: true,
+    },
+    og: {
+      title: localized((locale) => value[locale].title),
+      description: localized((locale) => value[locale].description),
+      image: localized((locale) => value[locale].image),
+    },
+    twitter: {
+      card: "summary_large_image",
+    },
+    jsonLd: localized(() => ({})),
   };
 }
 
@@ -252,7 +257,7 @@ async function run(): Promise<void> {
 
   const homeDocument: Record<string, unknown> = {
     _status: "published",
-    seo: toLocalizedSeo(homeSeoByLocale),
+    seoMeta: toLocalizedSeoMeta(homeSeoByLocale),
     badge: localized((locale) => getV0SiteCopy(locale).home.badge),
     title: localized((locale) => getV0SiteCopy(locale).home.title),
     description: localized((locale) => getV0SiteCopy(locale).home.description),
@@ -272,7 +277,7 @@ async function run(): Promise<void> {
 
   const pricingDocument: Record<string, unknown> = {
     _status: "published",
-    seo: toLocalizedSeo(pricingSeoByLocale),
+    seoMeta: toLocalizedSeoMeta(pricingSeoByLocale),
     badge: localized((locale) => getV0SiteCopy(locale).pricing.badge),
     title: localized((locale) => getV0SiteCopy(locale).pricing.title),
     description: localized((locale) => getV0SiteCopy(locale).pricing.description),
@@ -292,7 +297,7 @@ async function run(): Promise<void> {
 
   const faqDocument: Record<string, unknown> = {
     _status: "published",
-    seo: toLocalizedSeo(faqSeoByLocale),
+    seoMeta: toLocalizedSeoMeta(faqSeoByLocale),
     title: localized((locale) => faqPageTitleByLocale[locale].title),
     subtitle: localized((locale) => faqPageTitleByLocale[locale].subtitle),
     items: toLocalizedFaq(faqByLocale),
@@ -302,7 +307,7 @@ async function run(): Promise<void> {
 
   const blogsDocument: Record<string, unknown> = {
     _status: "published",
-    seo: toLocalizedSeo(blogsSeoByLocale),
+    seoMeta: toLocalizedSeoMeta(blogsSeoByLocale),
     badge: localized((locale) => blogsPageCopyByLocale[locale].badge),
     title: localized((locale) => blogsPageCopyByLocale[locale].title),
     description: localized((locale) => blogsPageCopyByLocale[locale].description),
@@ -326,49 +331,6 @@ async function run(): Promise<void> {
   const opsConfigResult = await upsertSingleton(config, config.collections.opsConfig, opsConfigDocument, { dryRun });
   console.log(`[cms:seed] ${opsConfigResult} ${config.collections.opsConfig}`);
 
-  for (const slug of PUBLIC_IMAGE_TOOL_SLUGS) {
-    const toolDocument: Record<string, unknown> = {
-      _status: "published",
-      toolSlug: slug,
-      seo: toLocalizedSeo(
-        localized((locale) => {
-          const entry = getToolMarketingEntry(locale, slug);
-          if (!entry) {
-            throw new Error(`missing tool marketing entry for slug=${slug}, locale=${locale}`);
-          }
-          return entry.seo;
-        }),
-      ),
-      title: localized((locale) => {
-        const copy = getV0ToolCopy(locale, slug);
-        if (!copy) {
-          throw new Error(`missing tool copy for slug=${slug}, locale=${locale}`);
-        }
-        return copy.title;
-      }),
-      eyebrow: localized((locale) => {
-        const copy = getV0ToolCopy(locale, slug);
-        if (!copy) {
-          throw new Error(`missing tool copy for slug=${slug}, locale=${locale}`);
-        }
-        return copy.eyebrow;
-      }),
-      executeHint: localized((locale) => toolExecuteHintByLocale[locale]),
-      faq: localized((locale) => {
-        const copy = getV0ToolCopy(locale, slug);
-        if (!copy) {
-          throw new Error(`missing tool copy for slug=${slug}, locale=${locale}`);
-        }
-        return copy.faq;
-      }),
-    };
-    const toolResult = await upsertByField(config, config.collections.toolLandingPage, "toolSlug", slug, toolDocument, {
-      locale: "en",
-      dryRun,
-    });
-    console.log(`[cms:seed] ${toolResult} ${config.collections.toolLandingPage} (${slug})`);
-  }
-
   for (const post of blogPosts) {
     const postDocument: Record<string, unknown> = {
       _status: "published",
@@ -378,16 +340,28 @@ async function run(): Promise<void> {
       summary: localized((locale) => post.summary[locale]),
       body: localized((locale) => post.body[locale]),
       tags: localized((locale) => post.tags[locale]),
-      seo: {
-        title: localized((locale) => post.title[locale]),
-        description: localized((locale) => post.summary[locale]),
+      seoMeta: {
+        metaTitle: localized((locale) => post.title[locale]),
+        metaDescription: localized((locale) => post.summary[locale]),
+        canonical: localized(() => `/blogs/${post.slug}`),
         keywords: localized((locale) => post.tags[locale]),
         path: localized(() => `/blogs/${post.slug}`),
-        ogImage: localized(() => "/favicon.ico"),
+        robots: {
+          index: true,
+          follow: true,
+        },
+        og: {
+          title: localized((locale) => post.title[locale]),
+          description: localized((locale) => post.summary[locale]),
+          image: localized(() => "/favicon.ico"),
+        },
+        twitter: {
+          card: "summary_large_image",
+        },
+        jsonLd: localized(() => ({})),
       },
     };
     const postResult = await upsertByField(config, config.collections.blogPost, "slug", post.slug, postDocument, {
-      locale: "en",
       dryRun,
     });
     console.log(`[cms:seed] ${postResult} ${config.collections.blogPost} (${post.slug})`);

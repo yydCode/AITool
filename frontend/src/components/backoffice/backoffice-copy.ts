@@ -18,6 +18,7 @@ interface BackofficeCopy {
   writeSuccessTitle: string;
   auditLabel: string;
   requestLabel: string;
+  refreshLabel: string;
   menu: Record<BackofficeModuleKey, string>;
   collections: Record<string, string>;
   overview: {
@@ -40,6 +41,46 @@ interface BackofficeCopy {
     publish: string;
     rollback: string;
     previewLabel: string;
+  };
+  seo: {
+    title: string;
+    description: string;
+    listTitle: string;
+    detailTitle: string;
+    versionsTitle: string;
+    emptyHint: string;
+    validate: string;
+    bootstrap: string;
+    createEntry: string;
+    createModalTitle: string;
+    createEntityType: string;
+    createEntityId: string;
+    createLocale: string;
+    createMetaTitle: string;
+    createMetaDescription: string;
+    createCanonical: string;
+    saveDraft: string;
+    publish: string;
+    rollback: string;
+  };
+  products: {
+    title: string;
+    description: string;
+    listTitle: string;
+    detailTitle: string;
+    save: string;
+    publish: string;
+    reorder: string;
+  };
+  runtimeConfig: {
+    title: string;
+    description: string;
+    listTitle: string;
+    detailTitle: string;
+    versionsTitle: string;
+    saveDraft: string;
+    publish: string;
+    rollback: string;
   };
   ops: {
     title: string;
@@ -92,9 +133,13 @@ const ZH_CN_COPY: BackofficeCopy = {
   writeSuccessTitle: "变更已提交",
   auditLabel: "审计 ID",
   requestLabel: "请求 ID",
+  refreshLabel: "刷新",
   menu: {
     overview: "总览",
     content: "内容中心",
+    seo: "SEO 中心",
+    products: "产品中心",
+    runtime_config: "运行配置",
     ops: "运营配置",
     billing: "增长与计费",
     compliance: "合规工单",
@@ -129,6 +174,46 @@ const ZH_CN_COPY: BackofficeCopy = {
     publish: "发布",
     rollback: "回滚",
     previewLabel: "变更预览 JSON",
+  },
+  seo: {
+    title: "SEO 中心",
+    description: "按实体与语言统一管理 meta、robots、canonical 与版本回滚。",
+    listTitle: "SEO 条目列表",
+    detailTitle: "SEO 编辑器",
+    versionsTitle: "SEO 版本",
+    emptyHint: "当前没有 SEO 条目，可先初始化导入或手动新建第一条。",
+    validate: "校验",
+    bootstrap: "初始化导入",
+    createEntry: "新建条目",
+    createModalTitle: "新建 SEO 条目",
+    createEntityType: "实体类型",
+    createEntityId: "实体 ID",
+    createLocale: "语言",
+    createMetaTitle: "Meta 标题",
+    createMetaDescription: "Meta 描述",
+    createCanonical: "Canonical URL",
+    saveDraft: "保存草稿",
+    publish: "发布",
+    rollback: "回滚版本",
+  },
+  products: {
+    title: "产品中心",
+    description: "统一维护公开工具目录、上下架状态、入口策略与排序。",
+    listTitle: "产品目录列表",
+    detailTitle: "产品配置编辑器",
+    save: "保存",
+    publish: "发布",
+    reorder: "更新排序",
+  },
+  runtimeConfig: {
+    title: "运行配置中心",
+    description: "维护工具主备 provider/model、超时、重试与成本护栏。",
+    listTitle: "运行配置列表",
+    detailTitle: "运行配置编辑器",
+    versionsTitle: "配置版本",
+    saveDraft: "保存草稿",
+    publish: "发布配置",
+    rollback: "回滚版本",
   },
   ops: {
     title: "运营配置工作区",
@@ -181,14 +266,40 @@ const EN_COPY: BackofficeCopy = {
   writeSuccessTitle: "Change Submitted",
   auditLabel: "Audit ID",
   requestLabel: "Request ID",
+  refreshLabel: "Refresh",
   menu: {
     overview: "Overview",
     content: "Content Center",
+    seo: "SEO Center",
+    products: "Products",
+    runtime_config: "Runtime Config",
     ops: "Ops Config",
     billing: "Growth & Billing",
     compliance: "Compliance",
     audit: "Audit Center",
     access: "Access Control",
+  },
+  seo: {
+    ...ZH_CN_COPY.seo,
+    title: "SEO Center",
+    description: "Manage meta, robots, canonical, and version rollback by entity and locale.",
+    listTitle: "SEO Entries",
+    detailTitle: "SEO Editor",
+    versionsTitle: "SEO Versions",
+    emptyHint: "No SEO entries yet. Initialize from content or create one manually.",
+    validate: "Validate",
+    bootstrap: "Initialize",
+    createEntry: "Create Entry",
+    createModalTitle: "Create SEO Entry",
+    createEntityType: "Entity Type",
+    createEntityId: "Entity ID",
+    createLocale: "Locale",
+    createMetaTitle: "Meta Title",
+    createMetaDescription: "Meta Description",
+    createCanonical: "Canonical URL",
+    saveDraft: "Save Draft",
+    publish: "Publish",
+    rollback: "Rollback",
   },
 };
 
@@ -200,9 +311,13 @@ const FR_COPY: BackofficeCopy = {
   logoutLabel: "Déconnexion",
   noPermissionTitle: "Accès refusé",
   noPermissionDescription: "Vous n'avez pas l'autorisation pour ce module.",
+  refreshLabel: "Rafraîchir",
   menu: {
     overview: "Vue d'ensemble",
     content: "Centre de contenu",
+    seo: "Centre SEO",
+    products: "Produits",
+    runtime_config: "Config Runtime",
     ops: "Config Ops",
     billing: "Croissance & Facturation",
     compliance: "Conformité",
@@ -219,9 +334,13 @@ const ES_COPY: BackofficeCopy = {
   logoutLabel: "Cerrar sesión",
   noPermissionTitle: "Sin acceso",
   noPermissionDescription: "No tienes permisos para este módulo.",
+  refreshLabel: "Actualizar",
   menu: {
     overview: "Resumen",
     content: "Centro de Contenido",
+    seo: "Centro SEO",
+    products: "Productos",
+    runtime_config: "Config Runtime",
     ops: "Configuración Ops",
     billing: "Crecimiento y Cobro",
     compliance: "Cumplimiento",

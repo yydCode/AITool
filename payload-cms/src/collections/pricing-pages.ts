@@ -1,10 +1,11 @@
 import type { CollectionConfig } from "payload";
 
-import { jsonField, localizedTextField } from "./shared";
+import { jsonField, localizedTextField, seoMetaField } from "./shared";
 
 /**
  * 价格页集合：
- * - 套餐结构、FAQ 使用 JSON 保存，便于后续灵活扩展字段。
+ * - SEO 使用结构化 `seoMeta` 字段组；
+ * - 套餐结构、FAQ 继续使用 JSON 保存，便于后续灵活扩展字段。
  */
 export const PricingPages: CollectionConfig = {
   slug: "pricing-pages",
@@ -22,7 +23,7 @@ export const PricingPages: CollectionConfig = {
     delete: () => true,
   },
   fields: [
-    jsonField("seo", "SEO", true),
+    seoMetaField("seoMeta", "SEO 元数据", true),
     localizedTextField("badge", "Badge"),
     localizedTextField("title", "标题"),
     localizedTextField("description", "描述"),

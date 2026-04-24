@@ -1,11 +1,11 @@
 import type { CollectionConfig } from "payload";
 
-import { jsonField, localizedTextField } from "./shared";
+import { jsonField, localizedTextField, seoMetaField } from "./shared";
 
 /**
  * 首页内容集合：
  * - 字段命名与 `cms:seed`、前端 `payload-service` 保持一致；
- * - 文案字段使用 localized text，SEO/CTA 等复杂结构使用 JSON 保持弹性。
+ * - 文案字段使用 localized text；SEO 改为结构化 `seoMeta` 字段组。
  */
 export const HomePages: CollectionConfig = {
   slug: "home-pages",
@@ -23,7 +23,7 @@ export const HomePages: CollectionConfig = {
     delete: () => true,
   },
   fields: [
-    jsonField("seo", "SEO", true),
+    seoMetaField("seoMeta", "SEO 元数据", true),
     localizedTextField("badge", "Badge"),
     localizedTextField("title", "标题"),
     localizedTextField("description", "描述"),

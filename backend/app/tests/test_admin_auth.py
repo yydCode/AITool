@@ -29,7 +29,7 @@ def test_admin_login_refresh_logout_and_session(client: TestClient) -> None:
     access_token = str(login_payload["access_token"])
     refresh_token = str(login_payload["refresh_token"])
     assert login_payload["profile"]["email"] == email
-    assert login_payload["profile"]["role"] == "editor"
+    assert login_payload["profile"]["role"] == "admin"
 
     session_response = client.get(
         "/api/v1/admin-auth/session",

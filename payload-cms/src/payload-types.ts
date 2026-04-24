@@ -191,15 +191,42 @@ export interface SiteSetting {
  */
 export interface HomePage {
   id: number;
-  seo:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
+  seoMeta: {
+    metaTitle: string;
+    metaDescription: string;
+    canonical?: string | null;
+    keywords?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    path?: string | null;
+    robots?: {
+      index?: boolean | null;
+      follow?: boolean | null;
+    };
+    og?: {
+      title?: string | null;
+      description?: string | null;
+      image?: string | null;
+    };
+    twitter?: {
+      card?: ('summary' | 'summary_large_image') | null;
+    };
+    jsonLd?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
   badge?: string | null;
   title?: string | null;
   description?: string | null;
@@ -239,15 +266,42 @@ export interface HomePage {
  */
 export interface PricingPage {
   id: number;
-  seo:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
+  seoMeta: {
+    metaTitle: string;
+    metaDescription: string;
+    canonical?: string | null;
+    keywords?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    path?: string | null;
+    robots?: {
+      index?: boolean | null;
+      follow?: boolean | null;
+    };
+    og?: {
+      title?: string | null;
+      description?: string | null;
+      image?: string | null;
+    };
+    twitter?: {
+      card?: ('summary' | 'summary_large_image') | null;
+    };
+    jsonLd?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
   badge?: string | null;
   title?: string | null;
   description?: string | null;
@@ -287,15 +341,42 @@ export interface PricingPage {
  */
 export interface FaqPage {
   id: number;
-  seo:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
+  seoMeta: {
+    metaTitle: string;
+    metaDescription: string;
+    canonical?: string | null;
+    keywords?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    path?: string | null;
+    robots?: {
+      index?: boolean | null;
+      follow?: boolean | null;
+    };
+    og?: {
+      title?: string | null;
+      description?: string | null;
+      image?: string | null;
+    };
+    twitter?: {
+      card?: ('summary' | 'summary_large_image') | null;
+    };
+    jsonLd?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
   title?: string | null;
   subtitle?: string | null;
   items?:
@@ -317,15 +398,42 @@ export interface FaqPage {
  */
 export interface BlogsPage {
   id: number;
-  seo:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
+  seoMeta: {
+    metaTitle: string;
+    metaDescription: string;
+    canonical?: string | null;
+    keywords?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    path?: string | null;
+    robots?: {
+      index?: boolean | null;
+      follow?: boolean | null;
+    };
+    og?: {
+      title?: string | null;
+      description?: string | null;
+      image?: string | null;
+    };
+    twitter?: {
+      card?: ('summary' | 'summary_large_image') | null;
+    };
+    jsonLd?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
   badge?: string | null;
   title?: string | null;
   description?: string | null;
@@ -341,15 +449,42 @@ export interface BlogsPage {
 export interface ToolLandingPage {
   id: number;
   toolSlug: string;
-  seo:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
+  seoMeta: {
+    metaTitle: string;
+    metaDescription: string;
+    canonical?: string | null;
+    keywords?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    path?: string | null;
+    robots?: {
+      index?: boolean | null;
+      follow?: boolean | null;
+    };
+    og?: {
+      title?: string | null;
+      description?: string | null;
+      image?: string | null;
+    };
+    twitter?: {
+      card?: ('summary' | 'summary_large_image') | null;
+    };
+    jsonLd?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
   title?: string | null;
   eyebrow?: string | null;
   executeHint?: string | null;
@@ -386,15 +521,42 @@ export interface BlogPost {
     | number
     | boolean
     | null;
-  seo:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
+  seoMeta: {
+    metaTitle: string;
+    metaDescription: string;
+    canonical?: string | null;
+    keywords?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    path?: string | null;
+    robots?: {
+      index?: boolean | null;
+      follow?: boolean | null;
+    };
+    og?: {
+      title?: string | null;
+      description?: string | null;
+      image?: string | null;
+    };
+    twitter?: {
+      card?: ('summary' | 'summary_large_image') | null;
+    };
+    jsonLd?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -607,7 +769,34 @@ export interface SiteSettingsSelect<T extends boolean = true> {
  * via the `definition` "home-pages_select".
  */
 export interface HomePagesSelect<T extends boolean = true> {
-  seo?: T;
+  seoMeta?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        canonical?: T;
+        keywords?: T;
+        path?: T;
+        robots?:
+          | T
+          | {
+              index?: T;
+              follow?: T;
+            };
+        og?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              image?: T;
+            };
+        twitter?:
+          | T
+          | {
+              card?: T;
+            };
+        jsonLd?: T;
+      };
   badge?: T;
   title?: T;
   description?: T;
@@ -630,7 +819,34 @@ export interface HomePagesSelect<T extends boolean = true> {
  * via the `definition` "pricing-pages_select".
  */
 export interface PricingPagesSelect<T extends boolean = true> {
-  seo?: T;
+  seoMeta?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        canonical?: T;
+        keywords?: T;
+        path?: T;
+        robots?:
+          | T
+          | {
+              index?: T;
+              follow?: T;
+            };
+        og?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              image?: T;
+            };
+        twitter?:
+          | T
+          | {
+              card?: T;
+            };
+        jsonLd?: T;
+      };
   badge?: T;
   title?: T;
   description?: T;
@@ -653,7 +869,34 @@ export interface PricingPagesSelect<T extends boolean = true> {
  * via the `definition` "faq-pages_select".
  */
 export interface FaqPagesSelect<T extends boolean = true> {
-  seo?: T;
+  seoMeta?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        canonical?: T;
+        keywords?: T;
+        path?: T;
+        robots?:
+          | T
+          | {
+              index?: T;
+              follow?: T;
+            };
+        og?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              image?: T;
+            };
+        twitter?:
+          | T
+          | {
+              card?: T;
+            };
+        jsonLd?: T;
+      };
   title?: T;
   subtitle?: T;
   items?: T;
@@ -666,7 +909,34 @@ export interface FaqPagesSelect<T extends boolean = true> {
  * via the `definition` "blogs-pages_select".
  */
 export interface BlogsPagesSelect<T extends boolean = true> {
-  seo?: T;
+  seoMeta?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        canonical?: T;
+        keywords?: T;
+        path?: T;
+        robots?:
+          | T
+          | {
+              index?: T;
+              follow?: T;
+            };
+        og?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              image?: T;
+            };
+        twitter?:
+          | T
+          | {
+              card?: T;
+            };
+        jsonLd?: T;
+      };
   badge?: T;
   title?: T;
   description?: T;
@@ -681,7 +951,34 @@ export interface BlogsPagesSelect<T extends boolean = true> {
  */
 export interface ToolLandingPagesSelect<T extends boolean = true> {
   toolSlug?: T;
-  seo?: T;
+  seoMeta?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        canonical?: T;
+        keywords?: T;
+        path?: T;
+        robots?:
+          | T
+          | {
+              index?: T;
+              follow?: T;
+            };
+        og?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              image?: T;
+            };
+        twitter?:
+          | T
+          | {
+              card?: T;
+            };
+        jsonLd?: T;
+      };
   title?: T;
   eyebrow?: T;
   executeHint?: T;
@@ -701,7 +998,34 @@ export interface BlogPostsSelect<T extends boolean = true> {
   summary?: T;
   body?: T;
   tags?: T;
-  seo?: T;
+  seoMeta?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        canonical?: T;
+        keywords?: T;
+        path?: T;
+        robots?:
+          | T
+          | {
+              index?: T;
+              follow?: T;
+            };
+        og?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              image?: T;
+            };
+        twitter?:
+          | T
+          | {
+              card?: T;
+            };
+        jsonLd?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

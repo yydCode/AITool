@@ -53,10 +53,19 @@ export function AccessControlPanel({
       title: "User",
       dataIndex: "email",
       key: "email",
+      width: 260,
       render: (_: string, row) => (
         <Space direction="vertical" size={0}>
-          <Typography.Text>{row.name}</Typography.Text>
-          <Typography.Text type="secondary">{row.email}</Typography.Text>
+          <Typography.Text ellipsis={{ tooltip: row.name }} style={{ maxWidth: 220, display: "inline-block" }}>
+            {row.name}
+          </Typography.Text>
+          <Typography.Text
+            type="secondary"
+            ellipsis={{ tooltip: row.email }}
+            style={{ maxWidth: 220, display: "inline-block" }}
+          >
+            {row.email}
+          </Typography.Text>
         </Space>
       ),
     },
@@ -73,9 +82,7 @@ export function AccessControlPanel({
             disabled={!canWrite}
             value={draft.role}
             options={[
-              { label: "Owner", value: "owner" },
-              { label: "Editor", value: "editor" },
-              { label: "Analyst", value: "analyst" },
+              { label: "Admin", value: "admin" },
             ]}
             onChange={(value: BackofficeRole) => {
               onDraftChange(row.id, {
@@ -147,7 +154,16 @@ export function AccessControlPanel({
           />
           <Button onClick={onSearch}>{searchText}</Button>
         </Space>
-        <Table rowKey="id" dataSource={rows} columns={columns} loading={loading} size="small" pagination={{ pageSize: 10 }} />
+        <Table
+          rowKey="id"
+          dataSource={rows}
+          columns={columns}
+          loading={loading}
+          size="small"
+          pagination={{ pageSize: 10 }}
+          tableLayout="fixed"
+          scroll={{ x: 1100 }}
+        />
       </Space>
     </Card>
   );

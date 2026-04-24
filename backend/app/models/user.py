@@ -18,7 +18,7 @@ class User(UUIDMixin, TimestampMixin, Base):
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     credits: Mapped[int] = mapped_column(Integer, nullable=False, default=100)
     plan: Mapped[str] = mapped_column(String(32), nullable=False, default="free")
-    cms_role: Mapped[str] = mapped_column(String(16), nullable=False, default="editor")
+    cms_role: Mapped[str] = mapped_column(String(16), nullable=False, default="user")
     backoffice_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     last_backoffice_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 

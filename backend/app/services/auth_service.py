@@ -55,7 +55,7 @@ class AuthService:
             password_hash=hash_password(password),
             credits=settings.DEFAULT_USER_CREDITS,
             plan="free",
-            cms_role="editor",
+            cms_role="user",
             backoffice_enabled=True,
         )
         access_token, refresh_token = await self._issue_tokens(

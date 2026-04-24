@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-BackofficeRole = Literal["owner", "editor", "analyst"]
+BackofficeRole = Literal["admin"]
 
 
 class BackofficeMeta(BaseModel):
@@ -107,7 +107,7 @@ class BackofficePublishResultDTO(BaseModel):
 
     id: str
     collection: str
-    operation: Literal["create", "draft_save", "publish", "rollback"]
+    operation: Literal["create", "draft_save", "publish", "rollback", "reorder", "bootstrap"]
     status: str
 
 
@@ -245,3 +245,274 @@ class BackofficeVersionListDTO(BaseModel):
 
 class BackofficeVersionListResponse(BackofficeEnvelope):
     data: BackofficeVersionListDTO
+
+
+class BackofficeSeoEntryDTO(BaseModel):
+    """SEO 单语言条目。"""
+
+    id: str
+    entity_type: str
+    entity_id: str
+    locale: str
+    meta_title: str
+    meta_description: str
+    canonical_url: str | None
+    robots_index: bool
+    robots_follow: bool
+    og_title: str | None
+    og_description: str | None
+    og_image_asset_id: str | None
+    twitter_card: str | None
+    json_ld: dict[str, object] | None
+    status: str
+    updated_by: str | None
+    published_by: str | None
+    published_at: datetime | None
+    created_at: datetime
+
+
+class BackofficeSeoEntityListDTO(BaseModel):
+    """SEO 列表。"""
+
+    items: list[BackofficeSeoEntryDTO]
+    total: int
+    page: int
+    page_size: int
+
+
+class BackofficeSeoEntityListResponse(BackofficeEnvelope):
+    data: BackofficeSeoEntityListDTO
+
+
+class BackofficeSeoEntityDetailDTO(BaseModel):
+    """SEO 实体详情(按 locale 聚合)."""
+
+    entity_type: str
+    entity_id: str
+    entries: list[BackofficeSeoEntryDTO]
+
+
+class BackofficeSeoEntityDetailResponse(BackofficeEnvelope):
+    data: BackofficeSeoEntityDetailDTO
+
+
+class BackofficeSeoSaveRequest(BaseModel):
+    """SEO 草稿写入请求。"""
+
+    locale: str = Field(min_length=2, max_length=16)
+    meta_title: str = Field(min_length=1, max_length=255)
+    meta_description: str = Field(min_length=1, max_length=2000)
+    canonical_url: str | None = Field(default=None, max_length=2048)
+    robots_index: bool = True
+    robots_follow: bool = True
+    og_title: str | None = Field(default=None, max_length=255)
+    og_description: str | None = None
+    og_image_asset_id: str | None = Field(default=None, max_length=36)
+    twitter_card: str | None = Field(default=None, max_length=32)
+    json_ld: dict[str, object] | None = None
+
+
+class BackofficeSeoPublishRequest(BaseModel):
+    """SEO 发布请求。"""
+
+    locale: str | None = Field(default=None, min_length=2, max_length=16)
+
+
+class BackofficeSeoVersionItemDTO(BaseModel):
+    """SEO 历史版本。"""
+
+    id: str
+    locale: str
+    version: int
+    snapshot: dict[str, object]
+    created_at: datetime
+    created_by: str | None
+
+
+class BackofficeSeoVersionListDTO(BaseModel):
+    """SEO 版本列表。"""
+
+    entity_type: str
+    entity_id: str
+    items: list[BackofficeSeoVersionItemDTO]
+
+
+class BackofficeSeoVersionListResponse(BackofficeEnvelope):
+    data: BackofficeSeoVersionListDTO
+
+
+class BackofficeSeoRollbackRequest(BaseModel):
+    """SEO 回滚请求。"""
+
+    locale: str = Field(min_length=2, max_length=16)
+    version: int = Field(ge=1)
+
+
+class BackofficeSeoValidationIssueDTO(BaseModel):
+    """SEO 校验问题。"""
+
+    code: str
+    level: Literal["error", "warning"]
+    field: str
+    message: str
+
+
+class BackofficeSeoValidateRequest(BaseModel):
+    """SEO 校验请求。"""
+
+    meta_title: str = Field(min_length=1, max_length=255)
+    meta_description: str = Field(min_length=1, max_length=2000)
+    canonical_url: str | None = Field(default=None, max_length=2048)
+    robots_index: bool = True
+    robots_follow: bool = True
+
+
+class BackofficeSeoValidateResultDTO(BaseModel):
+    """SEO 校验结果。"""
+
+    passed: bool
+    issues: list[BackofficeSeoValidationIssueDTO]
+
+
+class BackofficeSeoValidateResponse(BackofficeEnvelope):
+    data: BackofficeSeoValidateResultDTO
+
+
+class BackofficeSeoBootstrapRequest(BaseModel):
+    """SEO 初始化导入请求。"""
+
+    overwrite: bool = False
+
+
+class BackofficeProductCatalogDTO(BaseModel):
+    """产品目录条目。"""
+
+    id: str
+    tool_slug: str
+    display_name: str
+    summary: str
+    status: str
+    sort_order: int
+    entry_strategy: str
+    icon_asset_id: str | None
+    default_locale: str
+    updated_by: str | None
+    published_at: datetime | None
+    created_at: datetime
+
+
+class BackofficeProductListDTO(BaseModel):
+    """产品目录列表。"""
+
+    items: list[BackofficeProductCatalogDTO]
+    total: int
+    page: int
+    page_size: int
+
+
+class BackofficeProductListResponse(BackofficeEnvelope):
+    data: BackofficeProductListDTO
+
+
+class BackofficeProductDetailResponse(BackofficeEnvelope):
+    data: BackofficeProductCatalogDTO
+
+
+class BackofficeProductPatchRequest(BaseModel):
+    """产品目录局部更新。"""
+
+    display_name: str | None = Field(default=None, min_length=1, max_length=120)
+    summary: str | None = Field(default=None, min_length=1, max_length=2000)
+    status: Literal["draft", "published", "hidden"] | None = None
+    sort_order: int | None = None
+    entry_strategy: Literal["workspace_only", "legacy_redirect"] | None = None
+    icon_asset_id: str | None = Field(default=None, max_length=36)
+    default_locale: str | None = Field(default=None, min_length=2, max_length=16)
+
+
+class BackofficeProductReorderItem(BaseModel):
+    """产品排序项。"""
+
+    tool_slug: str = Field(min_length=1, max_length=80)
+    sort_order: int
+
+
+class BackofficeProductReorderRequest(BaseModel):
+    """产品批量排序请求。"""
+
+    items: list[BackofficeProductReorderItem]
+
+
+class BackofficeRuntimeConfigDTO(BaseModel):
+    """工具运行配置条目。"""
+
+    id: str
+    tool_slug: str
+    primary_provider: str
+    primary_model: str
+    fallback_provider: str | None
+    fallback_model: str | None
+    timeout_seconds: int
+    retry_policy: dict[str, object]
+    cost_guardrail: dict[str, object]
+    status: str
+    updated_by: str | None
+    published_by: str | None
+    published_at: datetime | None
+    created_at: datetime
+
+
+class BackofficeRuntimeConfigListDTO(BaseModel):
+    """运行配置列表。"""
+
+    items: list[BackofficeRuntimeConfigDTO]
+    total: int
+    page: int
+    page_size: int
+
+
+class BackofficeRuntimeConfigListResponse(BackofficeEnvelope):
+    data: BackofficeRuntimeConfigListDTO
+
+
+class BackofficeRuntimeConfigDetailResponse(BackofficeEnvelope):
+    data: BackofficeRuntimeConfigDTO
+
+
+class BackofficeRuntimeConfigSaveRequest(BaseModel):
+    """运行配置写入请求。"""
+
+    primary_provider: str = Field(min_length=1, max_length=64)
+    primary_model: str = Field(min_length=1, max_length=128)
+    fallback_provider: str | None = Field(default=None, max_length=64)
+    fallback_model: str | None = Field(default=None, max_length=128)
+    timeout_seconds: int = Field(default=120, ge=1, le=600)
+    retry_policy: dict[str, object] = Field(default_factory=dict)
+    cost_guardrail: dict[str, object] = Field(default_factory=dict)
+
+
+class BackofficeRuntimeConfigVersionItemDTO(BaseModel):
+    """运行配置历史版本。"""
+
+    id: str
+    version: int
+    snapshot: dict[str, object]
+    created_at: datetime
+    created_by: str | None
+
+
+class BackofficeRuntimeConfigVersionListDTO(BaseModel):
+    """运行配置版本列表。"""
+
+    tool_slug: str
+    items: list[BackofficeRuntimeConfigVersionItemDTO]
+
+
+class BackofficeRuntimeConfigVersionListResponse(BackofficeEnvelope):
+    data: BackofficeRuntimeConfigVersionListDTO
+
+
+class BackofficeRuntimeConfigRollbackRequest(BaseModel):
+    """运行配置回滚请求。"""
+
+    version: int = Field(ge=1)

@@ -146,10 +146,13 @@ function mapSeoEntry(
     return null;
   }
 
-  const title = resolveLocalizedString(record.title, locale);
-  const description = resolveLocalizedString(record.description, locale);
+  const title = resolveLocalizedString(record.metaTitle, locale) ?? resolveLocalizedString(record.title, locale);
+  const description =
+    resolveLocalizedString(record.metaDescription, locale) ?? resolveLocalizedString(record.description, locale);
   const path = resolveLocalizedString(record.path, locale) ?? fallbackPath;
-  const image = resolveOgImage(record.ogImage, locale) ?? FALLBACK_OG_IMAGE;
+  const og = resolveLocalizedValue<Record<string, unknown>>(record.og, locale);
+  const image =
+    (og ? resolveLocalizedString(og.image, locale) : null) ?? resolveOgImage(record.ogImage, locale) ?? FALLBACK_OG_IMAGE;
   const keywords = resolveLocalizedStringArray(record.keywords, locale);
 
   if (!title || !description || keywords.length === 0) {
@@ -163,6 +166,15 @@ function mapSeoEntry(
     path,
     image,
   };
+}
+
+/**
+ * SEO 读取兼容策略：
+ * - 新结构：`seoMeta`
+ * - 旧结构：`seo`
+ */
+function resolveSeoPayload(record: Record<string, unknown>): unknown {
+  return record.seoMeta ?? record.seo;
 }
 
 function mapBlogListItem(raw: unknown, locale: Locale): CmsBlogListItem | null {
@@ -204,7 +216,7 @@ function mapBlogPost(raw: unknown, locale: Locale): CmsBlogPostViewModel | null 
     return null;
   }
 
-  const seo = mapSeoEntry(record.seo, { locale, fallbackPath: `/blogs/${slug}` });
+  const seo = mapSeoEntry(resolveSeoPayload(record), { locale, fallbackPath: `/blogs/${slug}` });
   if (!seo) {
     return null;
   }
@@ -534,7 +546,7 @@ export async function getCmsHomeSeo(locale: Locale): Promise<SeoEntry | null> {
     if (!doc) {
       return null;
     }
-    return mapSeoEntry(doc.seo, { locale, fallbackPath: "/" });
+    return mapSeoEntry(resolveSeoPayload(doc), { locale, fallbackPath: "/" });
   }, null);
 }
 
@@ -574,7 +586,7 @@ export async function getCmsPricingSeo(locale: Locale): Promise<SeoEntry | null>
     if (!doc) {
       return null;
     }
-    return mapSeoEntry(doc.seo, { locale, fallbackPath: "/pricing" });
+    return mapSeoEntry(resolveSeoPayload(doc), { locale, fallbackPath: "/pricing" });
   }, null);
 }
 
@@ -611,7 +623,7 @@ export async function getCmsFaqSeo(locale: Locale): Promise<SeoEntry | null> {
     if (!doc) {
       return null;
     }
-    return mapSeoEntry(doc.seo, { locale, fallbackPath: "/faq" });
+    return mapSeoEntry(resolveSeoPayload(doc), { locale, fallbackPath: "/faq" });
   }, null);
 }
 
@@ -641,7 +653,7 @@ export async function getCmsBlogsPage(locale: Locale): Promise<CmsBlogsPageViewM
       return null;
     }
 
-    const seo = mapSeoEntry(pageDoc.seo, { locale, fallbackPath: "/blogs" });
+    const seo = mapSeoEntry(resolveSeoPayload(pageDoc), { locale, fallbackPath: "/blogs" });
     const badge = resolveLocalizedString(pageDoc.badge, locale);
     const title = resolveLocalizedString(pageDoc.title, locale);
     const description = resolveLocalizedString(pageDoc.description, locale);
@@ -743,7 +755,7 @@ export async function getCmsToolLandingSeo(locale: Locale, slug: string): Promis
     if (!doc) {
       return null;
     }
-    return mapSeoEntry(doc.seo, { locale, fallbackPath: `/tools/${slug}` });
+    return mapSeoEntry(resolveSeoPayload(doc), { locale, fallbackPath: `/tools/${slug}` });
   }, null);
 }
 

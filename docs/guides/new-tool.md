@@ -15,8 +15,8 @@
 
 - [ ] 1. 在 `frontend/src/types/contracts.ts` 补充工具契约类型。
 - [ ] 2. 在 `frontend/src/services/tools.ts` 与 `frontend/src/hooks/use-tool-execution.ts` 接入 API/SSE。
-- [ ] 3. 在 `frontend/src/app/tools/[slug]/page.tsx` 增加工具页面渲染与错误态。
-- [ ] 4. 在 `frontend/e2e/verify-ui.spec.ts` 把新工具页加入 `PAGES_TO_VERIFY`。
+- [ ] 3. 在统一工作台入口（`/workspace?tool={slug}`）补齐工具默认选中与错误回退逻辑。
+- [ ] 4. 在 `frontend/e2e/verify-ui.spec.ts` 补充该工具的工作台入口与路由导流校验（`/tools/{slug} -> /workspace?tool={slug}`）。
 - [ ] 5. 运行 `cd frontend && npm run check:all`。
 
 ## 第三阶段：全局回归与提交

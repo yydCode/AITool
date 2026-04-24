@@ -1,4 +1,4 @@
-export type BackofficeRole = "owner" | "editor" | "analyst";
+export type BackofficeRole = "admin";
 
 export interface BackofficeMeta {
   request_id: string;
@@ -62,7 +62,7 @@ export interface BackofficeContentDetailDTO {
 export interface BackofficePublishResultDTO {
   id: string;
   collection: string;
-  operation: "create" | "draft_save" | "publish" | "rollback";
+  operation: "create" | "draft_save" | "publish" | "rollback" | "reorder";
   status: string;
 }
 
@@ -139,3 +139,129 @@ export type BackofficeContentCollection =
   | "blogs-pages"
   | "tool-landing-pages"
   | "blog-posts";
+
+export interface BackofficeSeoEntryDTO {
+  id: string;
+  entity_type: string;
+  entity_id: string;
+  locale: string;
+  meta_title: string;
+  meta_description: string;
+  canonical_url: string | null;
+  robots_index: boolean;
+  robots_follow: boolean;
+  og_title: string | null;
+  og_description: string | null;
+  og_image_asset_id: string | null;
+  twitter_card: string | null;
+  json_ld: Record<string, unknown> | null;
+  status: string;
+  updated_by: string | null;
+  published_by: string | null;
+  published_at: string | null;
+  created_at: string;
+}
+
+export interface BackofficeSeoEntityListDTO {
+  items: BackofficeSeoEntryDTO[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface BackofficeSeoEntityDetailDTO {
+  entity_type: string;
+  entity_id: string;
+  entries: BackofficeSeoEntryDTO[];
+}
+
+export interface BackofficeSeoVersionItemDTO {
+  id: string;
+  locale: string;
+  version: number;
+  snapshot: Record<string, unknown>;
+  created_at: string;
+  created_by: string | null;
+}
+
+export interface BackofficeSeoVersionListDTO {
+  entity_type: string;
+  entity_id: string;
+  items: BackofficeSeoVersionItemDTO[];
+}
+
+export interface BackofficeSeoValidationIssueDTO {
+  code: string;
+  level: "error" | "warning";
+  field: string;
+  message: string;
+}
+
+export interface BackofficeSeoValidateResultDTO {
+  passed: boolean;
+  issues: BackofficeSeoValidationIssueDTO[];
+}
+
+export interface BackofficeProductCatalogDTO {
+  id: string;
+  tool_slug: string;
+  display_name: string;
+  summary: string;
+  status: string;
+  sort_order: number;
+  entry_strategy: string;
+  icon_asset_id: string | null;
+  default_locale: string;
+  updated_by: string | null;
+  published_at: string | null;
+  created_at: string;
+}
+
+export interface BackofficeProductListDTO {
+  items: BackofficeProductCatalogDTO[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface BackofficeProductReorderItemDTO {
+  tool_slug: string;
+  sort_order: number;
+}
+
+export interface BackofficeRuntimeConfigDTO {
+  id: string;
+  tool_slug: string;
+  primary_provider: string;
+  primary_model: string;
+  fallback_provider: string | null;
+  fallback_model: string | null;
+  timeout_seconds: number;
+  retry_policy: Record<string, unknown>;
+  cost_guardrail: Record<string, unknown>;
+  status: string;
+  updated_by: string | null;
+  published_by: string | null;
+  published_at: string | null;
+  created_at: string;
+}
+
+export interface BackofficeRuntimeConfigListDTO {
+  items: BackofficeRuntimeConfigDTO[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface BackofficeRuntimeConfigVersionItemDTO {
+  id: string;
+  version: number;
+  snapshot: Record<string, unknown>;
+  created_at: string;
+  created_by: string | null;
+}
+
+export interface BackofficeRuntimeConfigVersionListDTO {
+  tool_slug: string;
+  items: BackofficeRuntimeConfigVersionItemDTO[];
+}

@@ -10,7 +10,7 @@
 - 新增并补齐官方 Payload Next 集成结构（`payload-cms/src/payload.config.ts` + `src/app/(payload)/*` + collections schema），确保 `docker-compose` 的 `payload-cms` 服务可直接启动在 `3011`。
 - 补齐 `payload-cms/README.md`（启动、环境变量、账号初始化、Webhook 配置、常见故障）。
 - 对齐 `docker-compose.yml` 与 `docker-compose.dev.yml` 的挂载与入口，确保开发态和容器态一致。
-- 验收：`/api/cms/health` 返回 200，`/[locale]/studio` 可进入 Payload Admin，`npm run cms:health` 全绿。
+- 验收：`/api/cms/health` 返回 200，`/[locale]/backoffice` 可进入统一后台，`/[locale]/studio` 自动重定向到 `backoffice`，`npm run cms:health` 全绿。
 
 2. 阶段 B（内容模型与迁移闭环）
 - 在 Payload 落实集合：`siteSettings/homePage/pricingPage/faqPage/blogsPage/toolLandingPage/blogPost/opsConfig`，强制本地化字段与 SEO 必填策略（至少 `en` 完整）。

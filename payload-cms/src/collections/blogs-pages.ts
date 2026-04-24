@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 
-import { jsonField, localizedTextField } from "./shared";
+import { localizedTextField, seoMetaField } from "./shared";
 
 /**
  * 博客列表页集合。
@@ -21,7 +21,7 @@ export const BlogsPages: CollectionConfig = {
     delete: () => true,
   },
   fields: [
-    jsonField("seo", "SEO", true),
+    seoMetaField("seoMeta", "SEO 元数据", true),
     localizedTextField("badge", "Badge"),
     localizedTextField("title", "标题"),
     localizedTextField("description", "描述"),

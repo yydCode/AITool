@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 
-import { PUBLIC_IMAGE_TOOL_SLUGS, jsonField, localizedTextField } from "./shared";
+import { PUBLIC_IMAGE_TOOL_SLUGS, jsonField, localizedTextField, seoMetaField } from "./shared";
 
 /**
  * 工具落地页集合：
@@ -41,7 +41,7 @@ export const ToolLandingPages: CollectionConfig = {
         return true;
       },
     },
-    jsonField("seo", "SEO", true),
+    seoMetaField("seoMeta", "SEO 元数据", true),
     localizedTextField("title", "标题"),
     localizedTextField("eyebrow", "眉标"),
     localizedTextField("executeHint", "执行提示"),

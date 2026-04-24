@@ -41,12 +41,38 @@ const PAGES_TO_VERIFY: PageConfig[] = [
       "[data-testid='workspace-params-panel']",
     ],
   },
-  { path: "/tools/background-remover", name: "tool-detail-en", requiredElements: ["h1", "nav", "footer", "[data-testid='tool-to-workspace-cta']"] },
-  { path: "/zh-cn/tools/background-remover", name: "tool-detail-zh", requiredElements: ["h1", "nav", "footer", "[data-testid='tool-to-workspace-cta']"] },
+  {
+    path: "/tools/background-remover",
+    name: "tool-entry-redirect-en",
+    requiredElements: ["h1", "nav", "[data-testid='workspace-tool-nav']", "[data-testid='workspace-params-panel']"],
+  },
+  {
+    path: "/zh-cn/tools/background-remover",
+    name: "tool-entry-redirect-zh",
+    requiredElements: ["h1", "nav", "[data-testid='workspace-tool-nav']", "[data-testid='workspace-params-panel']"],
+  },
   { path: "/login", name: "login-en", requiredElements: ["form", "h1", "nav", "footer"] },
   { path: "/zh-cn/login", name: "login-zh", requiredElements: ["form", "h1", "nav", "footer"] },
   { path: "/register", name: "register-en", requiredElements: ["form", "h1", "nav", "footer"] },
   { path: "/zh-cn/register", name: "register-zh", requiredElements: ["form", "h1", "nav", "footer"] },
+  {
+    path: "/backoffice/login",
+    name: "backoffice-login-en",
+    requiredElements: [
+      "[data-testid='backoffice-login-email']",
+      "[data-testid='backoffice-login-password']",
+      "[data-testid='backoffice-login-submit']",
+    ],
+  },
+  {
+    path: "/zh-cn/backoffice/login",
+    name: "backoffice-login-zh",
+    requiredElements: [
+      "[data-testid='backoffice-login-email']",
+      "[data-testid='backoffice-login-password']",
+      "[data-testid='backoffice-login-submit']",
+    ],
+  },
 ];
 
 for (const pageConfig of PAGES_TO_VERIFY) {
@@ -80,9 +106,8 @@ test("统一工作台遇到非法工具参数时回退默认工具", async ({ pa
   await expect(page.locator("[data-testid='workspace-tool-nav'] button[data-tool-slug='home'][data-active='true']")).toBeVisible();
 });
 
-test("工具详情页 CTA 会导流到统一工作台并自动选中工具", async ({ page }) => {
+test("工具详情路由会直接导流到统一工作台并自动选中工具", async ({ page }) => {
   await page.goto("/tools/image-upscaler");
-  await page.locator("[data-testid='tool-to-workspace-cta']").click();
   await expect(page).toHaveURL(/\/workspace\?tool=image-upscaler/);
   await expect(page.locator("[data-testid='workspace-tool-nav'] button[data-tool-slug='image-upscaler'][data-active='true']")).toBeVisible();
 });

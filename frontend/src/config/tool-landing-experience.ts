@@ -386,20 +386,20 @@ const zhExperiences: Record<V0ToolSlug, ToolLandingExperience> = {
     providerLabel: "字节跳动 veImageX 智能背景移除",
     providerDescription: "保留主体、移除场景背景，并输出透明底或白底电商图。",
     heroSummary:
-      "这个页面应该像一块快速抠图台：先上传，立刻看到主体轮廓，再处理边缘质量与导出格式，而不是把用户带进一个复杂编辑器。",
+      "该页面应聚焦高效抠图流程：上传后即时展示主体轮廓，再提供边缘优化与导出设置，确保用户在最短路径内完成可交付结果。",
     heroTags: ["透明底 PNG", "边缘修整", "白底电商图"],
     metrics: [
       { label: "官方能力", value: "主体隔离", helper: "围绕复杂背景移除与主体保留。" },
-      { label: "页面主任务", value: "快速抠图", helper: "首屏重点应是主体轮廓，而不是营销文案。" },
+      { label: "页面主任务", value: "快速抠图", helper: "首屏重点应放在主体轮廓质量，而非营销叙述。" },
       { label: "完成标准", value: "边缘干净", helper: "发丝、玻璃和软边缘也能保持可读。" },
     ],
     support: {
       eyebrow: "为什么这么设计",
-      title: "先让用户看见主体轮廓，再谈其他控制项",
+      title: "先建立主体轮廓可信度，再提供必要参数控制",
       description:
-        "官方能力核心是“保留主体并移除背景”，所以工具页首屏必须先建立边缘可信度和导出预期，而不是先堆很多说明文字。",
+        "该能力的核心目标是“保留主体并移除背景”。因此首屏应优先呈现轮廓质量与导出预期，再引导参数调整。",
       bullets: [
-        "首屏直接放上传区和自动主体预览，让用户马上判断是否能抠干净。",
+        "首屏应直接提供上传区与主体预览，便于用户快速判断抠图可行性。",
         "参数区保持克制，只保留识别模式、边缘处理、羽化强度和导出格式。",
         "结果区围绕透明底与白底结果展开，并固定下载 CTA，减少来回跳转。",
       ],
@@ -407,17 +407,17 @@ const zhExperiences: Record<V0ToolSlug, ToolLandingExperience> = {
     blueprint: {
       eyebrow: "页面蓝图",
       title: "抠图页最合理的是三段式生产看板",
-      description: "用户一眼就要理解：左边是原图，中间是边缘控制，右边是可下载结果。",
+      description: "页面结构应在首屏清晰表达：左侧原图、中部边缘控制、右侧可下载结果。",
       zones: [
-        { title: "上传与主体预检", description: "拖入原图后，立刻给出原图尺寸、文件名和主体轮廓预期。" },
-        { title: "边缘调节栏", description: "把羽化、边缘处理和导出模式直接摊开，不要藏进二级抽屉。" },
+        { title: "上传与主体预检", description: "上传后应即时展示原图尺寸、文件名与主体轮廓预期。" },
+        { title: "边缘调节栏", description: "羽化、边缘处理与导出模式应保持直观可见，避免隐藏在深层交互中。" },
         { title: "透明底 / 白底结果舞台", description: "结果区域足够大，支持原图对比，并把下载动作固定在可见区域。" },
       ],
     },
     layout: {
       eyebrow: "页面核心区",
-      title: "每一块区域只回答一个问题",
-      description: "当每个区域都有单一职责时，页面会更安静，也更像生产工具。",
+      title: "各区域职责清晰，提升生产效率",
+      description: "当每个区域承担单一职责时，页面更稳定，用户决策也更高效。",
       items: [
         { title: "首屏舞台", description: "先承诺干净抠图，并用原图/结果并列建立结果感。" },
         { title: "参数边栏", description: "允许用户微调边缘，但不制造一整套复杂编辑器心智。" },
@@ -426,18 +426,18 @@ const zhExperiences: Record<V0ToolSlug, ToolLandingExperience> = {
     },
     workflow: {
       eyebrow: "操作动线",
-      title: "三步就够，不要做成重编辑器",
-      description: "抠图更像审批和导出，而不是长链路创作。",
+      title: "以三步流程完成抠图交付",
+      description: "流程应围绕上传、优化与导出，避免冗余交互。",
       steps: [
-        { title: "上传商品图或人像图", description: "页面应先告诉用户源图是否清晰、尺寸如何、主体是否容易识别。" },
-        { title: "只在必要时调边缘", description: "多数场景只需要轻微羽化或边缘处理，不应该引导用户做过多参数操作。" },
+        { title: "上传商品图或人像图", description: "页面应先反馈源图清晰度、尺寸信息与主体识别难度。" },
+        { title: "只在必要时调边缘", description: "多数场景仅需轻量羽化或边缘处理，应避免引导过度参数操作。" },
         { title: "复核结果并下载", description: "最后阶段要明确区分透明底资产和白底电商图两种交付结果。" },
       ],
     },
     checklist: {
       eyebrow: "质检清单",
-      title: "导出前应该重点检查什么",
-      description: "好的抠图页，收尾不是一句“成功”，而是明确的视觉检查项。",
+      title: "导出前的重点验收项",
+      description: "页面应提供明确、可执行的质量检查标准。",
       items: [
         "发丝、肩带、玻璃边缘等细小区域没有断裂或吃边。",
         "主体位置稳定，没有丢失关键轮廓细节。",
@@ -449,7 +449,7 @@ const zhExperiences: Record<V0ToolSlug, ToolLandingExperience> = {
     providerLabel: "字节跳动 veImageX 图像超分辨率",
     providerDescription: "把低分辨率图片放大到更高尺寸，同时尽量保留清晰度与纹理细节。",
     heroSummary:
-      "放大页应该是系统里最克制的一页：一张图、一个倍率选择区、一个细节复核区，不要再额外塞提示词和复杂风格参数。",
+      "图像放大页面应保持结构克制：聚焦输入图、倍率选择与细节复核，避免引入与任务无关的复杂参数。",
     heroTags: ["2 倍预设", "4 倍预设", "纹理复核"],
     metrics: [
       { label: "官方能力", value: "2 至 8 倍", helper: "官方超分接口按倍率获取结果图。" },
@@ -458,9 +458,9 @@ const zhExperiences: Record<V0ToolSlug, ToolLandingExperience> = {
     ],
     support: {
       eyebrow: "为什么这么设计",
-      title: "把注意力全部还给倍率与清晰度",
+      title: "将用户注意力集中在倍率与清晰度评估",
       description:
-        "官方能力本质上是“指定倍率做超分”，因此这个页面不应该伪装成创意编辑器，用户来这里只想选倍率、看清晰度、下载结果。",
+        "该能力本质是“按指定倍率进行超分辨率增强”。页面应围绕倍率决策与清晰度结果评估展开，保持流程明确。",
       bullets: [
         "首屏先确认输入图质量，让用户知道源图是否值得放大。",
         "倍率选择做成短预设条，而不是密集表单。",
@@ -469,7 +469,7 @@ const zhExperiences: Record<V0ToolSlug, ToolLandingExperience> = {
     },
     blueprint: {
       eyebrow: "页面蓝图",
-      title: "放大页应该像一间分辨率实验室",
+      title: "放大页应呈现为分辨率评估工作区",
       description: "所有布局都服务于对比和可衡量的清晰度提升。",
       zones: [
         { title: "输入质量摘要", description: "突出原图尺寸、文件名和是否适合放大的简短提示。" },
@@ -479,28 +479,28 @@ const zhExperiences: Record<V0ToolSlug, ToolLandingExperience> = {
     },
     layout: {
       eyebrow: "页面核心区",
-      title: "清晰度工具需要更安静的界面",
-      description: "减少无关装饰，才能让图片本身承担说服力。",
+      title: "清晰度工具应采用克制而稳定的界面",
+      description: "减少无关装饰，确保用户将注意力集中在图像细节变化上。",
       items: [
-        { title: "首屏舞台", description: "用“更清晰的细节”做主承诺，文案保持实用而不是夸张。" },
-        { title: "预设栏", description: "倍率选择必须直接可见，不应该埋在高级设置里。" },
+        { title: "首屏舞台", description: "以“细节清晰度提升”作为核心承诺，文案保持客观、可验证。" },
+        { title: "预设栏", description: "倍率选择应直接可见，避免放入高层级设置中增加操作成本。" },
         { title: "复核区", description: "给结果足够大空间，让用户真正看清纹理、边缘和压缩伪影。" },
       ],
     },
     workflow: {
       eyebrow: "操作动线",
-      title: "放大就是一个很窄的决策闭环",
-      description: "用户应在几秒内判断结果值不值得继续用。",
+      title: "放大流程应形成清晰的决策闭环",
+      description: "用户应在短时间内完成倍率选择、效果判断与结果导出。",
       steps: [
         { title: "上传低清原图", description: "先显示原图尺寸，让用户知道自己到底在放大什么级别的素材。" },
-        { title: "选择 2 倍或 4 倍", description: "页面要把决策表达成“速度与细节恢复”的取舍，而不是一长串参数设置。" },
+        { title: "选择 2 倍或 4 倍", description: "页面应将决策表达为“处理速度与细节恢复”的平衡，而非冗长参数配置。" },
         { title: "复核并导出高清图", description: "结果区把清晰度对比、provider trace 和下载动作紧凑地放在一起。" },
       ],
     },
     checklist: {
       eyebrow: "质检清单",
-      title: "放大后的图必须经得起局部放大看",
-      description: "是否成功，不是文件更大，而是细节更可信。",
+      title: "放大结果需通过细节级验收",
+      description: "成功标准不在于分辨率数值增大，而在于细节表现更可信。",
       items: [
         "纹理细节更清晰，但没有明显振铃或假锐化。",
         "商品边缘、文字或人脸轮廓在放大后仍然自然。",
@@ -512,7 +512,7 @@ const zhExperiences: Record<V0ToolSlug, ToolLandingExperience> = {
     providerLabel: "字节跳动 veImageX 图像修复",
     providerDescription: "基于选区与擦除配置做局部修复，而不是整图重绘。",
     heroSummary:
-      "魔法橡皮擦页面应该像一个修补台：选区编辑器必须显眼，提示词只负责描述要移除什么，同时要让用户确信未选中的区域会尽量保持稳定。",
+      "魔法橡皮擦页面应聚焦局部修复：选区编辑需清晰可见，文字说明用于定义移除目标，并明确未选区域保持稳定的预期。",
     heroTags: ["选区优先", "局部修补", "提示词引导"],
     metrics: [
       { label: "官方能力", value: "图像修复", helper: "官方同时提供模型列表与擦除结果接口。" },
@@ -521,19 +521,19 @@ const zhExperiences: Record<V0ToolSlug, ToolLandingExperience> = {
     ],
     support: {
       eyebrow: "为什么这么设计",
-      title: "修复型页面必须先强调编辑范围",
+      title: "修复类页面应优先明确编辑范围",
       description:
-        "这不是普通的 prompt 生成页。页面首先要让用户知道“模型只改哪里”，因此选区、修补意图和局部比对必须成为主角。",
+        "该能力并非通用生成场景。页面应先明确“模型修改范围”，并围绕选区、修复意图与局部对比构建主流程。",
       bullets: [
-        "主舞台直接放涂抹和框选，不要把遮罩编辑器藏到二级动作里。",
+        "主舞台应直接提供涂抹与框选能力，遮罩编辑不应被隐藏在二级交互中。",
         "提示词区要不断提醒用户描述目标，并约束其他区域保持原样。",
-        "结果区应强调局部修补对比，而不是只给整张大图结果。",
+        "结果区应突出局部修补对比，而非仅展示整图结果。",
       ],
     },
     blueprint: {
       eyebrow: "页面蓝图",
       title: "页面要把修补意图表达得非常明确",
-      description: "用户必须一眼理解模型改哪里、为什么改、改完如何验收。",
+      description: "用户应快速理解模型修改范围、修改目标及结果验收方式。",
       zones: [
         { title: "遮罩画布", description: "上传后即进入可涂抹、可框选的主舞台，默认准备好修补工具。" },
         { title: "移除说明面板", description: "提示词区紧贴选区，方便用户一边看区域一边描述要消除的对象。" },
@@ -542,18 +542,18 @@ const zhExperiences: Record<V0ToolSlug, ToolLandingExperience> = {
     },
     layout: {
       eyebrow: "页面核心区",
-      title: "精确感来自清晰的选区状态",
-      description: "精确不是靠更多控件，而是靠更明确的编辑边界和验收方式。",
+      title: "通过清晰选区状态建立可控性",
+      description: "可控性来源于明确的编辑边界与一致的验收方式，而非堆叠更多控件。",
       items: [
         { title: "选区舞台", description: "让用户先把目标框准，再去想提示词怎么写。" },
         { title: "提示词边栏", description: "提示语应帮助用户把编辑范围写窄，把未编辑区域保护住。" },
-        { title: "结果复核区", description: "成功的标准是修补自然，而不是对象仅仅被抹掉。" },
+        { title: "结果复核区", description: "验收标准应为修补自然与画面一致性，而非仅完成对象移除。" },
       ],
     },
     workflow: {
       eyebrow: "操作动线",
-      title: "局部修复要形成可控三步闭环",
-      description: "从选区到提示词到验收，页面路径不能让人猜。",
+      title: "形成可控的三步修复闭环",
+      description: "从选区、描述到验收的路径应保持线性和可预期。",
       steps: [
         { title: "上传并标记目标", description: "页面应鼓励先框选大区域，再用画笔补边。" },
         { title: "描述要移除的对象", description: "提示语帮助用户说明对象位置，并强调其他区域保持原图不变。" },
@@ -562,8 +562,8 @@ const zhExperiences: Record<V0ToolSlug, ToolLandingExperience> = {
     },
     checklist: {
       eyebrow: "质检清单",
-      title: "局部修补要同时看局部与全局",
-      description: "好的页面会直接告诉用户应该检查哪里。",
+      title: "局部修复需同时满足局部与全局质量",
+      description: "页面应提供明确的验收要点，支持快速判断结果可用性。",
       items: [
         "被修补区域的纹理、光线和透视没有明显跳变。",
         "遮罩边缘没有出现明显接缝或糊边。",
@@ -575,48 +575,48 @@ const zhExperiences: Record<V0ToolSlug, ToolLandingExperience> = {
     providerLabel: "字节跳动 veImageX 电商万创 / 创意流",
     providerDescription: "通过参考图与场景指令生成商品摄影级换背景结果。",
     heroSummary:
-      "换背景页更像一个产品摄影导演台：先锁定主体，再选择场景预设，最后用文字补足光线、氛围和商业用途，而不是只给一个大提示词框。",
+      "换背景页面应采用商业摄影导向流程：先确定主体，再选择场景预设，最后补充光线与氛围说明，确保结果可用于正式商业交付。",
     heroTags: ["场景预设", "文字引导", "产品摄影"],
     metrics: [
       { label: "官方能力", value: "创意流生成", helper: "官方将这类能力归到电商万创，通过创意流实现生成图。" },
       { label: "页面主任务", value: "主体到场景", helper: "用户既需要参考图，也需要场景方向，而不只是 prompt。" },
-      { label: "完成标准", value: "商业成片感", helper: "结果要足够像电商主图或广告素材，而不是普通拼接图。" },
+      { label: "完成标准", value: "商业成片感", helper: "结果应达到电商主图或广告素材质量，而非简单拼接效果。" },
     ],
     support: {
       eyebrow: "为什么这么设计",
-      title: "把换背景当作一条受控的拍摄流程",
+      title: "将换背景组织为可控的商业成片流程",
       description:
-        "因为官方路径本质上是“基于参考图和创意流的生成”，不是一个微小滤镜开关，所以页面必须同时给出主体、场景和结果复核这三层信息。",
+        "该能力本质上是基于参考图与创意流的受控生成，不是简单滤镜处理。页面需要同时覆盖主体输入、场景定义与结果复核。",
       bullets: [
         "首屏先稳住主体输入，让用户始终知道生成是围绕哪张原图展开。",
         "场景预设和提示词并列，帮助用户把结构化选择与自由描述结合起来。",
-        "结果区突出电商主图、生活方式图或广告图等商业交付方向，而不是只展示一张随机结果图。",
+        "结果区应突出电商主图、生活方式图或广告图等商业交付方向，避免随机结果展示带来的预期偏差。",
       ],
     },
     blueprint: {
       eyebrow: "页面蓝图",
       title: "换背景页要同时容纳主体、场景和成片",
-      description: "最合理的版式更像导演看板，而不是通用图像编辑器。",
+      description: "更合理的版式应接近导演看板逻辑，而非通用图像编辑器结构。",
       zones: [
-        { title: "主体输入舞台", description: "固定显示商品或人像主体，并提示主体是否适合进入换背景流程。" },
+        { title: "主体输入舞台", description: "固定显示商品或人像主体，并提供是否适合换背景流程的提示信息。" },
         { title: "场景与灯光面板", description: "用预设标签配合提示词，描述氛围、光线、镜头角度和材质表现。" },
         { title: "商业结果舞台", description: "结果区域足够大，用来复核构图、阴影和最终导出。" },
       ],
     },
     layout: {
       eyebrow: "页面核心区",
-      title: "页面要引导美术方向，而不是堆很多风格开关",
-      description: "克制的场景控制，比一大堆互相竞争的样式参数更高级也更有效。",
+      title: "通过有限且高质量控制项引导美术方向",
+      description: "以结构化场景控制替代冗余样式开关，可显著提升结果一致性与执行效率。",
       items: [
         { title: "主体边栏", description: "先确认源图主体是否稳定、是否适合做换背景。" },
         { title: "场景选择区", description: "先给少量高质量预设，比如影棚、生活方式、户外，再允许自由细化。" },
-        { title: "结果舞台", description: "让用户像审核商品摄影一样审核新场景，而不是快速一划而过。" },
+        { title: "结果舞台", description: "结果区应支持按商品摄影标准进行审核，而非快速浏览后直接通过。" },
       ],
     },
     workflow: {
       eyebrow: "操作动线",
-      title: "这条流程应该像一次简化版棚拍策划",
-      description: "从主体完整性到场景方向再到商业复核，路径要线性而清楚。",
+      title: "流程应接近标准化棚拍策划",
+      description: "从主体完整性、场景方向到商业复核应保持线性、清晰且可执行。",
       steps: [
         { title: "上传主体图", description: "让用户先确认主体已经稳住，再进入新背景生成。" },
         { title: "选场景并补充描述", description: "预设缩短决策时间，提示词负责补光线、氛围与陈列意图。" },
@@ -625,8 +625,8 @@ const zhExperiences: Record<V0ToolSlug, ToolLandingExperience> = {
     },
     checklist: {
       eyebrow: "质检清单",
-      title: "商业换背景必须更严格地验收",
-      description: "真正高级的结果，不只是好看，而是能直接进入商用素材链路。",
+      title: "商业换背景需执行更严格验收",
+      description: "高质量结果应满足直接进入商用素材链路的交付标准。",
       items: [
         "主体形态、颜色和关键产品细节与原图保持一致。",
         "新场景符合选择的氛围、光线方向和商业语境。",
@@ -638,7 +638,7 @@ const zhExperiences: Record<V0ToolSlug, ToolLandingExperience> = {
     providerLabel: "字节跳动 veImageX 电商牛皮癣擦除",
     providerDescription: "去除水印、Logo 和图片中的促销覆盖层，帮助资产回收复用。",
     heroSummary:
-      "这页应该比其他工具更窄：上传、识别覆盖物、查看清理结果、判断是否还能复用，不必做成一个大而全的创意工作台。",
+      "去水印页面应采用紧凑流程：上传、识别覆盖层、复核清理结果并判断复用价值，避免扩展为泛创意编辑场景。",
     heroTags: ["覆盖层清理", "Logo 擦除", "复用判断"],
     metrics: [
       { label: "官方能力", value: "覆盖物清理", helper: "针对 Logo、水印文字和促销牛皮癣信息。" },
@@ -647,13 +647,13 @@ const zhExperiences: Record<V0ToolSlug, ToolLandingExperience> = {
     ],
     support: {
       eyebrow: "为什么这么设计",
-      title: "真实预期本身就是页面体验的一部分",
+      title: "建立真实预期，提升结果可信度",
       description:
-        "去水印类能力更需要建立边界感，因此页面应保持克制，突出上传、结果复核和是否值得复用，而不是过度承诺“无痕”。",
+        "去水印能力对边界预期更敏感。页面应保持克制，突出上传、结果复核与复用判断，避免过度承诺。",
       bullets: [
-        "首屏重点是上传和覆盖层位置预览，而不是泛化营销描述。",
+        "首屏应聚焦上传入口与覆盖层位置预览，减少泛化营销信息干扰。",
         "结果区要强调前后对比和残留痕迹检查。",
-        "下载动作应建立在用户完成复核之后，而不是默认直接导出。",
+        "下载动作应建立在复核完成之后，避免默认直接导出。",
       ],
     },
     blueprint: {
@@ -661,39 +661,39 @@ const zhExperiences: Record<V0ToolSlug, ToolLandingExperience> = {
       title: "简单直接的清理页就足够了",
       description: "布局越诚实，工具越可信。",
       zones: [
-        { title: "上传与覆盖层扫描", description: "先让用户看清 Logo 或文字覆盖层在原图中的位置。" },
-        { title: "清理说明区", description: "明确这是一次覆盖物清理，而不是全图创意重绘。" },
+        { title: "上传与覆盖层扫描", description: "上传后应清晰标注 Logo 或文字覆盖层在原图中的位置。" },
+        { title: "清理说明区", description: "需明确该流程属于覆盖物清理，而非整图创意重绘。" },
         { title: "复用审核区", description: "把结果图、下载按钮和复用判断收束到一起。" },
       ],
     },
     layout: {
       eyebrow: "页面核心区",
-      title: "克制本身会提升可信度",
-      description: "当工具边界被说清，用户反而更容易信任结果。",
+      title: "克制的信息结构有助于提升可信度",
+      description: "当工具边界与能力范围表达清晰时，用户更容易形成稳定信任。",
       items: [
         { title: "输入检查区", description: "先帮助用户判断覆盖物是否局部、是否适合清理。" },
-        { title: "执行说明区", description: "明确这是一次谨慎的清理过程，不是魔术。" },
+        { title: "执行说明区", description: "说明应强调该流程为审慎清理过程，结果需按标准复核。" },
         { title: "结果审核区", description: "最终关注的是残留伪影和是否值得继续复用。" },
       ],
     },
     workflow: {
       eyebrow: "操作动线",
-      title: "最后一步不是结束，而是复用判断",
-      description: "用户需要很快知道这张图是该下载，还是该放弃。",
+      title: "最终环节应是复用价值判断",
+      description: "页面应帮助用户快速判断结果是进入下载复用，还是中止使用。",
       steps: [
         { title: "上传带覆盖物的图片", description: "页面要先把覆盖物位置看清楚，再进入执行。" },
         { title: "执行清理并检查目标区域", description: "结果图和原图贴近对比，残留问题才容易被发现。" },
-        { title: "确认可复用后再下载", description: "页面不应只给“成功”状态，而应帮助用户做判断。" },
+        { title: "确认可复用后再下载", description: "页面不应仅提供“成功”提示，而应支持明确的复用决策。" },
       ],
     },
     checklist: {
       eyebrow: "质检清单",
-      title: "只有通过这些检查才值得复用",
-      description: "好的清理页会直接告诉用户验收标准。",
+      title: "通过验收后再进入复用流程",
+      description: "页面应提供清晰验收标准，支持可追溯的复用决策。",
       items: [
         "去除区域没有明显鬼影、纹理破损或突兀色块。",
         "画面剩余主体和背景在正常浏览尺寸下依然自然。",
-        "最终结果值得保留并进入后续素材流程，而不是勉强使用。",
+        "最终结果应具备保留价值并可进入后续素材流程，避免低质量勉强复用。",
       ],
     },
   },

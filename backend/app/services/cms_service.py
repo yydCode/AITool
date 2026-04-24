@@ -16,7 +16,7 @@ from app.models import User
 from app.repositories import AuditRepository, UserRepository
 from app.schemas.cms import CmsSsoBridgeResponse
 
-_ALLOWED_ROLES = {"admin", "editor", "seo"}
+_ALLOWED_ROLES = {"admin"}
 
 
 class CmsService:
@@ -39,7 +39,7 @@ class CmsService:
                 detail="cms sso bridge is not configured",
             )
 
-        role = user.cms_role if user.cms_role in _ALLOWED_ROLES else "editor"
+        role = user.cms_role if user.cms_role in _ALLOWED_ROLES else "admin"
         expires_at = int((datetime.now(tz=UTC) + timedelta(minutes=10)).timestamp())
 
         token_payload = {

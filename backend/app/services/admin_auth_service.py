@@ -22,14 +22,10 @@ from app.schemas.backoffice import BackofficeRole
 
 
 def _resolve_role_from_workspace_role(raw_cms_role: str | None) -> BackofficeRole:
-    """把历史前台用户角色映射为后台 RBAC 角色。"""
+    """统一映射为后台管理员角色。"""
 
-    normalized = (raw_cms_role or "").strip().lower()
-    if normalized in {"owner", "admin"}:
-        return "owner"
-    if normalized in {"analyst", "seo"}:
-        return "analyst"
-    return "editor"
+    _ = raw_cms_role
+    return "admin"
 
 
 class AdminAuthService:
@@ -210,14 +206,7 @@ class AdminAuthService:
 
     @staticmethod
     def _to_profile(admin_user: AdminUser) -> AdminProfileDTO:
-        if admin_user.role == "owner":
-            role: BackofficeRole = "owner"
-        elif admin_user.role == "analyst":
-            role = "analyst"
-        elif admin_user.role == "editor":
-            role = "editor"
-        else:
-            role = _resolve_role_from_workspace_role(admin_user.role)
+        role: BackofficeRole = "admin"
         return AdminProfileDTO(
             id=admin_user.id,
             email=admin_user.email,

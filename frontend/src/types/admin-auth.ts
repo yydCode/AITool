@@ -2,7 +2,7 @@ export interface AdminProfileDTO {
   id: string;
   email: string;
   name: string;
-  role: "owner" | "editor" | "analyst";
+  role: "admin";
   is_active: boolean;
   linked_user_id: string | null;
   last_login_at: string | null;

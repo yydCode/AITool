@@ -13,7 +13,7 @@ function getIndexablePathsForLocale(locale: Locale): string[] {
     messages.workspaceHome.seo.path,
     "/faq",
     "/blogs",
-    ...Object.values(messages.tools).map((entry) => entry.seo.path),
+    // 单工具营销页已下线，避免把 `/tools/{slug}` 纳入索引路径。
   ].map((path) => localizePath(locale, path));
 }
 

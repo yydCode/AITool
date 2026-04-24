@@ -263,6 +263,94 @@
 }
 ```
 
+## Backoffice（P0 增量契约）
+
+统一前缀：`/api/v1/backoffice`
+
+### SEO 中心
+
+- `GET /api/v1/backoffice/seo/entities`
+- `GET /api/v1/backoffice/seo/entities/{entity_type}/{entity_id}`
+- `PUT /api/v1/backoffice/seo/entities/{entity_type}/{entity_id}`
+- `POST /api/v1/backoffice/seo/entities/{entity_type}/{entity_id}/publish`
+- `GET /api/v1/backoffice/seo/entities/{entity_type}/{entity_id}/versions`
+- `POST /api/v1/backoffice/seo/entities/{entity_type}/{entity_id}/rollback`
+- `POST /api/v1/backoffice/seo/validate`
+- `POST /api/v1/backoffice/seo/bootstrap`
+
+写接口最小请求体示例（`PUT`）：
+
+```json
+{
+  "locale": "en",
+  "meta_title": "Home meta title",
+  "meta_description": "This is a valid SEO description for home page entry.",
+  "canonical_url": "https://example.com/",
+  "robots_index": true,
+  "robots_follow": true
+}
+```
+
+初始化导入请求体示例（`POST /seo/bootstrap`）：
+
+```json
+{
+  "overwrite": false
+}
+```
+
+### 产品中心
+
+- `GET /api/v1/backoffice/products`
+- `GET /api/v1/backoffice/products/{tool_slug}`
+- `PATCH /api/v1/backoffice/products/{tool_slug}`
+- `POST /api/v1/backoffice/products/reorder`
+- `POST /api/v1/backoffice/products/{tool_slug}/publish`
+
+批量排序示例：
+
+```json
+{
+  "items": [
+    { "tool_slug": "background-remover", "sort_order": 1 },
+    { "tool_slug": "image-upscaler", "sort_order": 2 }
+  ]
+}
+```
+
+### 运行配置中心
+
+- `GET /api/v1/backoffice/runtime-configs/tools`
+- `GET /api/v1/backoffice/runtime-configs/tools/{tool_slug}`
+- `PUT /api/v1/backoffice/runtime-configs/tools/{tool_slug}`
+- `POST /api/v1/backoffice/runtime-configs/tools/{tool_slug}/publish`
+- `GET /api/v1/backoffice/runtime-configs/tools/{tool_slug}/versions`
+- `POST /api/v1/backoffice/runtime-configs/tools/{tool_slug}/rollback`
+
+写接口最小请求体示例（`PUT`）：
+
+```json
+{
+  "primary_provider": "fal",
+  "primary_model": "fal-ai/bria/background/remove",
+  "fallback_provider": "fal",
+  "fallback_model": "fal-ai/bria/background/remove",
+  "timeout_seconds": 120,
+  "retry_policy": { "max_attempts": 2 },
+  "cost_guardrail": { "max_usd": 0.3 }
+}
+```
+
+### Backoffice 错误码矩阵（P0）
+
+- `400`：参数违反业务约束（例如禁用当前登录管理员）。
+- `401`：后台会话失效或凭证缺失。
+- `403`：后台账号未启用或无后台权限（当前仅区分普通用户与后台管理员）。
+- `404`：实体不存在（SEO/product/runtime-config/version）。
+- `409`：预留给后续并发写冲突（当前版本尚未启用乐观锁）。
+- `422`：请求体结构合法但语义校验失败（如 SEO 校验、排序请求为空）。
+- `502`：上游依赖异常（当前主要为 Payload 代理请求失败）。
+
 ## 供应商与路由约束
 
 当前首发策略：

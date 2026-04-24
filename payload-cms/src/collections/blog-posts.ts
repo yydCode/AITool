@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 
-import { jsonField, localizedJsonField, localizedTextField } from "./shared";
+import { localizedJsonField, localizedTextField, seoMetaField } from "./shared";
 
 /**
  * 博客文章集合：
@@ -48,6 +48,6 @@ export const BlogPosts: CollectionConfig = {
     localizedTextField("summary", "摘要", true),
     localizedTextField("body", "正文", true),
     localizedJsonField("tags", "标签"),
-    jsonField("seo", "SEO", true),
+    seoMetaField("seoMeta", "SEO 元数据", true),
   ],
 };

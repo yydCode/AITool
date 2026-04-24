@@ -1,5 +1,6 @@
 "use client";
 
+import "@ant-design/v5-patch-for-react-19";
 import { App } from "antd";
 
 import { AdminAuthGuard } from "@/components/auth/admin-auth-guard";

@@ -21,6 +21,16 @@
 2. 后端通过 LiteLLM 发起流式请求，持续转发 SSE `delta`。
 3. 完成后返回 `done`，并记录 token usage、成本与请求链路日志。
 
+## 后台治理链路（统一后台 P0 增量）
+
+1. 运营在 Backoffice 统一入口维护三类核心配置：
+   - SEO 条目（`seo_entries` + `seo_entry_versions`）
+   - 产品目录（`product_catalogs`）
+   - 工具运行配置（`tool_runtime_configs` + `tool_runtime_config_versions`）
+2. 发布动作统一沉淀审计字段（`updated_by/published_by/published_at`）并写入版本快照表。
+3. 前台营销页面优先读取 CMS 结构化 `seoMeta`，保持对历史 `seo` 字段的兼容回退。
+4. 运行配置发布后由后端服务层按 `tool_slug` 加载最新有效配置，继续遵循能力级供应商路由策略。
+
 ## 开发反馈链路
 
 1. 工程变更进入仓库后，优先执行 `make check-p0`。

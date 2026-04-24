@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 
-import { jsonField, localizedTextField } from "./shared";
+import { jsonField, localizedTextField, seoMetaField } from "./shared";
 
 /**
  * FAQ 页面集合。
@@ -21,7 +21,7 @@ export const FaqPages: CollectionConfig = {
     delete: () => true,
   },
   fields: [
-    jsonField("seo", "SEO", true),
+    seoMetaField("seoMeta", "SEO 元数据", true),
     localizedTextField("title", "标题"),
     localizedTextField("subtitle", "副标题"),
     jsonField("items", "FAQ 列表"),

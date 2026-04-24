@@ -21,10 +21,28 @@ from app.schemas.backoffice import (
     BackofficeOpsConfigMutationRequest,
     BackofficeOpsConfigResponse,
     BackofficeOverviewResponse,
+    BackofficeProductDetailResponse,
+    BackofficeProductListResponse,
+    BackofficeProductPatchRequest,
+    BackofficeProductReorderRequest,
     BackofficePublishResultDTO,
     BackofficePublishResultResponse,
     BackofficeRoleAssignmentResponse,
     BackofficeRoleAssignmentUpdateRequest,
+    BackofficeRuntimeConfigDetailResponse,
+    BackofficeRuntimeConfigListResponse,
+    BackofficeRuntimeConfigRollbackRequest,
+    BackofficeRuntimeConfigSaveRequest,
+    BackofficeRuntimeConfigVersionListResponse,
+    BackofficeSeoBootstrapRequest,
+    BackofficeSeoEntityDetailResponse,
+    BackofficeSeoEntityListResponse,
+    BackofficeSeoPublishRequest,
+    BackofficeSeoRollbackRequest,
+    BackofficeSeoSaveRequest,
+    BackofficeSeoValidateRequest,
+    BackofficeSeoValidateResponse,
+    BackofficeSeoVersionListResponse,
     BackofficeVersionListResponse,
 )
 from app.services.backoffice_service import BackofficeService
@@ -192,6 +210,394 @@ async def list_content_versions(
     return BackofficeVersionListResponse(
         data=data,
         meta=BackofficeService.create_meta(request_id=service.request_id, operator=_resolve_operator(user)),
+    )
+
+
+@router.get("/seo/entities", response_model=BackofficeSeoEntityListResponse)
+async def list_seo_entities(
+    request: Request,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    entity_type: str | None = Query(None),
+    locale: str | None = Query(None),
+    status: str | None = Query(None),
+    keyword: str | None = Query(None),
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficeSeoEntityListResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    data = await service.list_seo_entries(
+        page=page,
+        page_size=page_size,
+        entity_type=entity_type,
+        locale=locale,
+        status=status,
+        keyword=keyword,
+    )
+    return BackofficeSeoEntityListResponse(
+        data=data,
+        meta=BackofficeService.create_meta(request_id=service.request_id, operator=_resolve_operator(user)),
+    )
+
+
+@router.get("/seo/entities/{entity_type}/{entity_id}", response_model=BackofficeSeoEntityDetailResponse)
+async def get_seo_entity(
+    entity_type: str,
+    entity_id: str,
+    request: Request,
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficeSeoEntityDetailResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    data = await service.get_seo_entity(entity_type=entity_type, entity_id=entity_id)
+    return BackofficeSeoEntityDetailResponse(
+        data=data,
+        meta=BackofficeService.create_meta(request_id=service.request_id, operator=_resolve_operator(user)),
+    )
+
+
+@router.put("/seo/entities/{entity_type}/{entity_id}", response_model=BackofficeSeoEntityDetailResponse)
+async def save_seo_entity(
+    entity_type: str,
+    entity_id: str,
+    payload: BackofficeSeoSaveRequest,
+    request: Request,
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficeSeoEntityDetailResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    _, audit_ref = await service.save_seo_entity(entity_type=entity_type, entity_id=entity_id, payload=payload)
+    data = await service.get_seo_entity(entity_type=entity_type, entity_id=entity_id)
+    return BackofficeSeoEntityDetailResponse(
+        data=data,
+        meta=BackofficeService.create_meta(
+            request_id=service.request_id,
+            operator=_resolve_operator(user),
+            audit_ref=audit_ref,
+        ),
+    )
+
+
+@router.post("/seo/entities/{entity_type}/{entity_id}/publish", response_model=BackofficePublishResultResponse)
+async def publish_seo_entity(
+    entity_type: str,
+    entity_id: str,
+    payload: BackofficeSeoPublishRequest,
+    request: Request,
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficePublishResultResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    published_count, audit_ref = await service.publish_seo_entity(
+        entity_type=entity_type,
+        entity_id=entity_id,
+        payload=payload,
+    )
+    return BackofficePublishResultResponse(
+        data=BackofficePublishResultDTO(
+            id=f"{entity_type}:{entity_id}",
+            collection="seo_entries",
+            operation="publish",
+            status=f"published:{published_count}",
+        ),
+        meta=BackofficeService.create_meta(
+            request_id=service.request_id,
+            operator=_resolve_operator(user),
+            audit_ref=audit_ref,
+        ),
+    )
+
+
+@router.get("/seo/entities/{entity_type}/{entity_id}/versions", response_model=BackofficeSeoVersionListResponse)
+async def list_seo_versions(
+    entity_type: str,
+    entity_id: str,
+    request: Request,
+    locale: str | None = Query(None),
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficeSeoVersionListResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    data = await service.list_seo_versions(entity_type=entity_type, entity_id=entity_id, locale=locale)
+    return BackofficeSeoVersionListResponse(
+        data=data,
+        meta=BackofficeService.create_meta(request_id=service.request_id, operator=_resolve_operator(user)),
+    )
+
+
+@router.post("/seo/entities/{entity_type}/{entity_id}/rollback", response_model=BackofficeSeoEntityDetailResponse)
+async def rollback_seo_entity(
+    entity_type: str,
+    entity_id: str,
+    payload: BackofficeSeoRollbackRequest,
+    request: Request,
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficeSeoEntityDetailResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    _, audit_ref = await service.rollback_seo_entity(entity_type=entity_type, entity_id=entity_id, payload=payload)
+    data = await service.get_seo_entity(entity_type=entity_type, entity_id=entity_id)
+    return BackofficeSeoEntityDetailResponse(
+        data=data,
+        meta=BackofficeService.create_meta(
+            request_id=service.request_id,
+            operator=_resolve_operator(user),
+            audit_ref=audit_ref,
+        ),
+    )
+
+
+@router.post("/seo/validate", response_model=BackofficeSeoValidateResponse)
+async def validate_seo(
+    payload: BackofficeSeoValidateRequest,
+    request: Request,
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficeSeoValidateResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    data = await service.validate_seo_payload(payload=payload)
+    return BackofficeSeoValidateResponse(
+        data=data,
+        meta=BackofficeService.create_meta(request_id=service.request_id, operator=_resolve_operator(user)),
+    )
+
+
+@router.post("/seo/bootstrap", response_model=BackofficePublishResultResponse)
+async def bootstrap_seo_entries(
+    payload: BackofficeSeoBootstrapRequest,
+    request: Request,
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficePublishResultResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    created_count, updated_count, skipped_count, audit_ref = await service.bootstrap_seo_entries(
+        overwrite=payload.overwrite
+    )
+    return BackofficePublishResultResponse(
+        data=BackofficePublishResultDTO(
+            id="seo_entries",
+            collection="seo_entries",
+            operation="bootstrap",
+            status=f"created:{created_count};updated:{updated_count};skipped:{skipped_count}",
+        ),
+        meta=BackofficeService.create_meta(
+            request_id=service.request_id,
+            operator=_resolve_operator(user),
+            audit_ref=audit_ref,
+        ),
+    )
+
+
+@router.get("/products", response_model=BackofficeProductListResponse)
+async def list_products(
+    request: Request,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    status: str | None = Query(None),
+    keyword: str | None = Query(None),
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficeProductListResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    data = await service.list_product_catalogs(page=page, page_size=page_size, status=status, keyword=keyword)
+    return BackofficeProductListResponse(
+        data=data,
+        meta=BackofficeService.create_meta(request_id=service.request_id, operator=_resolve_operator(user)),
+    )
+
+
+@router.post("/products/reorder", response_model=BackofficePublishResultResponse)
+async def reorder_products(
+    payload: BackofficeProductReorderRequest,
+    request: Request,
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficePublishResultResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    updated_count, audit_ref = await service.reorder_product_catalogs(items=payload.items)
+    return BackofficePublishResultResponse(
+        data=BackofficePublishResultDTO(
+            id="products",
+            collection="product_catalogs",
+            operation="reorder",
+            status=f"updated:{updated_count}",
+        ),
+        meta=BackofficeService.create_meta(
+            request_id=service.request_id,
+            operator=_resolve_operator(user),
+            audit_ref=audit_ref,
+        ),
+    )
+
+
+@router.get("/products/{tool_slug}", response_model=BackofficeProductDetailResponse)
+async def get_product(
+    tool_slug: str,
+    request: Request,
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficeProductDetailResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    data = await service.get_product_catalog(tool_slug=tool_slug)
+    return BackofficeProductDetailResponse(
+        data=data,
+        meta=BackofficeService.create_meta(request_id=service.request_id, operator=_resolve_operator(user)),
+    )
+
+
+@router.patch("/products/{tool_slug}", response_model=BackofficeProductDetailResponse)
+async def patch_product(
+    tool_slug: str,
+    payload: BackofficeProductPatchRequest,
+    request: Request,
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficeProductDetailResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    data, audit_ref = await service.patch_product_catalog(tool_slug=tool_slug, payload=payload)
+    return BackofficeProductDetailResponse(
+        data=data,
+        meta=BackofficeService.create_meta(
+            request_id=service.request_id,
+            operator=_resolve_operator(user),
+            audit_ref=audit_ref,
+        ),
+    )
+
+
+@router.post("/products/{tool_slug}/publish", response_model=BackofficePublishResultResponse)
+async def publish_product(
+    tool_slug: str,
+    request: Request,
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficePublishResultResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    data, audit_ref = await service.publish_product_catalog(tool_slug=tool_slug)
+    return BackofficePublishResultResponse(
+        data=BackofficePublishResultDTO(
+            id=data.id,
+            collection="product_catalogs",
+            operation="publish",
+            status=data.status,
+        ),
+        meta=BackofficeService.create_meta(
+            request_id=service.request_id,
+            operator=_resolve_operator(user),
+            audit_ref=audit_ref,
+        ),
+    )
+
+
+@router.get("/runtime-configs/tools", response_model=BackofficeRuntimeConfigListResponse)
+async def list_runtime_configs(
+    request: Request,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    status: str | None = Query(None),
+    keyword: str | None = Query(None),
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficeRuntimeConfigListResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    data = await service.list_runtime_configs(page=page, page_size=page_size, status=status, keyword=keyword)
+    return BackofficeRuntimeConfigListResponse(
+        data=data,
+        meta=BackofficeService.create_meta(request_id=service.request_id, operator=_resolve_operator(user)),
+    )
+
+
+@router.get("/runtime-configs/tools/{tool_slug}", response_model=BackofficeRuntimeConfigDetailResponse)
+async def get_runtime_config(
+    tool_slug: str,
+    request: Request,
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficeRuntimeConfigDetailResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    data = await service.get_runtime_config(tool_slug=tool_slug)
+    return BackofficeRuntimeConfigDetailResponse(
+        data=data,
+        meta=BackofficeService.create_meta(request_id=service.request_id, operator=_resolve_operator(user)),
+    )
+
+
+@router.put("/runtime-configs/tools/{tool_slug}", response_model=BackofficeRuntimeConfigDetailResponse)
+async def save_runtime_config(
+    tool_slug: str,
+    payload: BackofficeRuntimeConfigSaveRequest,
+    request: Request,
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficeRuntimeConfigDetailResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    data, audit_ref = await service.save_runtime_config(tool_slug=tool_slug, payload=payload)
+    return BackofficeRuntimeConfigDetailResponse(
+        data=data,
+        meta=BackofficeService.create_meta(
+            request_id=service.request_id,
+            operator=_resolve_operator(user),
+            audit_ref=audit_ref,
+        ),
+    )
+
+
+@router.post("/runtime-configs/tools/{tool_slug}/publish", response_model=BackofficePublishResultResponse)
+async def publish_runtime_config(
+    tool_slug: str,
+    request: Request,
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficePublishResultResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    data, audit_ref = await service.publish_runtime_config(tool_slug=tool_slug)
+    return BackofficePublishResultResponse(
+        data=BackofficePublishResultDTO(
+            id=data.id,
+            collection="tool_runtime_configs",
+            operation="publish",
+            status=data.status,
+        ),
+        meta=BackofficeService.create_meta(
+            request_id=service.request_id,
+            operator=_resolve_operator(user),
+            audit_ref=audit_ref,
+        ),
+    )
+
+
+@router.get("/runtime-configs/tools/{tool_slug}/versions", response_model=BackofficeRuntimeConfigVersionListResponse)
+async def list_runtime_config_versions(
+    tool_slug: str,
+    request: Request,
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficeRuntimeConfigVersionListResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    data = await service.list_runtime_config_versions(tool_slug=tool_slug)
+    return BackofficeRuntimeConfigVersionListResponse(
+        data=data,
+        meta=BackofficeService.create_meta(request_id=service.request_id, operator=_resolve_operator(user)),
+    )
+
+
+@router.post("/runtime-configs/tools/{tool_slug}/rollback", response_model=BackofficeRuntimeConfigDetailResponse)
+async def rollback_runtime_config(
+    tool_slug: str,
+    payload: BackofficeRuntimeConfigRollbackRequest,
+    request: Request,
+    user: AdminUser = Depends(get_current_admin_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> BackofficeRuntimeConfigDetailResponse:
+    service = BackofficeService(session, user=user, request_id=_resolve_request_id(request))
+    data, audit_ref = await service.rollback_runtime_config(tool_slug=tool_slug, version=payload.version)
+    return BackofficeRuntimeConfigDetailResponse(
+        data=data,
+        meta=BackofficeService.create_meta(
+            request_id=service.request_id,
+            operator=_resolve_operator(user),
+            audit_ref=audit_ref,
+        ),
     )
 
 

@@ -59,12 +59,6 @@ export interface SubscriptionSnapshot {
   cancel_at_period_end: boolean;
 }
 
-export interface CmsSsoBridgeResponse {
-  studio_url: string;
-  expires_at: number;
-  role: string;
-}
-
 export interface ToolSummary {
   slug: string;
   name: string;

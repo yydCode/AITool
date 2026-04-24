@@ -47,3 +47,124 @@ export function jsonField(name: string, label: string, required = false): Field 
     required,
   };
 }
+
+/**
+ * 结构化 SEO 字段组：
+ * - 统一字段命名，避免历史 `seo` 自由 JSON 造成结构漂移；
+ * - 保留 `keywords/path` 以兼容前端现有 SEO 读模型，后续可在稳定后收敛。
+ */
+export function seoMetaField(name = "seoMeta", label = "SEO 元数据", required = false): Field {
+  return {
+    name,
+    label,
+    type: "group",
+    required,
+    fields: [
+      {
+        name: "metaTitle",
+        label: "Meta Title",
+        type: "text",
+        localized: true,
+        required: true,
+      },
+      {
+        name: "metaDescription",
+        label: "Meta Description",
+        type: "textarea",
+        localized: true,
+        required: true,
+      },
+      {
+        name: "canonical",
+        label: "Canonical URL",
+        type: "text",
+        localized: true,
+      },
+      {
+        name: "keywords",
+        label: "Keywords",
+        type: "json",
+        localized: true,
+      },
+      {
+        name: "path",
+        label: "Path",
+        type: "text",
+        localized: true,
+      },
+      {
+        name: "robots",
+        label: "Robots",
+        type: "group",
+        fields: [
+          {
+            name: "index",
+            label: "允许索引",
+            type: "checkbox",
+            defaultValue: true,
+          },
+          {
+            name: "follow",
+            label: "允许跟踪链接",
+            type: "checkbox",
+            defaultValue: true,
+          },
+        ],
+      },
+      {
+        name: "og",
+        label: "Open Graph",
+        type: "group",
+        fields: [
+          {
+            name: "title",
+            label: "OG Title",
+            type: "text",
+            localized: true,
+          },
+          {
+            name: "description",
+            label: "OG Description",
+            type: "textarea",
+            localized: true,
+          },
+          {
+            name: "image",
+            label: "OG Image URL",
+            type: "text",
+            localized: true,
+          },
+        ],
+      },
+      {
+        name: "twitter",
+        label: "Twitter",
+        type: "group",
+        fields: [
+          {
+            name: "card",
+            label: "Card Type",
+            type: "select",
+            defaultValue: "summary_large_image",
+            options: [
+              {
+                label: "Summary",
+                value: "summary",
+              },
+              {
+                label: "Summary Large Image",
+                value: "summary_large_image",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        name: "jsonLd",
+        label: "JSON-LD",
+        type: "json",
+        localized: true,
+      },
+    ],
+  };
+}

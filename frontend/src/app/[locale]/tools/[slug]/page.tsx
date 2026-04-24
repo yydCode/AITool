@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
-import { ToolLandingPageView } from "@/components/marketing/tool-landing-page-view";
 import { getToolMarketingEntry } from "@/config/marketing";
 import { routing } from "@/i18n/routing";
-import { getCmsToolLandingContent, getCmsToolLandingSeo } from "@/lib/cms/payload-service";
-import { buildMetadata } from "@/lib/seo";
+import { buildWorkspaceToolHref } from "@/lib/workspace-routing";
 
 interface ToolDetailPageProps {
   params: Promise<{ locale: string; slug: string }>;
@@ -19,13 +17,17 @@ export async function generateMetadata({ params }: ToolDetailPageProps): Promise
     return {};
   }
 
-  const cmsSeo = await getCmsToolLandingSeo(locale, slug);
-  if (cmsSeo) {
-    return buildMetadata(locale, cmsSeo);
+  const toolEntry = getToolMarketingEntry(locale, slug);
+  if (!toolEntry) {
+    return {};
   }
 
-  const content = getToolMarketingEntry(locale, slug);
-  return content ? buildMetadata(locale, content.seo) : {};
+  return {
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
 }
 
 export default async function LocalizedToolDetailPage({ params }: ToolDetailPageProps) {
@@ -35,10 +37,10 @@ export default async function LocalizedToolDetailPage({ params }: ToolDetailPage
     notFound();
   }
 
-  if (!getToolMarketingEntry(locale, slug)) {
+  const toolEntry = getToolMarketingEntry(locale, slug);
+  if (!toolEntry) {
     notFound();
   }
 
-  const cmsContent = await getCmsToolLandingContent(locale, slug);
-  return <ToolLandingPageView locale={locale} slug={slug} contentOverride={cmsContent ?? undefined} />;
+  redirect(buildWorkspaceToolHref(locale, slug));
 }

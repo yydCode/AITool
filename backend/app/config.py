@@ -84,6 +84,7 @@ class Settings(BaseSettings):
     PAYLOAD_ADMIN_PASSWORD: str | None = None
     PAYLOAD_API_KEY: str | None = None
     PAYLOAD_API_KEY_HEADER_MODE: str = "auto"
+    PAYLOAD_HTTP_TIMEOUT_SECONDS: float = 240.0
     PAYLOAD_COLLECTION_HOME_PAGE: str = "home-pages"
     PAYLOAD_COLLECTION_PRICING_PAGE: str = "pricing-pages"
     PAYLOAD_COLLECTION_FAQ_PAGE: str = "faq-pages"

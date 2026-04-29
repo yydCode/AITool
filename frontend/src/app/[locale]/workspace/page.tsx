@@ -7,7 +7,7 @@ import { routing } from "@/i18n/routing";
 
 interface WorkspacePageProps {
   params: Promise<{ locale: string }>;
-  searchParams?: Promise<{ tool?: string | string[] }>;
+  searchParams?: Promise<{ tool?: string | string[]; capability?: string | string[] }>;
 }
 
 const workspaceSeoCopy = {
@@ -56,8 +56,16 @@ export default async function LocalizedWorkspacePage({ params, searchParams }: W
     notFound();
   }
 
+  const capabilityParam = resolvedSearchParams.capability;
   const toolParam = resolvedSearchParams.tool;
-  const initialToolSlug = Array.isArray(toolParam) ? toolParam[0] : toolParam;
+  const initialCapabilitySlug = Array.isArray(capabilityParam) ? capabilityParam[0] : capabilityParam;
+  const legacyToolSlug = Array.isArray(toolParam) ? toolParam[0] : toolParam;
 
-  return <WorkspacePageView initialToolSlug={initialToolSlug ?? null} />;
+  return (
+    <WorkspacePageView
+      locale={locale}
+      initialCapabilitySlug={initialCapabilitySlug ?? null}
+      legacyToolSlug={legacyToolSlug ?? null}
+    />
+  );
 }

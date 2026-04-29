@@ -486,6 +486,7 @@ export function UnifiedWorkspacePageView({
             <div className="flex flex-1 items-center justify-center px-6 text-center text-sm text-zinc-400">{copy.emptyLabel}</div>
           ) : selectedTool ? (
             <ToolExecutionPanel
+              density="regular"
               locale={locale}
               tool={selectedTool}
               displayTitle={currentToolTitle}

@@ -1,0 +1,215 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - paragraph [ref=e6]: AITOOL Studio
+        - navigation "主导航" [ref=e7]:
+          - link "首页" [ref=e8] [cursor=pointer]:
+            - /url: /zh-cn
+          - link "功能" [ref=e9] [cursor=pointer]:
+            - /url: /zh-cn#value
+          - link "工具" [ref=e10] [cursor=pointer]:
+            - /url: /zh-cn#image-tools
+          - link "价格" [ref=e11] [cursor=pointer]:
+            - /url: /zh-cn/pricing
+          - generic [ref=e12]:
+            - button "资源" [ref=e13] [cursor=pointer]:
+              - text: 资源
+              - img [ref=e14]
+            - menu "资源":
+              - menuitem "FAQ"
+              - menuitem "Blogs"
+        - generic [ref=e16]:
+          - generic "语言切换" [ref=e17]:
+            - button "语言切换" [ref=e18] [cursor=pointer]:
+              - generic [ref=e19]: 中文
+              - img [ref=e20]
+          - link "登录" [ref=e22] [cursor=pointer]:
+            - /url: /zh-cn/login
+          - link "开始使用" [ref=e23] [cursor=pointer]:
+            - /url: /zh-cn/workspace
+    - main [ref=e24]:
+      - generic [ref=e26]:
+        - generic [ref=e27]:
+          - paragraph [ref=e28]: 资源 / Blogs
+          - heading "产品更新与功能动态" [level=1] [ref=e29]
+          - paragraph [ref=e30]: 这里汇总图片工作流的重要更新，包括功能上线、质量优化和版本说明。
+          - generic [ref=e31]:
+            - generic [ref=e32]: 全部
+            - generic [ref=e33]: 产品更新
+            - generic [ref=e34]: 体验优化
+            - generic [ref=e35]: 质量改进
+        - generic [ref=e36]:
+          - article [ref=e37]:
+            - generic [ref=e38]:
+              - generic [ref=e39]:
+                - generic [ref=e40]:
+                  - generic [ref=e41]: 产品更新
+                  - generic [ref=e42]: 2026-03-30
+                - link "导航结构更新：功能 / 工具 / 资源" [ref=e43] [cursor=pointer]:
+                  - /url: /zh-cn/blogs/navigation-refresh-2026-03-30
+                - paragraph [ref=e44]: 顶部导航按新结构重排，并新增资源下拉菜单（FAQ 与 Blogs）。
+                - link "阅读全文" [ref=e45] [cursor=pointer]:
+                  - /url: /zh-cn/blogs/navigation-refresh-2026-03-30
+                  - text: 阅读全文
+                  - generic [ref=e46]: →
+              - generic [ref=e48]:
+                - generic [ref=e49]:
+                  - generic [ref=e50]: AITOOL Studio
+                  - generic [ref=e51]:
+                    - generic [ref=e52]: 首页
+                    - generic [ref=e53]: 功能
+                    - generic [ref=e54]: 工具
+                    - generic [ref=e55]: 资源
+                - generic [ref=e57]:
+                  - generic [ref=e58]:
+                    - generic [ref=e59]: ◫
+                    - generic [ref=e60]: 功能
+                  - generic [ref=e61]:
+                    - generic [ref=e62]: ↗
+                    - generic [ref=e63]: 工具
+                  - generic [ref=e64]:
+                    - generic [ref=e65]: ▣
+                    - generic [ref=e66]: 资源
+          - article [ref=e67]:
+            - generic [ref=e68]:
+              - generic [ref=e69]: 体验优化
+              - generic [ref=e70]: 2026-03-28
+            - link "主题系统升级：浅色 / 深色双主题" [ref=e71] [cursor=pointer]:
+              - /url: /zh-cn/blogs/theme-system-upgrade-2026-03-28
+            - paragraph [ref=e72]: 完成双主题令牌化改造，并提升工作台与营销页在浅色模式下的一致可读性。
+            - link "阅读全文" [ref=e73] [cursor=pointer]:
+              - /url: /zh-cn/blogs/theme-system-upgrade-2026-03-28
+              - text: 阅读全文
+              - generic [ref=e74]: →
+        - generic [ref=e75]:
+          - generic [ref=e76]:
+            - article [ref=e77]:
+              - generic [ref=e78]:
+                - generic [ref=e79]: 质量改进
+                - generic [ref=e80]: 2026-03-25
+              - link "Magic Eraser 局部移除精度增强" [ref=e81] [cursor=pointer]:
+                - /url: /zh-cn/blogs/magic-eraser-precision-2026-03-25
+              - paragraph [ref=e82]: 强化严格局部移除策略，并补齐涂抹/框选选区能力，让结果更可控。
+              - link "阅读全文" [ref=e83] [cursor=pointer]:
+                - /url: /zh-cn/blogs/magic-eraser-precision-2026-03-25
+                - text: 阅读全文
+                - generic [ref=e84]: →
+            - article [ref=e85]:
+              - generic [ref=e86]:
+                - generic [ref=e87]: 产品更新
+                - generic [ref=e88]: 2026-03-22
+              - link "批量处理稳定性提升" [ref=e89] [cursor=pointer]:
+                - /url: /zh-cn/blogs/batch-stability-2026-03-22
+              - paragraph [ref=e90]: 优化大批量任务的资源调度与异常恢复策略，整体失败率下降 23%。
+              - link "阅读全文" [ref=e91] [cursor=pointer]:
+                - /url: /zh-cn/blogs/batch-stability-2026-03-22
+                - text: 阅读全文
+                - generic [ref=e92]: →
+            - article [ref=e93]:
+              - generic [ref=e94]:
+                - generic [ref=e95]: 体验优化
+                - generic [ref=e96]: 2026-03-18
+              - link "导出流程体验优化" [ref=e97] [cursor=pointer]:
+                - /url: /zh-cn/blogs/export-flow-ux-2026-03-18
+              - paragraph [ref=e98]: 简化导出步骤，新增历史记录与常用配置，提升交付效率。
+              - link "阅读全文" [ref=e99] [cursor=pointer]:
+                - /url: /zh-cn/blogs/export-flow-ux-2026-03-18
+                - text: 阅读全文
+                - generic [ref=e100]: →
+            - article [ref=e101]:
+              - generic [ref=e102]:
+                - generic [ref=e103]: 质量改进
+                - generic [ref=e104]: 2026-03-15
+              - link "图像渲染质量改进" [ref=e105] [cursor=pointer]:
+                - /url: /zh-cn/blogs/render-quality-2026-03-15
+              - paragraph [ref=e106]: 降低高频纹理区域的噪点，提升边缘细节与色彩一致性。
+              - link "阅读全文" [ref=e107] [cursor=pointer]:
+                - /url: /zh-cn/blogs/render-quality-2026-03-15
+                - text: 阅读全文
+                - generic [ref=e108]: →
+            - article [ref=e109]:
+              - generic [ref=e110]:
+                - generic [ref=e111]: 产品更新
+                - generic [ref=e112]: 2026-03-12
+              - link "模板库内容上新" [ref=e113] [cursor=pointer]:
+                - /url: /zh-cn/blogs/template-library-2026-03-12
+              - paragraph [ref=e114]: 新增多套电商与品牌类模板，覆盖更多使用场景，支持一键应用。
+              - link "阅读全文" [ref=e115] [cursor=pointer]:
+                - /url: /zh-cn/blogs/template-library-2026-03-12
+                - text: 阅读全文
+                - generic [ref=e116]: →
+          - complementary [ref=e117]:
+            - generic [ref=e118]:
+              - generic [ref=e119]: ✉
+              - heading "订阅更新" [level=2] [ref=e120]
+              - paragraph [ref=e121]: 获取最新功能动态与实用技巧，不再错过重要更新。
+              - button "订阅更新" [ref=e122] [cursor=pointer]:
+                - text: 订阅更新
+                - generic [ref=e123]: →
+            - generic [ref=e124]:
+              - generic [ref=e125]: "?"
+              - heading "查看 FAQ" [level=2] [ref=e126]
+              - paragraph [ref=e127]: 查找常见问题与使用指南，快速解决你关心的疑问。
+              - link "查看 FAQ" [ref=e128] [cursor=pointer]:
+                - /url: /zh-cn/faq
+                - text: 查看 FAQ
+                - generic [ref=e129]: →
+    - contentinfo [ref=e130]:
+      - generic [ref=e131]:
+        - generic [ref=e132]:
+          - generic [ref=e133]:
+            - generic [ref=e134]:
+              - generic [ref=e135]: A
+              - paragraph [ref=e136]: AITOOL Studio
+            - paragraph [ref=e137]: 一个聚焦图片处理的 AI 工作空间，覆盖抠图、放大、局部清理、换背景和去水印。
+          - generic [ref=e138]:
+            - paragraph [ref=e139]: 产品
+            - generic [ref=e140]:
+              - link "首页" [ref=e141] [cursor=pointer]:
+                - /url: /zh-cn
+              - link "功能" [ref=e142] [cursor=pointer]:
+                - /url: /zh-cn/tools
+              - link "价格" [ref=e143] [cursor=pointer]:
+                - /url: /zh-cn/pricing
+              - link "工作台" [ref=e144] [cursor=pointer]:
+                - /url: /zh-cn/workspace
+          - generic [ref=e145]:
+            - paragraph [ref=e146]: 资源
+            - generic [ref=e147]:
+              - link "快速开始" [ref=e148] [cursor=pointer]:
+                - /url: /zh-cn/workspace
+              - link "背景移除" [ref=e149] [cursor=pointer]:
+                - /url: /zh-cn/tools/background-remover
+              - link "魔法橡皮擦" [ref=e150] [cursor=pointer]:
+                - /url: /zh-cn/tools/magic-eraser
+              - link "图像放大" [ref=e151] [cursor=pointer]:
+                - /url: /zh-cn/tools/image-upscaler
+          - generic [ref=e152]:
+            - paragraph [ref=e153]: 公司
+            - generic [ref=e154]:
+              - link "登录" [ref=e155] [cursor=pointer]:
+                - /url: /zh-cn/login
+              - link "注册" [ref=e156] [cursor=pointer]:
+                - /url: /zh-cn/register
+              - link "图片工具" [ref=e157] [cursor=pointer]:
+                - /url: /zh-cn/tools
+              - link "一键去水印" [ref=e158] [cursor=pointer]:
+                - /url: /zh-cn/tools/watermark-remover
+          - generic [ref=e159]:
+            - paragraph [ref=e160]: 法律
+            - generic [ref=e161]:
+              - generic [ref=e162]: 隐私
+              - generic [ref=e163]: 条款
+              - generic [ref=e164]: 安全
+              - generic [ref=e165]: Cookie
+              - generic [ref=e166]: 许可证
+        - generic [ref=e168]:
+          - paragraph [ref=e169]: © 2026 AITOOL Studio. 保留所有权利。
+          - generic [ref=e170]:
+            - generic [ref=e171]: Twitter
+            - generic [ref=e172]: GitHub
+            - generic [ref=e173]: Discord
+  - button "Open Next.js Dev Tools" [ref=e179] [cursor=pointer]:
+    - img [ref=e180]
+  - alert [ref=e183]

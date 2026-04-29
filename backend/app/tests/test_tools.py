@@ -1311,3 +1311,9 @@ def test_usage_list_after_image_execution(client: TestClient, monkeypatch: Monke
     assert payload["items"][0]["provider"] == "fal"
     assert payload["items"][0]["image_count"] == 1
     assert payload["items"][0]["resolution"] == "2048x2048"
+
+    history = client.get("/api/v1/users/me/history", headers={"Authorization": f"Bearer {token}"})
+    assert history.status_code == 200
+    history_payload = history.json()
+    assert history_payload["total"] == 1
+    assert history_payload["items"][0]["tool_slug"] == "image-upscaler"

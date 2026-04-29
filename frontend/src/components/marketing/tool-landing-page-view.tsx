@@ -6,6 +6,7 @@ import { ArrowRight, CheckCircle2, Eraser, ImageUp, Layers3, ScissorsSquare, Spa
 import { WorkbenchShell } from "@/components/layout/workbench-shell";
 import { getToolLandingExperience } from "@/config/tool-landing-experience";
 import { getLocaleMessages, getToolMarketingEntry } from "@/config/marketing";
+import { getToolCatalogEntry } from "@/features/tools/tool-catalog";
 import { getToolStageCopy, getToolStageMedia } from "@/config/tool-media";
 import { getV0ToolCopy, type V0ToolCardCopy } from "@/config/v0-content";
 import { localizePath } from "@/lib/i18n";
@@ -223,6 +224,7 @@ export function ToolLandingPageView({
   const executeHint = contentOverride?.executeHint ?? localeCopy.executeHint;
   const stageMedia = getToolStageMedia(slug);
   const stageCopy = getToolStageCopy(locale, slug);
+  const catalogEntry = getToolCatalogEntry(locale, slug);
   const Icon = iconMap[slug as keyof typeof iconMap] ?? Sparkles;
   const relatedTools = marketingEntry.relatedTools.slugs
     .map((relatedSlug) => getV0ToolCopy(locale, relatedSlug))
@@ -411,6 +413,16 @@ export function ToolLandingPageView({
               <MetricCard label={metric.label} value={metric.value} helper={metric.helper} locale={locale} />
             </Reveal>
           ))}
+          {catalogEntry ? (
+            <Reveal key={`${slug}-credits`}>
+              <MetricCard
+                label={locale === "zh-CN" ? "价格提示" : "Credits"}
+                value={catalogEntry.creditSummary}
+                helper={catalogEntry.bestFor}
+                locale={locale}
+              />
+            </Reveal>
+          ) : null}
         </div>
       </section>
 

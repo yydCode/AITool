@@ -1,4 +1,5 @@
 import { getToolMarketingEntry, getLocaleMessages } from "@/config/marketing";
+import { getToolCatalogEntry } from "@/features/tools/tool-catalog";
 import type { ToolDetail, ToolSummary } from "@/types/contracts";
 import type { Locale, LocalizedToolCard } from "@/types/marketing";
 
@@ -19,6 +20,7 @@ function fallbackDescription(tool: ToolSummary): string {
 
 export function getLocalizedToolCard(locale: Locale, tool: ToolSummary): LocalizedToolCard {
   const entry = getToolMarketingEntry(locale, tool.slug);
+  const catalogEntry = getToolCatalogEntry(locale, tool.slug);
 
   if (!entry) {
     return {
@@ -31,6 +33,8 @@ export function getLocalizedToolCard(locale: Locale, tool: ToolSummary): Localiz
       ctaLabel: fallbackToolCtaLabel[locale],
       isActive: tool.is_active,
       category: tool.category,
+      creditSummary: catalogEntry?.creditSummary,
+      bestFor: catalogEntry?.bestFor,
     };
   }
 
@@ -44,6 +48,8 @@ export function getLocalizedToolCard(locale: Locale, tool: ToolSummary): Localiz
     ctaLabel: entry.card.ctaLabel,
     isActive: tool.is_active,
     category: entry.card.tags[0] ?? tool.category,
+    creditSummary: catalogEntry?.creditSummary,
+    bestFor: catalogEntry?.bestFor,
   };
 }
 

@@ -36,7 +36,8 @@ class AuthResponse(BaseModel):
 
 class UsageRecordResponse(BaseModel):
     id: str
-    tool_slug: str
+    tool_slug: str | None = None
+    capability_slug: str | None = None
     provider: str
     model: str
     input_tokens: int

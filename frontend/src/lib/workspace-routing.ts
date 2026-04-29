@@ -14,3 +14,9 @@ export function buildWorkspaceToolHref(locale: Locale, toolSlug: string): string
   const search = new URLSearchParams({ tool: toolSlug });
   return `${basePath}?${search.toString()}`;
 }
+
+export function buildWorkspaceCapabilityHref(locale: Locale, capabilitySlug: string): string {
+  const basePath = localizePath(locale, "/workspace");
+  const search = new URLSearchParams({ capability: capabilitySlug });
+  return `${basePath}?${search.toString()}`;
+}

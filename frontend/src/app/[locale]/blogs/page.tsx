@@ -10,6 +10,7 @@ import type { Locale, SeoEntry } from "@/types/marketing";
 
 interface LocalizedBlogsPageProps {
   params: Promise<{ locale: string }>;
+  searchParams?: Promise<{ page?: string | string[] }>;
 }
 
 const blogsSeoByLocale: Record<Locale, SeoEntry> = {
@@ -54,18 +55,22 @@ export async function generateMetadata({ params }: LocalizedBlogsPageProps): Pro
   return buildMetadata(locale, cmsPage?.seo ?? blogsSeoByLocale[locale]);
 }
 
-export default async function LocalizedBlogsPage({ params }: LocalizedBlogsPageProps) {
+export default async function LocalizedBlogsPage({ params, searchParams }: LocalizedBlogsPageProps) {
   const { locale } = await params;
+  const resolvedSearchParams = searchParams ? await searchParams : {};
 
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
 
   const cmsPage = await getCmsBlogsPage(locale);
+  const pageParam = Array.isArray(resolvedSearchParams.page) ? resolvedSearchParams.page[0] : resolvedSearchParams.page;
+  const currentPage = Number.isFinite(Number(pageParam)) && Number(pageParam) > 0 ? Number(pageParam) : 1;
 
   return (
     <BlogsPageView
       locale={locale}
+      currentPage={currentPage}
       contentOverride={
         cmsPage
           ? {

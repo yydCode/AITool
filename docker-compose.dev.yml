@@ -36,6 +36,23 @@ services:
     environment:
       - LOG_FORMAT=colored
 
+  backend-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+      args:
+        PYTHON_BASE_IMAGE: ${PYTHON_BASE_IMAGE:-docker.m.daocloud.io/library/python:3.12-slim}
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/alembic:/app/alembic
+      - ./backend/alembic.ini:/app/alembic.ini
+      - ./backend/scripts:/app/scripts
+    environment:
+      - LOG_FORMAT=colored
+      - JOB_QUEUE_DRIVER=${JOB_QUEUE_DRIVER:-redis}
+    command: ["./scripts/start-with-migrate.sh", "python", "scripts/run-job-worker.py"]
+
   payload-cms:
+    profiles: ["payload-legacy"]
     volumes:
       - ./payload-cms/src:/app/src

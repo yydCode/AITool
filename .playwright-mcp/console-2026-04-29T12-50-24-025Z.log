@@ -1,0 +1,44 @@
+[     693ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[    1431ms] [LOG] [Fast Refresh] done in 842ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[    2770ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[    2861ms] [LOG] [HMR] connected @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[    3437ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[    3623ms] [LOG] [Fast Refresh] done in 325ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  142592ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  143246ms] [ERROR] ./src/components/marketing/blogs-page-view.tsx:399:62
+Parsing ecmascript source code failed
+  397 |                 >
+  398 |                   {copy.faqCta}
+> 399 |                   <span className="ml-2" aria-hidden="true">-></span>
+      |                                                              ^
+  400 |                 </Link>
+  401 |               </div>
+  402 |             </aside>
+
+Unexpected token. Did you mean `{'>'}` or `&gt;`?
+
+Import trace:
+  Server Component:
+    ./src/components/marketing/blogs-page-view.tsx
+    ./src/app/[locale]/blogs/page.tsx @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:3127
+[  176682ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  176738ms] [ERROR] ./src/components/marketing/blogs-page-view.tsx:400:62
+Parsing ecmascript source code failed
+  398 |                 >
+  399 |                   {copy.faqCta}
+> 400 |                   <span className="ml-2" aria-hidden="true">-></span>
+      |                                                              ^
+  401 |                 </Link>
+  402 |               </div>
+  403 |             </aside>
+
+Unexpected token. Did you mean `{'>'}` or `&gt;`?
+
+Import trace:
+  Server Component:
+    ./src/components/marketing/blogs-page-view.tsx
+    ./src/app/[locale]/blogs/page.tsx @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:3127
+[  273372ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  273549ms] [LOG] [Fast Refresh] done in 134ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  274128ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  274516ms] [LOG] [Fast Refresh] done in 490ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297

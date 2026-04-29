@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-ProviderName = Literal["bytedance", "fal", "openrouter"]
+ProviderName = Literal["apimart", "bytedance", "fal", "openrouter"]
 RoutingMode = Literal["primary", "fallback", "benchmark"]
 AssetRole = Literal["input", "mask", "output"]
 

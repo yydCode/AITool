@@ -14,7 +14,7 @@ interface LocaleSwitcherProps {
   locale: Locale;
   label: string;
   compact?: boolean;
-  tone?: "dark" | "light" | "inverse";
+  tone?: "dark" | "light" | "inverse" | "studio";
   onNavigate?: () => void;
 }
 
@@ -26,24 +26,34 @@ export function LocaleSwitcher({ locale, label, compact = false, tone = "dark", 
   const shellClass =
     tone === "inverse"
       ? "border-white/10 bg-white/[0.04] text-zinc-300"
+      : tone === "studio"
+        ? "border-[rgba(96,118,154,0.12)] bg-[rgba(255,255,255,0.56)] text-[color:var(--v0-text-2)] shadow-[0_16px_32px_-28px_rgba(48,72,112,0.14)]"
       : tone === "dark"
       ? "border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] text-[color:var(--v0-text-2)]"
       : "border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] text-[color:var(--v0-text-2)]";
   const triggerClass =
     tone === "inverse"
       ? "inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-zinc-950 transition hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-1 focus-visible:ring-offset-[#101217]"
+      : tone === "studio"
+        ? "inline-flex h-9 items-center gap-1.5 rounded-full bg-white/80 px-3.5 text-[color:var(--v0-text)] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)] focus-visible:ring-offset-1 focus-visible:ring-offset-white"
       : "inline-flex h-8 items-center gap-1.5 rounded-full bg-[color:var(--v0-accent)] px-3 text-[color:var(--v0-accent-dark)] transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)] focus-visible:ring-offset-1 focus-visible:ring-offset-[color:var(--v0-panel)]";
   const menuClass =
     tone === "inverse"
       ? "absolute right-0 top-[calc(100%+6px)] z-50 min-w-[148px] rounded-2xl border border-white/10 bg-[#111317] p-1.5 shadow-[0_18px_42px_-24px_rgba(0,0,0,0.62)]"
+      : tone === "studio"
+        ? "absolute right-0 top-[calc(100%+8px)] z-50 min-w-[152px] rounded-2xl border border-[rgba(96,118,154,0.12)] bg-[rgba(250,252,255,0.98)] p-1.5 shadow-[0_24px_44px_-30px_rgba(48,72,112,0.18)] backdrop-blur-xl"
       : "absolute right-0 top-[calc(100%+6px)] z-50 min-w-[148px] rounded-2xl border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-strong)] p-1.5 shadow-[var(--v0-shadow)] backdrop-blur-xl";
   const activeItemClass =
     tone === "inverse"
       ? "bg-white/8 text-white"
+      : tone === "studio"
+        ? "bg-white text-[color:var(--v0-text)] shadow-[0_8px_16px_-14px_rgba(48,72,112,0.14)]"
       : "bg-[color:var(--v0-panel-muted)] text-[color:var(--v0-text)]";
   const linkItemClass =
     tone === "inverse"
       ? "text-zinc-300 hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
+      : tone === "studio"
+        ? "text-[color:var(--v0-text-2)] hover:bg-[rgba(255,255,255,0.72)] hover:text-[color:var(--v0-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]"
       : "text-[color:var(--v0-text-2)] hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]";
   const currentLocaleLabel = getLocaleDefinition(locale)?.label ?? locale;
 

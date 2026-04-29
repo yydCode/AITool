@@ -24,6 +24,7 @@ const localeFallbackCopy: Record<
     faqLabel: string;
     blogsLabel: string;
     registerLabel: string;
+    accountLabel: string;
   }
 > = {
   en: {
@@ -33,6 +34,7 @@ const localeFallbackCopy: Record<
     faqLabel: "FAQ",
     blogsLabel: "Blogs",
     registerLabel: "Register",
+    accountLabel: "Account",
   },
   "zh-CN": {
     imageToolEyebrow: "图片工具",
@@ -41,6 +43,7 @@ const localeFallbackCopy: Record<
     faqLabel: "FAQ",
     blogsLabel: "Blogs",
     registerLabel: "注册",
+    accountLabel: "账户中心",
   },
   fr: {
     imageToolEyebrow: "Outil image",
@@ -49,6 +52,7 @@ const localeFallbackCopy: Record<
     faqLabel: "FAQ",
     blogsLabel: "Blogs",
     registerLabel: "Créer un compte",
+    accountLabel: "Compte",
   },
   es: {
     imageToolEyebrow: "Herramienta de imagen",
@@ -57,6 +61,7 @@ const localeFallbackCopy: Record<
     faqLabel: "FAQ",
     blogsLabel: "Blogs",
     registerLabel: "Registrarse",
+    accountLabel: "Cuenta",
   },
 };
 
@@ -111,7 +116,10 @@ function MobileActions({ locale, onNavigate }: { locale: Locale; onNavigate: () 
   if (resolvedUser) {
     return (
       <div className="grid gap-2 pt-2">
-        <Link href={localizePath(locale, "/tools")} onClick={onNavigate} className="v0-btn v0-btn-secondary justify-center">
+        <Link href={localizePath(locale, "/account")} onClick={onNavigate} className="v0-btn v0-btn-ghost justify-center">
+          {localeFallbackCopy[locale].accountLabel}
+        </Link>
+        <Link href={localizePath(locale, "/workspace")} onClick={onNavigate} className="v0-btn v0-btn-secondary justify-center">
           {copy.workspaceLabel}
         </Link>
         <button

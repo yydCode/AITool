@@ -17,8 +17,18 @@ from app.schemas.billing import (
     PortalSessionResponse,
     SubscriptionSnapshotResponse,
 )
+from app.schemas.capability import CapabilityDetail, CapabilitySummary
 from app.schemas.cms import CmsSsoBridgeResponse
 from app.schemas.compliance import ComplianceTicketResponse
+from app.schemas.job import (
+    JobCreateRequest,
+    JobCreateResponse,
+    JobDetailResponse,
+    SSEJobDoneEvent,
+    SSEJobErrorEvent,
+    SSEJobProgressEvent,
+    SSEJobStartEvent,
+)
 from app.schemas.metrics import (
     MetricsCostDTO,
     MetricsDashboardDTO,
@@ -49,12 +59,17 @@ __all__ = [
     "AdminSessionStateResponse",
     "AuthResponse",
     "BillingWebhookResponse",
+    "CapabilityDetail",
+    "CapabilitySummary",
     "CheckoutSessionRequest",
     "CheckoutSessionResponse",
     "CmsSsoBridgeResponse",
     "ComplianceTicketResponse",
     "FunnelEventDictionaryResponse",
     "FunnelMetricsResponse",
+    "JobCreateRequest",
+    "JobCreateResponse",
+    "JobDetailResponse",
     "LoginRequest",
     "LogoutRequest",
     "MetricsCostDTO",
@@ -66,6 +81,10 @@ __all__ = [
     "PortalSessionResponse",
     "RefreshTokenRequest",
     "RegisterRequest",
+    "SSEJobDoneEvent",
+    "SSEJobErrorEvent",
+    "SSEJobProgressEvent",
+    "SSEJobStartEvent",
     "SubscriptionSnapshotResponse",
     "ToolDetail",
     "ToolExecuteRequest",

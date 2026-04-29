@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { env } from "@/config/env";
 import { clearStoredAuth, getStoredToken } from "@/lib/auth-storage";
+import { buildJobEventsUrl, createJob } from "@/services/jobs";
 import {
   SSEDoneEvent,
   SSEErrorEvent,
+  SSEProgressEvent,
   SSEStartEvent,
   ToolAsset,
   ToolExecuteRequest,
@@ -51,7 +52,7 @@ function createDefaultToolExecutionState(initialState?: ToolExecutionSnapshot | 
 }
 
 export function useToolExecution(
-  toolSlug: string,
+  capabilitySlug: string,
   messages: ToolExecutionMessages,
   locale: Locale,
   options: UseToolExecutionOptions = {},
@@ -105,17 +106,17 @@ export function useToolExecution(
       let response: Response;
 
       try {
-        response = await fetch(`${env.apiBaseUrl}/api/v1/tools/${toolSlug}/execute`, {
-          method: "POST",
+        const job = await createJob(capabilitySlug, input, token, locale, model);
+        response = await fetch(buildJobEventsUrl(job.id), {
+          method: "GET",
           headers: {
-            "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
             "X-Locale": locale,
             "Accept-Language": locale,
           },
-          body: JSON.stringify({ input, model }),
           signal: controller.signal,
         });
+        setState((prev) => ({ ...prev, requestId: job.request_id }));
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") {
           return;
@@ -185,6 +186,11 @@ export function useToolExecution(
         if (currentEvent === "start") {
           const start = parsed as SSEStartEvent;
           setState((prev) => ({ ...prev, requestId: start.request_id }));
+        }
+
+        if (currentEvent === "progress") {
+          const progress = parsed as SSEProgressEvent;
+          setState((prev) => ({ ...prev, requestId: progress.request_id }));
         }
 
         if (currentEvent === "delta") {
@@ -266,7 +272,7 @@ export function useToolExecution(
         };
       });
     },
-    [locale, messages, toolSlug],
+    [capabilitySlug, locale, messages],
   );
 
   return { ...state, execute };

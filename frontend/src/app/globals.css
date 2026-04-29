@@ -168,33 +168,83 @@ main {
   z-index: 1;
 }
 
-/**
- * 独立工作台深色主题命名空间。
- *
- * 设计意图：
- * - `/workspace` 固定为专业控制台风格，不跟随全站浅/深主题切换；
- * - 仅在 `.workspace-app` 作用域下覆写 `--v0-*` 变量，避免污染营销页；
- * - 背景层次强调“应用界面”而非“内容落地页”，让执行体验更专业稳定。
- */
 .workspace-app {
-  --v0-bg: #0d0d0d;
-  --v0-bg-soft: #151515;
-  --v0-bg-elevated: #1a1a1a;
-  --v0-panel: #171717;
-  --v0-panel-strong: #1a1a1a;
-  --v0-panel-muted: rgba(255, 255, 255, 0.04);
-  --v0-border: rgba(255, 255, 255, 0.1);
-  --v0-border-strong: rgba(255, 255, 255, 0.14);
-  --v0-text: #ffffff;
-  --v0-text-2: rgba(255, 255, 255, 0.78);
-  --v0-text-3: rgba(255, 255, 255, 0.44);
-  --v0-accent: #2563eb;
-  --v0-accent-dark: #ffffff;
-  --v0-shadow: 0 18px 48px -32px rgba(0, 0, 0, 0.72);
+  --v0-bg: #f7f7f8;
+  --v0-bg-soft: #fafafa;
+  --v0-bg-elevated: #ffffff;
+  --v0-panel: #ffffff;
+  --v0-panel-strong: #ffffff;
+  --v0-panel-muted: rgba(17, 24, 39, 0.035);
+  --v0-border: rgba(15, 23, 42, 0.1);
+  --v0-border-strong: rgba(15, 23, 42, 0.16);
+  --v0-text: #1f2937;
+  --v0-text-2: #344255;
+  --v0-text-3: #697589;
+  --v0-accent: #4a90e2;
+  --v0-accent-dark: #2563eb;
+  --v0-shadow: 0 18px 48px -34px rgba(15, 23, 42, 0.24);
   min-height: 100vh;
   position: relative;
   isolation: isolate;
-  background: #0d0d0d;
+  background: #f7f7f8;
+}
+
+html[data-theme="dark"] .workspace-app {
+  --v0-bg: #0f1117;
+  --v0-bg-soft: #151821;
+  --v0-bg-elevated: #1a1f2a;
+  --v0-panel: #171b24;
+  --v0-panel-strong: #1c2230;
+  --v0-panel-muted: rgba(255, 255, 255, 0.055);
+  --v0-border: rgba(255, 255, 255, 0.1);
+  --v0-border-strong: rgba(255, 255, 255, 0.16);
+  --v0-text: #f8fafc;
+  --v0-text-2: #cbd5e1;
+  --v0-text-3: #7f8da3;
+  --v0-accent: #5b8def;
+  --v0-accent-dark: #ffffff;
+  --v0-shadow: 0 18px 48px -30px rgba(0, 0, 0, 0.72);
+  background: #0f1117;
+}
+
+.workspace-app .workspace-surface {
+  background: var(--v0-panel);
+  border-color: var(--v0-border);
+  color: var(--v0-text);
+}
+
+.workspace-app .workspace-muted-surface {
+  background: var(--v0-panel-muted);
+  border-color: var(--v0-border);
+}
+
+.workspace-app .workspace-subtle-text {
+  color: var(--v0-text-2);
+}
+
+.workspace-app .workspace-faint-text {
+  color: var(--v0-text-3);
+}
+
+.workspace-app .workspace-primary-button {
+  background: var(--v0-accent);
+  color: var(--v0-accent-dark);
+}
+
+.workspace-app .workspace-primary-button:hover {
+  filter: brightness(0.96);
+}
+
+.workspace-app .workspace-actions-dark {
+  display: none;
+}
+
+html[data-theme="dark"] .workspace-app .workspace-actions-light {
+  display: none;
+}
+
+html[data-theme="dark"] .workspace-app .workspace-actions-dark {
+  display: flex;
 }
 
 /**
@@ -205,20 +255,36 @@ main {
  * - 这里在工作台根节点显式覆写字体，保证前端呈现与 Figma 一致。
  */
 .workspace-app .figma-workspace-root {
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    "Helvetica Neue",
-    Arial,
-    "Noto Sans",
-    "PingFang SC",
-    "Hiragino Sans GB",
-    "Microsoft YaHei",
-    sans-serif;
+  /**
+   * Figma 工作台必须固定为私有浅色控制台语义。
+   *
+   * 根因说明：
+   * - 全站可以切 dark theme，但当前工作台参考稿是固定浅色；
+   * - 如果继续消费全局主题下的 --v0-text，浅底页面会被污染成白字；
+   * - 因此这里把工作台令牌锁在组件根节点内，隔离全站主题状态。
+   */
+  color-scheme: light;
+  --v0-bg: #f5f3ef;
+  --v0-bg-soft: #f8f6f2;
+  --v0-bg-elevated: #ffffff;
+  --v0-panel: rgba(255, 255, 255, 0.78);
+  --v0-panel-strong: rgba(255, 255, 255, 0.96);
+  --v0-panel-muted: rgba(31, 41, 55, 0.035);
+  --v0-border: rgba(15, 23, 42, 0.1);
+  --v0-border-strong: rgba(15, 23, 42, 0.16);
+  --v0-text: #2b3440;
+  --v0-text-2: #5f6b7b;
+  --v0-text-3: #8e99a8;
+  --v0-accent: #2f3742;
+  --v0-accent-dark: #ffffff;
+  --v0-shadow: 0 24px 60px -42px rgba(15, 23, 42, 0.22);
+  font-family: var(--font-body), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--v0-bg);
+  color: var(--v0-text);
+}
+
+.workspace-app .figma-workspace-root [data-workspace-display="true"] {
+  font-family: var(--font-display), var(--font-body), "PingFang SC", sans-serif;
 }
 
 .workspace-app::before {
@@ -249,15 +315,15 @@ main {
 .workspace-app .cc-btn-primary,
 .workspace-app .cc-btn-light {
   border-color: transparent;
-  background: #2563eb;
-  color: #ffffff;
+  background: var(--v0-accent);
+  color: var(--v0-accent-dark);
   box-shadow: none;
 }
 
 .workspace-app .v0-btn-primary:hover,
 .workspace-app .cc-btn-primary:hover,
 .workspace-app .cc-btn-light:hover {
-  background: #3b82f6;
+  filter: brightness(0.96);
   box-shadow: none;
 }
 
@@ -265,9 +331,9 @@ main {
 .workspace-app .cc-btn-secondary,
 .workspace-app .v0-btn-ghost,
 .workspace-app .cc-btn-ghost {
-  border-color: rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.82);
+  border-color: var(--v0-border);
+  background: var(--v0-panel-muted);
+  color: var(--v0-text-2);
   box-shadow: none;
   backdrop-filter: none;
 }
@@ -276,17 +342,17 @@ main {
 .workspace-app .cc-btn-secondary:hover,
 .workspace-app .v0-btn-ghost:hover,
 .workspace-app .cc-btn-ghost:hover {
-  border-color: rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--v0-border-strong);
+  background: var(--v0-panel-muted);
 }
 
 .workspace-app .v0-input,
 .workspace-app .cc-input {
   border-radius: 10px;
-  border-color: rgba(255, 255, 255, 0.1);
-  background: #2a2a2a;
+  border-color: var(--v0-border);
+  background: var(--v0-panel);
   padding: 10px 12px;
-  color: #ffffff;
+  color: var(--v0-text);
   box-shadow: none;
   backdrop-filter: none;
 }
@@ -295,8 +361,8 @@ main {
 .workspace-app .cc-input:hover,
 .workspace-app .v0-input:focus,
 .workspace-app .cc-input:focus {
-  border-color: rgba(255, 255, 255, 0.14);
-  background: #303030;
+  border-color: var(--v0-border-strong);
+  background: var(--v0-panel);
   box-shadow: none;
   transform: none;
 }
@@ -401,6 +467,118 @@ summary::-webkit-details-marker {
   margin-inline: auto;
   width: 100%;
   max-width: 1480px;
+}
+
+/**
+ * 首页白色高级感方案专用语义层。
+ *
+ * 设计约束：
+ * - 该首页是独立视觉方案，不能继续吃旧版深色首页的表面层级与导航风格。
+ * - 样式收口在 `studio-home-*` 命名空间内，避免影响价格页、工具目录页与工作台。
+ */
+.studio-home-shell {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  color-scheme: light;
+  --v0-bg: #f5f8ff;
+  --v0-bg-soft: #f9fbff;
+  --v0-bg-elevated: #ffffff;
+  --v0-panel: rgba(250, 252, 255, 0.82);
+  --v0-panel-strong: rgba(255, 255, 255, 0.92);
+  --v0-panel-muted: rgba(30, 55, 92, 0.04);
+  --v0-border: rgba(96, 118, 154, 0.14);
+  --v0-border-strong: rgba(78, 99, 133, 0.24);
+  --v0-text: #17233a;
+  --v0-text-2: rgba(23, 35, 58, 0.74);
+  --v0-text-3: rgba(23, 35, 58, 0.48);
+  --v0-accent: #1f2d46;
+  --v0-accent-dark: #ffffff;
+  --v0-shadow: 0 28px 80px -56px rgba(67, 90, 132, 0.28);
+  background:
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.84), transparent 28%),
+    radial-gradient(circle at 50% 0%, rgba(200, 219, 255, 0.38), transparent 26%),
+    radial-gradient(circle at 100% 0%, rgba(219, 230, 255, 0.32), transparent 24%),
+    linear-gradient(180deg, #f7faff 0%, #f2f6fd 48%, #f8fbff 100%);
+}
+
+.studio-home-panel {
+  border: 1px solid var(--v0-border);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(246, 250, 255, 0.84));
+  box-shadow:
+    0 24px 54px -44px rgba(67, 90, 132, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+}
+
+.studio-home-dark-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding-inline: 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(31, 45, 70, 0.92);
+  background: linear-gradient(180deg, #24334f 0%, #17233a 100%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    opacity 180ms ease;
+  box-shadow: 0 20px 34px -24px rgba(31, 53, 90, 0.42);
+}
+
+.studio-home-dark-button:hover {
+  transform: translateY(-1px);
+  opacity: 0.96;
+  box-shadow: 0 24px 36px -24px rgba(31, 53, 90, 0.46);
+}
+
+.studio-home-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding-inline: 2px;
+  border-radius: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--v0-text-2);
+  transition:
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.studio-home-nav-link:hover,
+.studio-home-footer-link:hover,
+.studio-home-mobile-link:hover {
+  color: var(--v0-text);
+}
+
+.studio-home-nav-link-active {
+  color: var(--v0-text);
+}
+
+.studio-home-nav-link-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--v0-text) 84%, transparent);
+}
+
+.studio-home-mobile-link,
+.studio-home-footer-link {
+  color: var(--v0-text-2);
+  transition: color 180ms ease;
 }
 
 .v0-eyebrow,

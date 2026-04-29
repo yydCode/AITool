@@ -59,6 +59,16 @@ class Settings(BaseSettings):
     RESPONSES_API_KEY: str | None = None
 
     # 图片供应商
+    APIMART_API_KEY: str | None = None
+    APIMART_BASE_URL: str = "https://api.apimart.ai/v1"
+    APIMART_IMAGE_MODEL: str = "gpt-image-2-official"
+    APIMART_POLL_INTERVAL_SECONDS: float = 2.0
+    APIMART_POLL_TIMEOUT_SECONDS: int = 180
+    JOB_QUEUE_DRIVER: str = "redis"
+    JOB_QUEUE_REDIS_KEY: str = "jobs:queue"
+    JOB_QUEUE_POP_TIMEOUT_SECONDS: int = 5
+    JOB_SSE_POLL_INTERVAL_SECONDS: float = 0.5
+    JOB_SSE_STREAM_TIMEOUT_SECONDS: int = 180
     FAL_API_KEY: str | None = None
     FAL_API_BASE_URL: str = "https://fal.run"
     BYTEDANCE_IMAGE_BASE_URL: str = "https://ark.cn-beijing.volces.com/api/v3"

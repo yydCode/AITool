@@ -672,13 +672,13 @@ const zhCN: V0SiteCopy = {
           { label: "首页", href: "/" },
           { label: "功能", href: "/tools" },
           { label: "价格", href: "/pricing" },
-          { label: "工作台", href: "/tools" },
+          { label: "工作台", href: "/workspace" },
         ],
       },
       {
         title: "资源",
         links: [
-          { label: "快速开始", href: "/tools" },
+          { label: "快速开始", href: "/workspace" },
           { label: "背景移除", href: "/tools/background-remover" },
           { label: "魔法橡皮擦", href: "/tools/magic-eraser" },
           { label: "图像放大", href: "/tools/image-upscaler" },
@@ -709,9 +709,9 @@ const zhCN: V0SiteCopy = {
   },
   home: {
     badge: "AI 图片工作流",
-    title: "用更干净的 V0 风格界面，承接更稳定的图片处理工作流",
-    description: "首页只负责建立质感和理解成本，真正的上传、执行、对比、下载，全部放进统一工作台里完成。",
-    primaryCta: { label: "打开工作台", href: "/tools" },
+    title: "在一个工作台里，把图片处理直接做完",
+    description: "上传、执行、对比和下载都收进统一工作台，让团队更快完成日常图片处理。",
+    primaryCta: { label: "打开工作台", href: "/workspace" },
     secondaryCta: { label: "查看价格", href: "/pricing" },
     stats: [
       { value: "5", label: "公开图片工具" },
@@ -722,7 +722,7 @@ const zhCN: V0SiteCopy = {
     stageDescription: "公开页保持克制和高级感，真正的执行动作放进更聚焦的工作台页面。",
     trustTitle: "同一套工作台，承接日常抠图、修复、放大和场景重设。",
     trustLogos: ["商品团队", "品牌设计", "电商运营", "创意负责人", "内容中台", "图片后期"],
-    bentoTitle: "相比堆很多 AI 模块，收紧成 5 个图片工具更容易建立信任",
+    bentoTitle: "把常见图片任务收进同一条工作流，交付更快也更稳",
     bentoDescription: "整站所有区块都围绕同一个目标展开：让图片更干净、更清晰、更适合直接投入生产使用。",
     bentoCards: [
       {

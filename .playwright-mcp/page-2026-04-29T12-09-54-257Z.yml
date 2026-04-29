@@ -1,0 +1,221 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - paragraph [ref=e6]: AITOOL Studio
+        - navigation "主导航" [ref=e7]:
+          - link "首页" [ref=e8] [cursor=pointer]:
+            - /url: /zh-cn
+          - link "功能" [ref=e9] [cursor=pointer]:
+            - /url: /zh-cn#value
+          - link "工具" [ref=e10] [cursor=pointer]:
+            - /url: /zh-cn#image-tools
+          - link "价格" [ref=e11] [cursor=pointer]:
+            - /url: /zh-cn/pricing
+          - generic [ref=e12]:
+            - button "资源" [ref=e13] [cursor=pointer]:
+              - text: 资源
+              - img [ref=e14]
+            - generic:
+              - link "FAQ":
+                - /url: /zh-cn/faq
+              - link "Blogs":
+                - /url: /zh-cn/blogs
+        - generic [ref=e16]:
+          - generic "语言切换" [ref=e17]:
+            - button "语言切换" [ref=e18] [cursor=pointer]:
+              - generic [ref=e19]: 中文
+              - img [ref=e20]
+          - link "登录" [ref=e22] [cursor=pointer]:
+            - /url: /zh-cn/login
+          - link "开始使用" [ref=e23] [cursor=pointer]:
+            - /url: /zh-cn/workspace
+    - main [ref=e24]:
+      - generic [ref=e26]:
+        - generic [ref=e27]:
+          - generic [ref=e28]: 价格
+          - heading "适合重复图片生产的简单套餐" [level=1] [ref=e29]
+          - paragraph [ref=e30]: 先低门槛开始，只有当图片处理量稳定增长时再升级，不让价格页成为理解负担。
+        - generic [ref=e31]:
+          - generic [ref=e32]:
+            - group "计费周期" [ref=e33]:
+              - button "月付" [pressed] [ref=e34] [cursor=pointer]: 月付
+              - button "年付节省 20%" [ref=e36] [cursor=pointer]
+            - paragraph [ref=e37]: 所有套餐都包含同样的 5 个公开图片工具，不同点主要在于月处理量、速度优先级和团队支持能力。
+          - generic [ref=e38]:
+            - article [ref=e39]:
+              - generic [ref=e40]:
+                - generic [ref=e41]:
+                  - heading "Starter" [level=3] [ref=e42]
+                  - paragraph [ref=e43]: 适合轻量测试和低频图片处理。
+                - generic [ref=e45]:
+                  - generic [ref=e46]: $0
+                  - generic [ref=e47]: /月
+              - list [ref=e48]:
+                - listitem [ref=e49]:
+                  - img [ref=e50]
+                  - text: 每月 30 张图片
+                - listitem [ref=e52]:
+                  - img [ref=e53]
+                  - text: 5 个公开图片工具
+                - listitem [ref=e55]:
+                  - img [ref=e56]
+                  - text: 单人工作台
+                - listitem [ref=e58]:
+                  - img [ref=e59]
+                  - text: 基础历史记录
+              - link "免费开始" [ref=e61] [cursor=pointer]:
+                - /url: /zh-cn/register
+            - article [ref=e62]:
+              - generic [ref=e63]: 最受欢迎
+              - generic [ref=e64]:
+                - generic [ref=e65]:
+                  - heading "Pro" [level=3] [ref=e66]
+                  - paragraph [ref=e67]: 适合创作者、店铺和小团队。
+                - generic [ref=e69]:
+                  - generic [ref=e70]: $99
+                  - generic [ref=e71]: /月
+              - list [ref=e72]:
+                - listitem [ref=e73]:
+                  - img [ref=e74]
+                  - text: 每月 500 张图片
+                - listitem [ref=e76]:
+                  - img [ref=e77]
+                  - text: 优先处理
+                - listitem [ref=e79]:
+                  - img [ref=e80]
+                  - text: 支持 4 倍放大
+                - listitem [ref=e82]:
+                  - img [ref=e83]
+                  - text: 更长结果保留
+                - listitem [ref=e85]:
+                  - img [ref=e86]
+                  - text: 团队结算
+              - link "开始 Pro" [ref=e88] [cursor=pointer]:
+                - /url: /zh-cn/register
+            - article [ref=e89]:
+              - generic [ref=e90]:
+                - generic [ref=e91]:
+                  - heading "Business" [level=3] [ref=e92]
+                  - paragraph [ref=e93]: 适合更大的图片生产链路和多人协作。
+                - generic [ref=e95]:
+                  - generic [ref=e96]: $499
+                  - generic [ref=e97]: /月
+              - list [ref=e98]:
+                - listitem [ref=e99]:
+                  - img [ref=e100]
+                  - text: 不限量任务
+                - listitem [ref=e102]:
+                  - img [ref=e103]
+                  - text: 共享工作台控制
+                - listitem [ref=e105]:
+                  - img [ref=e106]
+                  - text: 用量报告
+                - listitem [ref=e108]:
+                  - img [ref=e109]
+                  - text: 优先支持
+                - listitem [ref=e111]:
+                  - img [ref=e112]
+                  - text: 采购支持
+              - link "联系销售" [ref=e114] [cursor=pointer]:
+                - /url: /zh-cn/register
+      - generic [ref=e117]:
+        - generic [ref=e118]:
+          - paragraph [ref=e119]: 方案说明
+          - heading "价格说明也需要直观场景化表达" [level=2] [ref=e120]
+          - paragraph [ref=e121]: 相比纯数字罗列，带场景的图文段落更容易帮助团队快速判断当前阶段应该选哪个方案。
+        - generic [ref=e122]:
+          - article [ref=e123]:
+            - img "Coastal cliff landscape photo" [ref=e126]
+            - generic [ref=e127]:
+              - paragraph [ref=e128]: Starter
+              - heading "先用低风险方式验证流程" [level=3] [ref=e129]
+              - paragraph [ref=e130]: 当团队还在验证质量稳定性与协作节奏时，先用基础方案通常更稳妥。
+          - article [ref=e131]:
+            - img "Desert dunes landscape photo" [ref=e134]
+            - generic [ref=e135]:
+              - paragraph [ref=e136]: 扩展阶段
+              - heading "需求稳定后再放大吞吐能力" [level=3] [ref=e137]
+              - paragraph [ref=e138]: 当任务进入高频执行、结果复用增加时，再升级到更高方案可以更高效支撑生产节奏。
+      - generic [ref=e140]:
+        - generic [ref=e142]:
+          - paragraph [ref=e143]: FAQ
+          - heading "团队下决定前，先看这几个简短问题" [level=2] [ref=e144]
+          - paragraph [ref=e145]: 价格页只解决决策问题，不再额外堆复杂叙事。
+        - generic [ref=e146]:
+          - article [ref=e148]:
+            - heading "所有套餐都包含同样的 5 个工具吗？" [level=3] [ref=e149]
+            - paragraph [ref=e150]: 是的，主要差异在于图片处理量、优先级和团队支持，而不是工具种类本身。
+          - article [ref=e152]:
+            - heading "可以先免费用再升级吗？" [level=3] [ref=e153]
+            - paragraph [ref=e154]: 可以，免费档就是为了先验证流程，再决定是否把它纳入稳定生产链路。
+          - article [ref=e156]:
+            - heading "升级后工作台会变化吗？" [level=3] [ref=e157]
+            - paragraph [ref=e158]: 不会，工作台保持一致，用户不需要重新学习界面。
+      - generic [ref=e160]:
+        - heading "选好套餐后，直接进入工作台开始处理图片" [level=2] [ref=e161]
+        - paragraph [ref=e162]: 价格页保持简洁，避免用户还没开始使用就已经被信息量压住。
+        - generic [ref=e163]:
+          - link "创建账户" [ref=e164] [cursor=pointer]:
+            - /url: /zh-cn/register
+            - text: 创建账户
+            - img [ref=e165]
+          - link "打开工作台" [ref=e167] [cursor=pointer]:
+            - /url: /zh-cn/workspace
+    - contentinfo [ref=e168]:
+      - generic [ref=e169]:
+        - generic [ref=e170]:
+          - generic [ref=e171]:
+            - generic [ref=e172]:
+              - generic [ref=e173]: A
+              - paragraph [ref=e174]: AITOOL Studio
+            - paragraph [ref=e175]: 一个聚焦图片处理的 AI 工作空间，覆盖抠图、放大、局部清理、换背景和去水印。
+          - generic [ref=e176]:
+            - paragraph [ref=e177]: 产品
+            - generic [ref=e178]:
+              - link "首页" [ref=e179] [cursor=pointer]:
+                - /url: /zh-cn
+              - link "功能" [ref=e180] [cursor=pointer]:
+                - /url: /zh-cn/tools
+              - link "价格" [ref=e181] [cursor=pointer]:
+                - /url: /zh-cn/pricing
+              - link "工作台" [ref=e182] [cursor=pointer]:
+                - /url: /zh-cn/workspace
+          - generic [ref=e183]:
+            - paragraph [ref=e184]: 资源
+            - generic [ref=e185]:
+              - link "快速开始" [ref=e186] [cursor=pointer]:
+                - /url: /zh-cn/workspace
+              - link "背景移除" [ref=e187] [cursor=pointer]:
+                - /url: /zh-cn/tools/background-remover
+              - link "魔法橡皮擦" [ref=e188] [cursor=pointer]:
+                - /url: /zh-cn/tools/magic-eraser
+              - link "图像放大" [ref=e189] [cursor=pointer]:
+                - /url: /zh-cn/tools/image-upscaler
+          - generic [ref=e190]:
+            - paragraph [ref=e191]: 公司
+            - generic [ref=e192]:
+              - link "登录" [ref=e193] [cursor=pointer]:
+                - /url: /zh-cn/login
+              - link "注册" [ref=e194] [cursor=pointer]:
+                - /url: /zh-cn/register
+              - link "图片工具" [ref=e195] [cursor=pointer]:
+                - /url: /zh-cn/tools
+              - link "一键去水印" [ref=e196] [cursor=pointer]:
+                - /url: /zh-cn/tools/watermark-remover
+          - generic [ref=e197]:
+            - paragraph [ref=e198]: 法律
+            - generic [ref=e199]:
+              - generic [ref=e200]: 隐私
+              - generic [ref=e201]: 条款
+              - generic [ref=e202]: 安全
+              - generic [ref=e203]: Cookie
+              - generic [ref=e204]: 许可证
+        - generic [ref=e206]:
+          - paragraph [ref=e207]: © 2026 AITOOL Studio. 保留所有权利。
+          - generic [ref=e208]:
+            - generic [ref=e209]: Twitter
+            - generic [ref=e210]: GitHub
+            - generic [ref=e211]: Discord
+  - button "Open Next.js Dev Tools" [ref=e217] [cursor=pointer]:
+    - img [ref=e218]

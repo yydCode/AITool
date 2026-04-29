@@ -1,0 +1,405 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - navigation "主导航" [ref=e5]:
+        - link "A AITOOL Studio V0 图片工作流" [ref=e6] [cursor=pointer]:
+          - /url: /zh-cn
+          - generic [ref=e7]: A
+          - generic [ref=e8]:
+            - paragraph [ref=e9]: AITOOL Studio
+            - paragraph [ref=e10]: V0 图片工作流
+        - generic [ref=e11]:
+          - group "主题切换" [ref=e12]:
+            - button "浅色" [ref=e13] [cursor=pointer]:
+              - img [ref=e14]
+            - button "深色" [pressed] [ref=e20] [cursor=pointer]:
+              - img [ref=e21]
+          - generic "语言切换" [ref=e23]:
+            - button "语言切换" [ref=e24] [cursor=pointer]:
+              - generic [ref=e25]: 中文
+              - img [ref=e26]
+          - generic [ref=e28]:
+            - link "登录" [ref=e29] [cursor=pointer]:
+              - /url: /zh-cn/login
+            - link "注册" [ref=e30] [cursor=pointer]:
+              - /url: /zh-cn/register
+    - main [ref=e31]:
+      - generic [ref=e33]:
+        - generic [ref=e34]:
+          - generic [ref=e35]:
+            - img [ref=e36]
+            - generic [ref=e39]: AI 图片工作流
+          - heading "在一个工作台里，把图片处理直接做完" [level=1] [ref=e40]
+          - paragraph [ref=e41]: 上传、执行、对比和下载都收进统一工作台，让团队更快完成日常图片处理。
+          - generic [ref=e42]:
+            - link "打开工作台" [ref=e43] [cursor=pointer]:
+              - /url: /zh-cn/workspace
+              - text: 打开工作台
+              - img [ref=e44]
+            - link "查看价格" [ref=e46] [cursor=pointer]:
+              - /url: /zh-cn/pricing
+        - generic [ref=e48]:
+          - generic [ref=e49]:
+            - generic [ref=e50]:
+              - paragraph [ref=e51]: 结果舞台
+              - heading "先用首页把结果感讲清楚，再让用户进入真实工具流" [level=2] [ref=e52]
+              - paragraph [ref=e53]: 公开页保持克制和高级感，真正的执行动作放进更聚焦的工作台页面。
+            - generic [ref=e54]:
+              - paragraph [ref=e55]: 当前预览
+              - heading "抠图前后预览" [level=3] [ref=e56]
+              - paragraph [ref=e57]: 先用更轻的舞台感预览结果，再进入真实工作区执行完整流程。
+            - generic [ref=e58]:
+              - paragraph [ref=e59]: 工作流摘要
+              - generic [ref=e60]:
+                - generic [ref=e61]:
+                  - generic [ref=e62]: "01"
+                  - generic [ref=e63]: 选择工具入口
+                - generic [ref=e64]:
+                  - generic [ref=e65]: "02"
+                  - generic [ref=e66]: 先看结果方向
+                - generic [ref=e67]:
+                  - generic [ref=e68]: "03"
+                  - generic [ref=e69]: 进入工作台执行
+          - generic [ref=e70]:
+            - img "Alpine lake landscape photo" [ref=e73]
+            - generic [ref=e74]:
+              - generic [ref=e75]:
+                - paragraph [ref=e76]: 背景移除
+                - paragraph [ref=e77]: 快速抠出主体并导出更干净的透明背景图，适合商品图、人像和品牌素材。
+              - generic [ref=e78]:
+                - button "背景移除 slide 1" [ref=e79] [cursor=pointer]
+                - button "背景移除 slide 2" [ref=e80] [cursor=pointer]
+                - button "背景移除 slide 3" [ref=e81] [cursor=pointer]
+          - generic [ref=e83]:
+            - link "背景移除 抠图前后预览 Go" [ref=e84] [cursor=pointer]:
+              - /url: /zh-cn/workspace?tool=background-remover
+              - generic [ref=e85]:
+                - generic [ref=e86]:
+                  - generic [ref=e87]: 背景移除
+                  - generic [ref=e88]: 抠图前后预览
+                - generic [ref=e89]: Go
+            - link "图像放大 清晰度恢复预览 Go" [ref=e90] [cursor=pointer]:
+              - /url: /zh-cn/workspace?tool=image-upscaler
+              - generic [ref=e91]:
+                - generic [ref=e92]:
+                  - generic [ref=e93]: 图像放大
+                  - generic [ref=e94]: 清晰度恢复预览
+                - generic [ref=e95]: Go
+            - link "魔法橡皮擦 修补结果预览 Go" [ref=e96] [cursor=pointer]:
+              - /url: /zh-cn/workspace?tool=magic-eraser
+              - generic [ref=e97]:
+                - generic [ref=e98]:
+                  - generic [ref=e99]: 魔法橡皮擦
+                  - generic [ref=e100]: 修补结果预览
+                - generic [ref=e101]: Go
+            - link "换背景 场景重设预览 Go" [ref=e102] [cursor=pointer]:
+              - /url: /zh-cn/workspace?tool=change-background
+              - generic [ref=e103]:
+                - generic [ref=e104]:
+                  - generic [ref=e105]: 换背景
+                  - generic [ref=e106]: 场景重设预览
+                - generic [ref=e107]: Go
+            - link "一键去水印 水印修补预览 Go" [ref=e108] [cursor=pointer]:
+              - /url: /zh-cn/workspace?tool=watermark-remover
+              - generic [ref=e109]:
+                - generic [ref=e110]:
+                  - generic [ref=e111]: 一键去水印
+                  - generic [ref=e112]: 水印修补预览
+                - generic [ref=e113]: Go
+      - generic [ref=e115]:
+        - generic [ref=e117]:
+          - paragraph [ref=e118]: Feature grid
+          - heading "把常见图片任务收进同一条工作流，交付更快也更稳" [level=2] [ref=e119]
+          - paragraph [ref=e120]: 整站所有区块都围绕同一个目标展开：让图片更干净、更清晰、更适合直接投入生产使用。
+        - generic [ref=e123]:
+          - generic [ref=e124]:
+            - article [ref=e126]:
+              - generic [ref=e127]:
+                - img [ref=e129]
+                - paragraph [ref=e136]: 清理工具组
+                - heading "不打开重型编辑器，也能快速移除背景、杂物和不需要的覆盖层" [level=3] [ref=e137]
+                - paragraph [ref=e138]: 当任务目标只是清理和导出时，更轻的图片工具路径比复杂编辑器更高效。
+              - generic [ref=e139]:
+                - generic [ref=e140]: 背景移除
+                - generic [ref=e141]: 魔法橡皮擦
+                - generic [ref=e142]: 一键去水印
+            - article [ref=e144]:
+              - generic [ref=e145]:
+                - img [ref=e147]
+                - paragraph [ref=e151]: 细节修复
+                - heading "先把低清原图救回来，再重新投入商品页、广告和素材库" [level=3] [ref=e152]
+                - paragraph [ref=e153]: 图像放大只保留必要动作：选倍率、跑任务、看结果、下载高清图。
+              - generic [ref=e154]:
+                - generic [ref=e155]: 2 倍 / 4 倍
+                - generic [ref=e156]: 细节恢复
+                - generic [ref=e157]: 快速对比
+            - article [ref=e159]:
+              - generic [ref=e160]:
+                - img [ref=e162]
+                - paragraph [ref=e166]: 场景重设
+                - heading "当原始背景不够高级时，把主体放进更适合销售的场景里" [level=3] [ref=e167]
+                - paragraph [ref=e168]: 换背景不是做复杂设计，而是把主体迁移到更适合电商和营销的环境。
+              - generic [ref=e169]:
+                - generic [ref=e170]: 影棚场景
+                - generic [ref=e171]: 生活方式场景
+                - generic [ref=e172]: 活动素材输出
+            - article [ref=e174]:
+              - generic [ref=e175]:
+                - img [ref=e177]
+                - paragraph [ref=e180]: 统一工作台
+                - heading "5 个图片任务共用一个工作台，操作成本更低，切换也更顺手" [level=3] [ref=e181]
+                - paragraph [ref=e182]: 无论是抠图还是去水印，交互和结果检查方式都保持统一。
+              - generic [ref=e183]:
+                - generic [ref=e184]: 统一导航
+                - generic [ref=e185]: 统一结果检查
+                - generic [ref=e186]: 统一下载链路
+            - article [ref=e188]:
+              - generic [ref=e189]:
+                - img [ref=e191]
+                - paragraph [ref=e195]: 克制前台
+                - heading "首页和公开页更像产品外壳，而不是堆满内容的 AI 大卖场" [level=3] [ref=e196]
+                - paragraph [ref=e197]: V0 风格的重点是层级、动效和质感，而不是把所有信息一次性堆上来。
+              - generic [ref=e198]:
+                - generic [ref=e199]: 短区块
+                - generic [ref=e200]: 玻璃拟态
+                - generic [ref=e201]: Bento 节奏
+          - generic [ref=e202]:
+            - article [ref=e204]:
+              - generic [ref=e205]:
+                - img [ref=e207]
+                - paragraph [ref=e214]: 清理工具组
+                - heading [level=3] [ref=e215]: 不打开重型编辑器，也能快速移除背景、杂物和不需要的覆盖层
+                - paragraph [ref=e216]: 当任务目标只是清理和导出时，更轻的图片工具路径比复杂编辑器更高效。
+              - generic [ref=e217]:
+                - generic [ref=e218]: 背景移除
+                - generic [ref=e219]: 魔法橡皮擦
+                - generic [ref=e220]: 一键去水印
+            - article [ref=e222]:
+              - generic [ref=e223]:
+                - img [ref=e225]
+                - paragraph [ref=e229]: 细节修复
+                - heading [level=3] [ref=e230]: 先把低清原图救回来，再重新投入商品页、广告和素材库
+                - paragraph [ref=e231]: 图像放大只保留必要动作：选倍率、跑任务、看结果、下载高清图。
+              - generic [ref=e232]:
+                - generic [ref=e233]: 2 倍 / 4 倍
+                - generic [ref=e234]: 细节恢复
+                - generic [ref=e235]: 快速对比
+            - article [ref=e237]:
+              - generic [ref=e238]:
+                - img [ref=e240]
+                - paragraph [ref=e244]: 场景重设
+                - heading [level=3] [ref=e245]: 当原始背景不够高级时，把主体放进更适合销售的场景里
+                - paragraph [ref=e246]: 换背景不是做复杂设计，而是把主体迁移到更适合电商和营销的环境。
+              - generic [ref=e247]:
+                - generic [ref=e248]: 影棚场景
+                - generic [ref=e249]: 生活方式场景
+                - generic [ref=e250]: 活动素材输出
+            - article [ref=e252]:
+              - generic [ref=e253]:
+                - img [ref=e255]
+                - paragraph [ref=e258]: 统一工作台
+                - heading [level=3] [ref=e259]: 5 个图片任务共用一个工作台，操作成本更低，切换也更顺手
+                - paragraph [ref=e260]: 无论是抠图还是去水印，交互和结果检查方式都保持统一。
+              - generic [ref=e261]:
+                - generic [ref=e262]: 统一导航
+                - generic [ref=e263]: 统一结果检查
+                - generic [ref=e264]: 统一下载链路
+            - article [ref=e266]:
+              - generic [ref=e267]:
+                - img [ref=e269]
+                - paragraph [ref=e273]: 克制前台
+                - heading [level=3] [ref=e274]: 首页和公开页更像产品外壳，而不是堆满内容的 AI 大卖场
+                - paragraph [ref=e275]: V0 风格的重点是层级、动效和质感，而不是把所有信息一次性堆上来。
+              - generic [ref=e276]:
+                - generic [ref=e277]: 短区块
+                - generic [ref=e278]: 玻璃拟态
+                - generic [ref=e279]: Bento 节奏
+      - generic [ref=e282]:
+        - generic [ref=e283]:
+          - paragraph [ref=e284]: 流程说明
+          - heading "用图文交错段落把流程讲清楚" [level=2] [ref=e285]
+          - paragraph [ref=e286]: 通过“图片 + 说明”的交错段落，把复杂能力拆成易扫读的信息块，帮助首次访问用户更快理解价值。
+        - generic [ref=e287]:
+          - article [ref=e288]:
+            - img "Alpine lake landscape photo" [ref=e291]
+            - generic [ref=e292]:
+              - paragraph [ref=e293]: 理解结果
+              - heading "先让用户看到可达到的结果质感" [level=3] [ref=e294]
+              - paragraph [ref=e295]: 在进入工作台之前，先用简短图文说明目标输出状态，能明显降低试错成本和预期偏差。
+          - article [ref=e296]:
+            - img "Forest mist landscape photo" [ref=e299]
+            - generic [ref=e300]:
+              - paragraph [ref=e301]: 执行过程
+              - heading "把上传、设置和检查分层表达" [level=3] [ref=e302]
+              - paragraph [ref=e303]: 用户应快速知道“传什么、改什么、看哪里”，而不是在长段功能文案里自己找路径。
+          - article [ref=e304]:
+            - img "Mountain valley landscape photo" [ref=e307]
+            - generic [ref=e308]:
+              - paragraph [ref=e309]: 交付结果
+              - heading "强调可直接交付的最终闭环" [level=3] [ref=e310]
+              - paragraph [ref=e311]: 通过图文段落明确“执行 -> 对比 -> 下载”的闭环，让用户更有把握将结果直接用于业务场景。
+      - generic [ref=e313]:
+        - generic [ref=e315]:
+          - paragraph [ref=e316]: Tool set
+          - heading "5 个工具，一套视觉系统" [level=2] [ref=e317]
+          - paragraph [ref=e318]: 每个工具都有独立可搜索页面，也都能在同一个工作台体系里完成真实执行。
+        - generic [ref=e319]:
+          - generic [ref=e320]:
+            - article [ref=e322]:
+              - generic [ref=e324]:
+                - img "Alpine lake landscape photo" [ref=e325]
+                - generic [ref=e326]:
+                  - generic [ref=e327]: 清理
+                  - generic [ref=e328]: 可用
+                - generic [ref=e329]:
+                  - generic [ref=e330]:
+                    - paragraph [ref=e331]: 背景移除
+                    - paragraph [ref=e332]: 快速抠出主体并导出更干净的透明背景图，适合商品图、人像和品牌素材。
+                  - img [ref=e334]
+              - generic [ref=e341]:
+                - generic [ref=e342]: 透明背景
+                - generic [ref=e343]: 发丝边缘
+                - generic [ref=e344]: 商品抠图
+              - generic [ref=e345]:
+                - generic [ref=e346]: 透明边缘处理
+                - link "打开工具" [ref=e347] [cursor=pointer]:
+                  - /url: /zh-cn/workspace?tool=background-remover
+                  - text: 打开工具
+                  - img [ref=e348]
+            - article [ref=e351]:
+              - generic [ref=e353]:
+                - img "Coastal cliff landscape photo" [ref=e354]
+                - generic [ref=e355]:
+                  - generic [ref=e356]: 增强
+                  - generic [ref=e357]: 可用
+                - generic [ref=e358]:
+                  - generic [ref=e359]:
+                    - paragraph [ref=e360]: 图像放大
+                    - paragraph [ref=e361]: 把低清、压缩或偏糊的图片重新拉回可用状态，再重新投入商品页、广告和素材库。
+                  - img [ref=e363]
+              - generic [ref=e367]:
+                - generic [ref=e368]: 2 倍 / 4 倍
+                - generic [ref=e369]: 细节恢复
+                - generic [ref=e370]: 清晰度提升
+              - generic [ref=e371]:
+                - generic [ref=e372]: 细节增强处理
+                - link "打开工具" [ref=e373] [cursor=pointer]:
+                  - /url: /zh-cn/workspace?tool=image-upscaler
+                  - text: 打开工具
+                  - img [ref=e374]
+            - article [ref=e377]:
+              - generic [ref=e379]:
+                - img "Forest mist landscape photo" [ref=e380]
+                - generic [ref=e381]:
+                  - generic [ref=e382]: 清理
+                  - generic [ref=e383]: 可用
+                - generic [ref=e384]:
+                  - generic [ref=e385]:
+                    - paragraph [ref=e386]: 魔法橡皮擦
+                    - paragraph [ref=e387]: 移除局部杂物、文字和干扰元素，用更轻的修补流程完成清理。
+                  - img [ref=e389]
+              - generic [ref=e392]:
+                - generic [ref=e393]: 局部消除
+                - generic [ref=e394]: 修补融合
+                - generic [ref=e395]: 快速清理
+              - generic [ref=e396]:
+                - generic [ref=e397]: 局部修补处理
+                - link "打开工具" [ref=e398] [cursor=pointer]:
+                  - /url: /zh-cn/workspace?tool=magic-eraser
+                  - text: 打开工具
+                  - img [ref=e399]
+          - link "查看更多完整功能列表" [ref=e402] [cursor=pointer]:
+            - /url: /zh-cn/tools
+            - text: 查看更多完整功能列表
+            - img [ref=e403]
+      - generic [ref=e406]:
+        - generic [ref=e408]:
+          - paragraph [ref=e409]: Examples
+          - heading "当产品叙事已经清晰时，少量静态案例就够了" [level=2] [ref=e410]
+          - paragraph [ref=e411]: 案例只负责降低理解成本，不再做内容瀑布流，让用户尽快进入真实工作台。
+        - generic [ref=e412]:
+          - article [ref=e414]:
+            - img "Coastal cliff landscape photo" [ref=e416]
+            - generic [ref=e417]:
+              - generic [ref=e418]: 商品图
+              - heading "为商品卡片导出更干净的透明背景素材" [level=3] [ref=e419]
+              - paragraph [ref=e420]: 先移除背景，再把结果用于商品列表、详情页和品牌素材库。
+          - article [ref=e422]:
+            - img "Forest mist landscape photo" [ref=e424]
+            - generic [ref=e425]:
+              - generic [ref=e426]: 救图
+              - heading "把一张偏糊的原图重新拉回可用状态" [level=3] [ref=e427]
+              - paragraph [ref=e428]: 图像放大适合修复旧素材、压缩图和分辨率不足的营销图。
+          - article [ref=e430]:
+            - img "Desert dunes landscape photo" [ref=e432]
+            - generic [ref=e433]:
+              - generic [ref=e434]: 重设场景
+              - heading "把主体放进更高级、更统一的销售场景中" [level=3] [ref=e435]
+              - paragraph [ref=e436]: 当原始环境不够理想时，换背景能更快把素材推向可商用状态。
+      - generic [ref=e438]:
+        - heading "先在首页建立信任，再在工作台里完成真实图片任务" [level=2] [ref=e439]
+        - paragraph [ref=e440]: 首页保持精炼，工作台承接生产动作，这样整站气质和产品效率才能同时成立。
+        - generic [ref=e441]:
+          - link "打开工作台" [ref=e442] [cursor=pointer]:
+            - /url: /zh-cn/workspace
+            - text: 打开工作台
+            - img [ref=e443]
+          - link "查看价格" [ref=e445] [cursor=pointer]:
+            - /url: /zh-cn/pricing
+    - contentinfo [ref=e446]:
+      - generic [ref=e447]:
+        - generic [ref=e448]:
+          - generic [ref=e449]:
+            - generic [ref=e450]:
+              - generic [ref=e451]: A
+              - paragraph [ref=e452]: AITOOL Studio
+            - paragraph [ref=e453]: 一个聚焦图片处理的 AI 工作空间，覆盖抠图、放大、局部清理、换背景和去水印。
+          - generic [ref=e454]:
+            - paragraph [ref=e455]: 产品
+            - generic [ref=e456]:
+              - link "首页" [ref=e457] [cursor=pointer]:
+                - /url: /zh-cn
+              - link "功能" [ref=e458] [cursor=pointer]:
+                - /url: /zh-cn/tools
+              - link "价格" [ref=e459] [cursor=pointer]:
+                - /url: /zh-cn/pricing
+              - link "工作台" [ref=e460] [cursor=pointer]:
+                - /url: /zh-cn/workspace
+          - generic [ref=e461]:
+            - paragraph [ref=e462]: 资源
+            - generic [ref=e463]:
+              - link "快速开始" [ref=e464] [cursor=pointer]:
+                - /url: /zh-cn/workspace
+              - link "背景移除" [ref=e465] [cursor=pointer]:
+                - /url: /zh-cn/tools/background-remover
+              - link "魔法橡皮擦" [ref=e466] [cursor=pointer]:
+                - /url: /zh-cn/tools/magic-eraser
+              - link "图像放大" [ref=e467] [cursor=pointer]:
+                - /url: /zh-cn/tools/image-upscaler
+          - generic [ref=e468]:
+            - paragraph [ref=e469]: 公司
+            - generic [ref=e470]:
+              - link "登录" [ref=e471] [cursor=pointer]:
+                - /url: /zh-cn/login
+              - link "注册" [ref=e472] [cursor=pointer]:
+                - /url: /zh-cn/register
+              - link "图片工具" [ref=e473] [cursor=pointer]:
+                - /url: /zh-cn/tools
+              - link "一键去水印" [ref=e474] [cursor=pointer]:
+                - /url: /zh-cn/tools/watermark-remover
+          - generic [ref=e475]:
+            - paragraph [ref=e476]: 法律
+            - generic [ref=e477]:
+              - generic [ref=e478]: 隐私
+              - generic [ref=e479]: 条款
+              - generic [ref=e480]: 安全
+              - generic [ref=e481]: Cookie
+              - generic [ref=e482]: 许可证
+        - generic [ref=e484]:
+          - paragraph [ref=e485]: © 2026 AITOOL Studio. 保留所有权利。
+          - generic [ref=e486]:
+            - generic [ref=e487]: Twitter
+            - generic [ref=e488]: GitHub
+            - generic [ref=e489]: Discord
+  - button "Open Next.js Dev Tools" [ref=e495] [cursor=pointer]:
+    - img [ref=e496]

@@ -22,6 +22,7 @@ const billingCopyByLocale: Record<
   Locale,
   {
     subscriptionLabel: string;
+    accountLabel: string;
     upgradeLabel: string;
     buyCreditsLabel: string;
     manageBillingLabel: string;
@@ -31,6 +32,7 @@ const billingCopyByLocale: Record<
 > = {
   en: {
     subscriptionLabel: "Subscription",
+    accountLabel: "Account",
     upgradeLabel: "Upgrade To Pro",
     buyCreditsLabel: "Buy Credits",
     manageBillingLabel: "Manage Billing",
@@ -39,6 +41,7 @@ const billingCopyByLocale: Record<
   },
   "zh-CN": {
     subscriptionLabel: "订阅状态",
+    accountLabel: "账户中心",
     upgradeLabel: "升级 Pro",
     buyCreditsLabel: "购买点数包",
     manageBillingLabel: "管理账单",
@@ -47,6 +50,7 @@ const billingCopyByLocale: Record<
   },
   fr: {
     subscriptionLabel: "Abonnement",
+    accountLabel: "Compte",
     upgradeLabel: "Passer en Pro",
     buyCreditsLabel: "Acheter des crédits",
     manageBillingLabel: "Gérer la facturation",
@@ -55,6 +59,7 @@ const billingCopyByLocale: Record<
   },
   es: {
     subscriptionLabel: "Suscripción",
+    accountLabel: "Cuenta",
     upgradeLabel: "Mejorar a Pro",
     buyCreditsLabel: "Comprar créditos",
     manageBillingLabel: "Gestionar facturación",
@@ -244,6 +249,18 @@ export function HeaderAccountMenu({ locale, workspaceLabel, logoutLabel, credits
             </div>
 
             <div className="mt-2 grid gap-1">
+              <Link
+                href={localizePath(locale, "/account")}
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center justify-between rounded-[18px] px-3.5 py-3 text-sm font-medium text-[color:var(--v0-text-2)] transition hover:bg-[color:var(--v0-panel-muted)] hover:text-[color:var(--v0-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v0-border-strong)]"
+                role="menuitem"
+              >
+                <span className="inline-flex items-center gap-3">
+                  <Wallet className="h-4 w-4 text-[color:var(--v0-text-3)]" />
+                  <span>{billingCopy.accountLabel}</span>
+                </span>
+              </Link>
+
               <Link
                 href={localizePath(locale, "/workspace")}
                 onClick={() => setMenuOpen(false)}

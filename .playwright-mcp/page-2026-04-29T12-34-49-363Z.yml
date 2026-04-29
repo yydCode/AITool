@@ -1,0 +1,118 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - paragraph [ref=e6]: AITOOL Studio
+        - navigation "主导航" [ref=e7]:
+          - link "首页" [ref=e8] [cursor=pointer]:
+            - /url: /zh-cn
+          - link "功能" [ref=e9] [cursor=pointer]:
+            - /url: /zh-cn#value
+          - link "工具" [ref=e10] [cursor=pointer]:
+            - /url: /zh-cn#image-tools
+          - link "价格" [ref=e11] [cursor=pointer]:
+            - /url: /zh-cn/pricing
+          - generic [ref=e12]:
+            - button "资源" [ref=e13] [cursor=pointer]:
+              - text: 资源
+              - img [ref=e14]
+            - menu "资源":
+              - menuitem "FAQ"
+              - menuitem "Blogs"
+        - generic [ref=e16]:
+          - generic "语言切换" [ref=e17]:
+            - button "语言切换" [ref=e18] [cursor=pointer]:
+              - generic [ref=e19]: 中文
+              - img [ref=e20]
+          - link "登录" [ref=e22] [cursor=pointer]:
+            - /url: /zh-cn/login
+          - link "开始使用" [ref=e23] [cursor=pointer]:
+            - /url: /zh-cn/workspace
+    - main [ref=e24]:
+      - generic [ref=e26]:
+        - generic [ref=e27]:
+          - paragraph [ref=e28]: 资源 / FAQ
+          - heading "常见问题" [level=1] [ref=e29]
+          - paragraph [ref=e30]: 图片工具使用过程中最常见的问题。
+          - generic [ref=e31]:
+            - link "查看 Blogs" [ref=e32] [cursor=pointer]:
+              - /url: /zh-cn/blogs
+            - link "打开工作台" [ref=e33] [cursor=pointer]:
+              - /url: /zh-cn/workspace
+        - generic [ref=e34]:
+          - article [ref=e35]:
+            - generic [ref=e36]:
+              - generic [ref=e37]: "01"
+              - img [ref=e39]
+              - heading "所有套餐都包含同样的 5 个工具吗？" [level=2] [ref=e42]
+            - paragraph [ref=e43]: 是的，主要差异在于图片处理量、优先级和团队支持，而不是工具种类本身。
+          - article [ref=e44]:
+            - generic [ref=e45]:
+              - generic [ref=e46]: "02"
+              - img [ref=e48]
+              - heading "可以先免费用再升级吗？" [level=2] [ref=e51]
+            - paragraph [ref=e52]: 可以，免费档就是为了先验证流程，再决定是否把它纳入稳定生产链路。
+          - article [ref=e53]:
+            - generic [ref=e54]:
+              - generic [ref=e55]: "03"
+              - img [ref=e57]
+              - heading "升级后工作台会变化吗？" [level=2] [ref=e60]
+            - paragraph [ref=e61]: 不会，工作台保持一致，用户不需要重新学习界面。
+    - contentinfo [ref=e62]:
+      - generic [ref=e63]:
+        - generic [ref=e64]:
+          - generic [ref=e65]:
+            - generic [ref=e66]:
+              - generic [ref=e67]: A
+              - paragraph [ref=e68]: AITOOL Studio
+            - paragraph [ref=e69]: 一个聚焦图片处理的 AI 工作空间，覆盖抠图、放大、局部清理、换背景和去水印。
+          - generic [ref=e70]:
+            - paragraph [ref=e71]: 产品
+            - generic [ref=e72]:
+              - link "首页" [ref=e73] [cursor=pointer]:
+                - /url: /zh-cn
+              - link "功能" [ref=e74] [cursor=pointer]:
+                - /url: /zh-cn/tools
+              - link "价格" [ref=e75] [cursor=pointer]:
+                - /url: /zh-cn/pricing
+              - link "工作台" [ref=e76] [cursor=pointer]:
+                - /url: /zh-cn/workspace
+          - generic [ref=e77]:
+            - paragraph [ref=e78]: 资源
+            - generic [ref=e79]:
+              - link "快速开始" [ref=e80] [cursor=pointer]:
+                - /url: /zh-cn/workspace
+              - link "背景移除" [ref=e81] [cursor=pointer]:
+                - /url: /zh-cn/tools/background-remover
+              - link "魔法橡皮擦" [ref=e82] [cursor=pointer]:
+                - /url: /zh-cn/tools/magic-eraser
+              - link "图像放大" [ref=e83] [cursor=pointer]:
+                - /url: /zh-cn/tools/image-upscaler
+          - generic [ref=e84]:
+            - paragraph [ref=e85]: 公司
+            - generic [ref=e86]:
+              - link "登录" [ref=e87] [cursor=pointer]:
+                - /url: /zh-cn/login
+              - link "注册" [ref=e88] [cursor=pointer]:
+                - /url: /zh-cn/register
+              - link "图片工具" [ref=e89] [cursor=pointer]:
+                - /url: /zh-cn/tools
+              - link "一键去水印" [ref=e90] [cursor=pointer]:
+                - /url: /zh-cn/tools/watermark-remover
+          - generic [ref=e91]:
+            - paragraph [ref=e92]: 法律
+            - generic [ref=e93]:
+              - generic [ref=e94]: 隐私
+              - generic [ref=e95]: 条款
+              - generic [ref=e96]: 安全
+              - generic [ref=e97]: Cookie
+              - generic [ref=e98]: 许可证
+        - generic [ref=e100]:
+          - paragraph [ref=e101]: © 2026 AITOOL Studio. 保留所有权利。
+          - generic [ref=e102]:
+            - generic [ref=e103]: Twitter
+            - generic [ref=e104]: GitHub
+            - generic [ref=e105]: Discord
+  - button "Open Next.js Dev Tools" [ref=e111] [cursor=pointer]:
+    - img [ref=e112]
+  - alert [ref=e115]

@@ -16,7 +16,7 @@ from app.core.middleware import RequestIdMiddleware
 from app.core.rate_limit import RateLimitMiddleware
 from app.logging_config import setup_logging
 from app.models import Base
-from app.services import ToolService
+from app.services import CapabilityService, ToolService
 
 setup_logging()
 
@@ -36,6 +36,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 async def _seed_data(session: AsyncSession) -> None:
     service = ToolService(session)
     await service.ensure_bootstrap_tools()
+    await CapabilityService(session).ensure_bootstrap_capabilities()
 
 
 app = FastAPI(

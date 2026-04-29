@@ -17,7 +17,8 @@ class SSEStartEvent(BaseModel):
     """SSE start 事件。"""
 
     request_id: str
-    tool_slug: str
+    tool_slug: str | None = None
+    capability_slug: str | None = None
     model: str
     started_at: str
 
@@ -44,7 +45,7 @@ class SSEAsset(BaseModel):
 class SSEProviderTrace(BaseModel):
     """供应商路由信息。"""
 
-    provider: Literal["bytedance", "fal", "openrouter"]
+    provider: Literal["apimart", "bytedance", "fal", "openrouter"]
     provider_model: str
     routing_mode: Literal["primary", "fallback", "benchmark"]
 

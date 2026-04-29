@@ -40,13 +40,14 @@
 
 ## 3. 当前产品基线
 
-- 当前公开主能力是 5 个图片工具：`background-remover`、`image-upscaler`、`magic-eraser`、`change-background`、`watermark-remover`
+- 当前公开主能力收敛为 3 组：`generate`、`edit`、`repair`
 - `text-generator` 仍保留在后端，用于兼容历史入口和文本/VLM/提示词辅助链路，不再是公开主能力
-- 图片主链路采用能力级路由：
-  - `fal` 优先承接背景移除、图像放大
-  - `ByteDance` 优先承接局部修复、换背景、去水印
-  - `LiteLLM / OpenRouter` 仅用于文本、VLM 与提示词辅助，不作为图片主执行入口
-- 内容与后台配置由 `payload-cms/` 承担；核心鉴权、计费、执行与日志主链路仍在 `backend/`
+- 图片主执行统一走 `APIMart gpt-image-2`
+- 后端运行基线是 `backend-api + backend-worker`：
+  - `backend-api` 负责鉴权、计费、任务创建、SSE 与后台 API
+  - `backend-worker` 负责消费 job 队列、提交供应商、轮询状态与结果落库
+- `LiteLLM / OpenRouter` 仅用于未来文本、VLM 与提示词辅助链路，不属于默认图片主链路
+- 内容与后台配置已回归主后端；`payload-cms/` 仅保留为 legacy/迁移参考，不属于默认生产核心拓扑
 
 ## 4. 标准任务闭环
 

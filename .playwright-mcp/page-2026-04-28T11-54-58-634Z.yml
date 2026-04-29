@@ -1,0 +1,192 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - link "GPT-Image Studio" [ref=e6] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e9]: GPT-Image Studio
+        - 'button "Mode: Edit" [ref=e12] [cursor=pointer]':
+          - generic [ref=e13]: "Mode: Edit"
+          - img [ref=e14]
+      - generic [ref=e16]:
+        - button "New Task" [ref=e17] [cursor=pointer]:
+          - img [ref=e18]
+          - text: New Task
+        - generic [ref=e19]:
+          - img [ref=e20]
+          - generic [ref=e25]:
+            - paragraph [ref=e26]: Credits
+            - paragraph [ref=e27]: 1,250
+          - img [ref=e28]
+        - button "AK Alex Kim" [ref=e30] [cursor=pointer]:
+          - generic [ref=e31]: AK
+          - generic [ref=e32]: Alex Kim
+          - img [ref=e33]
+    - generic [ref=e35]:
+      - complementary [ref=e36]:
+        - generic [ref=e37]: Mode
+        - navigation [ref=e38]:
+          - button "Generate" [ref=e39] [cursor=pointer]:
+            - img [ref=e41]
+            - generic [ref=e44]: Generate
+          - button "Edit" [ref=e45] [cursor=pointer]:
+            - img [ref=e47]
+            - generic [ref=e49]: Edit
+          - button "Masked Edit" [ref=e50] [cursor=pointer]:
+            - img [ref=e52]
+            - generic [ref=e57]: Masked Edit
+          - button "Compose" [ref=e58] [cursor=pointer]:
+            - img [ref=e60]
+            - generic [ref=e62]: Compose
+          - generic [ref=e63]:
+            - button
+            - button
+            - button
+            - button
+            - button
+        - generic [ref=e64]: Versions
+        - generic [ref=e65]:
+          - article [ref=e66]:
+            - generic [ref=e67]:
+              - img "v4" [ref=e69]
+              - generic [ref=e70]:
+                - generic [ref=e71]:
+                  - paragraph: v4
+                  - generic [ref=e72]: Current
+                - paragraph [ref=e73]: 2m ago
+          - article [ref=e74]:
+            - generic [ref=e75]:
+              - img "v3" [ref=e77]
+              - generic [ref=e78]:
+                - paragraph [ref=e80]: v3
+                - paragraph [ref=e81]: 8m ago
+          - article [ref=e82]:
+            - generic [ref=e83]:
+              - img "v2" [ref=e85]
+              - generic [ref=e86]:
+                - paragraph [ref=e88]: v2
+                - paragraph [ref=e89]: 16m ago
+          - article [ref=e90]:
+            - generic [ref=e91]:
+              - img "v1" [ref=e93]
+              - generic [ref=e94]:
+                - paragraph [ref=e96]: v1
+                - paragraph [ref=e97]: 24m ago
+          - button "+ New Version" [ref=e98] [cursor=pointer]:
+            - generic [ref=e99]: +
+            - text: New Version
+      - main [ref=e100]:
+        - generic [ref=e101]:
+          - generic [ref=e103]:
+            - generic [ref=e104]:
+              - generic [ref=e105]:
+                - paragraph [ref=e106]: Canvas
+                - paragraph [ref=e107]: Background Remover · Edit
+              - generic [ref=e108]:
+                - generic [ref=e109]:
+                  - button "Before" [ref=e110] [cursor=pointer]
+                  - button "After" [ref=e111] [cursor=pointer]
+                - button [ref=e112] [cursor=pointer]:
+                  - img [ref=e113]
+            - img "Workspace demo preview" [ref=e118]
+            - generic [ref=e119]:
+              - paragraph [ref=e120]: References (optional)
+              - generic [ref=e121]:
+                - button "Add reference" [ref=e122] [cursor=pointer]:
+                  - img [ref=e123]
+                  - generic [ref=e124]: Add reference
+                - img "reference-vase.jpg" [ref=e126]
+                - img "reference-stone.jpg" [ref=e128]
+                - img "reference-fabric.jpg" [ref=e130]
+                - img "reference-zipper.jpg" [ref=e132]
+                - button "Add more" [ref=e133] [cursor=pointer]
+            - generic [ref=e134]:
+              - button "Download" [disabled] [ref=e135]:
+                - img [ref=e136]
+                - text: Download
+              - button "Use as next input" [disabled] [ref=e139]:
+                - img [ref=e140]
+                - text: Use as next input
+              - button "Compare" [disabled] [ref=e144]:
+                - img [ref=e145]
+                - text: Compare
+          - complementary [ref=e148]:
+            - generic [ref=e149]:
+              - generic [ref=e150]:
+                - heading "Inputs" [level=3] [ref=e151]
+                - img [ref=e152]
+              - generic [ref=e154]:
+                - generic [ref=e156]:
+                  - img "Primary image" [ref=e158]
+                  - generic [ref=e160]:
+                    - generic [ref=e161]:
+                      - paragraph [ref=e162]: Primary image
+                      - paragraph [ref=e163]: (optional)
+                    - button "Upload" [ref=e164] [cursor=pointer]
+                - generic [ref=e166]:
+                  - img "References" [ref=e168]
+                  - generic [ref=e169]:
+                    - generic [ref=e170]:
+                      - generic [ref=e171]:
+                        - paragraph [ref=e172]: References
+                        - paragraph [ref=e173]: (optional)
+                      - button "Change" [ref=e174] [cursor=pointer]
+                    - generic [ref=e179]: "+3"
+                - generic [ref=e181]:
+                  - img [ref=e183]
+                  - generic [ref=e187]:
+                    - generic [ref=e188]:
+                      - paragraph [ref=e189]: Mask
+                      - paragraph [ref=e190]: (optional)
+                    - button "Optional" [ref=e191] [cursor=pointer]
+            - generic [ref=e192]:
+              - generic [ref=e193]:
+                - heading "Prompt" [level=3] [ref=e194]
+                - img [ref=e195]
+              - generic [ref=e197]:
+                - text: What do you want to create or change?
+                - textbox "Describe the desired result..." [ref=e198]: Change the background to a warm stone setting with soft natural light.
+                - generic [ref=e199]: 70 / 2000
+                - generic [ref=e200]: Avoid / Negative (optional)
+                - textbox "Describe what to avoid..." [ref=e201]
+                - generic [ref=e202]: 0 / 1000
+            - generic [ref=e203]:
+              - generic [ref=e204]:
+                - heading "Run Settings" [level=3] [ref=e205]
+                - img [ref=e206]
+              - generic [ref=e208]:
+                - generic [ref=e209]:
+                  - paragraph [ref=e210]: Quality
+                  - generic [ref=e211]:
+                    - button "Draft" [ref=e212] [cursor=pointer]
+                    - button "Standard" [ref=e213] [cursor=pointer]
+                    - button "High" [ref=e214] [cursor=pointer]
+                - generic [ref=e215]:
+                  - paragraph [ref=e216]: Size
+                  - combobox [ref=e217]:
+                    - option "1024 × 1024 (Square)" [selected]
+                    - option "1024 × 1536 (Portrait)"
+                    - option "1536 × 1024 (Landscape)"
+                - generic [ref=e218]:
+                  - paragraph [ref=e219]: Format
+                  - combobox [ref=e220]:
+                    - option "PNG" [selected]
+                    - option "JPEG"
+                    - option "WebP"
+                - generic [ref=e221]:
+                  - paragraph [ref=e222]: Compression
+                  - generic [ref=e223]:
+                    - slider [ref=e224]: "80"
+                    - generic [ref=e225]: 80%
+                - generic [ref=e226]:
+                  - paragraph [ref=e227]: Output format
+                  - generic [ref=e228]:
+                    - button "PNG" [ref=e229] [cursor=pointer]
+                    - button "WebP" [ref=e230] [cursor=pointer]
+                - generic [ref=e231]:
+                  - paragraph [ref=e232]: Status
+                  - generic [ref=e234]: Ready
+                - button "Run" [ref=e236] [cursor=pointer]
+        - generic [ref=e237]: Right panel adapts slightly based on the selected mode (Generate, Edit, Masked Edit, Compose). Core structure remains the same.
+  - button "Open Next.js Dev Tools" [ref=e243] [cursor=pointer]:
+    - img [ref=e244]

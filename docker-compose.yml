@@ -1,5 +1,6 @@
 # Docker Compose - 生产环境编排
-# 9 服务：frontend + backend + payload-cms + llm-proxy + loki + promtail + grafana + db + redis
+# 默认核心链路：frontend + backend + backend-worker + db + redis
+# 可选 profile：observability / payload-legacy / llm-legacy
 
 services:
   # === 应用层 ===
@@ -31,10 +32,11 @@ services:
     environment:
       - DATABASE_URL=${DATABASE_URL}
       - REDIS_URL=${REDIS_URL}
-      - LITELLM_BASE_URL=http://llm-proxy:4000
-      - LITELLM_API_KEY=${LITELLM_MASTER_KEY}
+      - JOB_QUEUE_DRIVER=${JOB_QUEUE_DRIVER:-redis}
       - CORS_ORIGINS=["http://localhost:${FRONTEND_HOST_PORT:-3010}","http://localhost:${GRAFANA_HOST_PORT:-3001}"]
       - DEFAULT_MODEL=gpt-5.4
+      - LITELLM_BASE_URL=${LITELLM_BASE_URL:-http://llm-proxy:4000}
+      - LITELLM_API_KEY=${LITELLM_MASTER_KEY:-}
       - RESPONSES_API_URL=${RESPONSES_API_URL:-}
       - RESPONSES_API_KEY=${RESPONSES_API_KEY:-}
       - FAL_API_KEY=${FAL_API_KEY:-}
@@ -62,10 +64,49 @@ services:
       - RATE_LIMIT_WEBHOOK_PER_MINUTE=${RATE_LIMIT_WEBHOOK_PER_MINUTE:-60}
       - RATE_LIMIT_EXECUTION_PER_MINUTE=${RATE_LIMIT_EXECUTION_PER_MINUTE:-30}
       - LOG_FORMAT=json
-    depends_on: [db, redis, llm-proxy]
+    depends_on: [db, redis]
+    logging: *json-logging
+
+  backend-worker:
+    build:
+      context: ./backend
+      args:
+        PYTHON_BASE_IMAGE: ${PYTHON_BASE_IMAGE:-docker.m.daocloud.io/library/python:3.12-slim}
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+      - JOB_QUEUE_DRIVER=${JOB_QUEUE_DRIVER:-redis}
+      - DEFAULT_MODEL=gpt-5.4
+      - LITELLM_BASE_URL=${LITELLM_BASE_URL:-http://llm-proxy:4000}
+      - LITELLM_API_KEY=${LITELLM_MASTER_KEY:-}
+      - RESPONSES_API_URL=${RESPONSES_API_URL:-}
+      - RESPONSES_API_KEY=${RESPONSES_API_KEY:-}
+      - FAL_API_KEY=${FAL_API_KEY:-}
+      - FAL_API_BASE_URL=${FAL_API_BASE_URL:-https://fal.run}
+      - BYTEDANCE_IMAGE_BASE_URL=${BYTEDANCE_IMAGE_BASE_URL:-https://ark.cn-beijing.volces.com/api/v3}
+      - BYTEDANCE_IMAGE_API_URL=${BYTEDANCE_IMAGE_API_URL:-}
+      - BYTEDANCE_IMAGE_API_KEY=${BYTEDANCE_IMAGE_API_KEY:-}
+      - IMAGE_PROVIDER_TIMEOUT_SECONDS=${IMAGE_PROVIDER_TIMEOUT_SECONDS:-120}
+      - PUBLIC_ASSET_BASE_URL=${PUBLIC_ASSET_BASE_URL:-}
+      - PUBLIC_ASSET_DIR=${PUBLIC_ASSET_DIR:-.runtime/public-assets}
+      - PUBLIC_ASSET_TTL_SECONDS=${PUBLIC_ASSET_TTL_SECONDS:-3600}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-this-in-production}
+      - REFRESH_TOKEN_EXPIRE_DAYS=${REFRESH_TOKEN_EXPIRE_DAYS:-30}
+      - PAYLOAD_PUBLIC_SERVER_URL=${PAYLOAD_PUBLIC_SERVER_URL:-http://localhost:3011}
+      - PAYLOAD_INTERNAL_BASE_URL=${PAYLOAD_INTERNAL_BASE_URL:-http://payload-cms:3011}
+      - PAYLOAD_ADMIN_EMAIL=${PAYLOAD_ADMIN_EMAIL:-admin@toolwebsite.local}
+      - PAYLOAD_ADMIN_PASSWORD=${PAYLOAD_ADMIN_PASSWORD:-change-this-admin-password}
+      - PAYLOAD_API_KEY=${PAYLOAD_API_KEY:-}
+      - PAYLOAD_API_KEY_HEADER_MODE=${PAYLOAD_API_KEY_HEADER_MODE:-auto}
+      - PAYLOAD_ADMIN_SSO_BRIDGE_SECRET=${PAYLOAD_ADMIN_SSO_BRIDGE_SECRET:-change-this-cms-bridge-secret}
+      - RATE_LIMIT_ENABLED=${RATE_LIMIT_ENABLED:-true}
+      - LOG_FORMAT=json
+    depends_on: [db, redis]
+    command: ["./scripts/start-with-migrate.sh", "python", "scripts/run-job-worker.py"]
     logging: *json-logging
 
   payload-cms:
+    profiles: ["payload-legacy"]
     build:
       context: ./payload-cms
       args:
@@ -86,6 +127,7 @@ services:
 
   # === AI 层 ===
   llm-proxy:
+    profiles: ["llm-legacy"]
     image: ${LITELLM_IMAGE:-ghcr.io/berriai/litellm:main-stable}
     ports: ["${LITELLM_HOST_PORT:-4000}:4000"]
     volumes:
@@ -100,6 +142,7 @@ services:
 
   # === 可观测性层 ===
   loki:
+    profiles: ["observability"]
     image: ${LOKI_IMAGE:-docker.m.daocloud.io/grafana/loki:latest}
     ports: ["${LOKI_HOST_PORT:-3100}:3100"]
     volumes:
@@ -108,6 +151,7 @@ services:
     command: -config.file=/etc/loki/config.yaml
 
   promtail:
+    profiles: ["observability"]
     image: ${PROMTAIL_IMAGE:-docker.m.daocloud.io/grafana/promtail:latest}
     volumes:
       - ./observability/promtail-config.yaml:/etc/promtail/config.yaml
@@ -116,6 +160,7 @@ services:
     depends_on: [loki]
 
   grafana:
+    profiles: ["observability"]
     image: ${GRAFANA_IMAGE:-docker.m.daocloud.io/grafana/grafana:latest}
     ports: ["${GRAFANA_HOST_PORT:-3001}:3000"]
     volumes:

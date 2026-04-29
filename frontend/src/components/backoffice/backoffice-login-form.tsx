@@ -75,7 +75,7 @@ export function BackofficeLoginForm({ locale }: BackofficeLoginFormProps) {
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-md items-center px-6 py-12">
-      <Card className="w-full" bordered>
+      <Card className="w-full" variant="outlined">
         <div className="mb-6">
           <Typography.Title level={3} style={{ marginBottom: 8 }}>
             {copy.title}

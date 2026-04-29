@@ -1,0 +1,42 @@
+[     194ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[     299ms] [LOG] [Fast Refresh] done in 205ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[     707ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[     733ms] [LOG] [HMR] connected @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[   78391ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[   78655ms] [LOG] [Fast Refresh] done in 364ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[   80471ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[   80655ms] [LOG] [HMR] connected @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[   80732ms] [WARNING] Image with src "/workspace-demo/canvas-product.png" was detected as the Largest Contentful Paint (LCP). Please add the `loading="eager"` property if this image is above the fold.
+Read more: https://nextjs.org/docs/app/api-reference/components/image#loading @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[   80970ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[   80975ms] [LOG] [Fast Refresh] done in 107ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  140856ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  141037ms] [LOG] [Fast Refresh] done in 282ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  170350ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  170545ms] [LOG] [Fast Refresh] done in 294ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  170727ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  170789ms] [LOG] [Fast Refresh] done in 162ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  172112ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  172151ms] [LOG] [Fast Refresh] done in 140ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  172294ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  172510ms] [LOG] [Fast Refresh] done in 317ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  172972ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  173001ms] [LOG] [Fast Refresh] done in 131ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  173155ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  173205ms] [LOG] [Fast Refresh] done in 152ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  174176ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  174208ms] [LOG] [Fast Refresh] done in 133ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  181458ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  181474ms] [LOG] [Fast Refresh] done in 117ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  182572ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  182599ms] [LOG] [HMR] connected @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  421848ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  422348ms] [LOG] [Fast Refresh] done in 603ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  422992ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  423013ms] [LOG] [HMR] connected @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  423291ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  423387ms] [LOG] [Fast Refresh] done in 202ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  543068ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  544387ms] [LOG] [Fast Refresh] done in 1419ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  574384ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297
+[  574434ms] [LOG] [Fast Refresh] done in 151ms @ http://localhost:3010/_next/static/chunks/node_modules_next_dist_f3530cac._.js:2297

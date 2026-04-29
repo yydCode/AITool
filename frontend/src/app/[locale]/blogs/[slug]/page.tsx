@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { BlogPostPageView } from "@/components/marketing/blog-post-page-view";
 import { routing } from "@/i18n/routing";
-import { getCmsBlogPost } from "@/lib/cms/payload-service";
+import { getCmsBlogPost, getCmsBlogsPage } from "@/lib/cms/payload-service";
 import { buildMetadata } from "@/lib/seo";
 
 interface LocalizedBlogDetailPageProps {
@@ -32,10 +32,19 @@ export default async function LocalizedBlogDetailPage({ params }: LocalizedBlogD
     notFound();
   }
 
-  const post = await getCmsBlogPost(locale, slug);
+  const [post, blogsPage] = await Promise.all([getCmsBlogPost(locale, slug), getCmsBlogsPage(locale)]);
   if (!post) {
     notFound();
   }
 
-  return <BlogPostPageView locale={locale} post={post} />;
+  const articleIndex = blogsPage?.entries.findIndex((entry) => entry.slug === slug) ?? -1;
+  const adjacentPosts =
+    articleIndex >= 0
+      ? {
+          newer: blogsPage?.entries[articleIndex - 1] ?? null,
+          older: blogsPage?.entries[articleIndex + 1] ?? null,
+        }
+      : undefined;
+
+  return <BlogPostPageView locale={locale} post={post} adjacentPosts={adjacentPosts} />;
 }

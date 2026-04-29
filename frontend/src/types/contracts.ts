@@ -74,9 +74,26 @@ export interface ToolDetail extends ToolSummary {
   default_model: string;
 }
 
+export interface CapabilitySummary {
+  slug: string;
+  name: string;
+  description: string;
+  category: string;
+  mode: string;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface CapabilityDetail extends CapabilitySummary {
+  input_schema: Record<string, unknown>;
+  ui_schema: Record<string, unknown>;
+  default_model: string;
+}
+
 export interface UsageRecord {
   id: string;
-  tool_slug: string;
+  tool_slug: string | null;
+  capability_slug?: string | null;
   provider: string;
   model: string;
   input_tokens: number;
@@ -115,6 +132,7 @@ export interface ToolExecuteRequest {
     negative_prompt?: string;
     input_asset?: ToolAssetInput;
     mask_asset?: ToolAssetInput;
+    reference_assets?: ToolAssetInput[];
     tool_options?: Record<string, unknown>;
   };
   model?: string;
@@ -122,9 +140,18 @@ export interface ToolExecuteRequest {
 
 export interface SSEStartEvent {
   request_id: string;
-  tool_slug: string;
+  tool_slug?: string | null;
+  capability_slug?: string | null;
   model: string;
   started_at: string;
+}
+
+export interface SSEProgressEvent {
+  job_id: string;
+  capability_slug: string;
+  request_id: string;
+  status: string;
+  provider_task_id?: string | null;
 }
 
 export interface SSEDeltaEvent {
@@ -144,7 +171,7 @@ export interface SSEDoneEvent {
   status: "success" | "error";
   output_assets: ToolAsset[];
   provider_trace?: {
-    provider: "bytedance" | "fal" | "openrouter";
+    provider: "apimart" | "bytedance" | "fal" | "openrouter";
     provider_model: string;
     routing_mode: "primary" | "fallback" | "benchmark";
   } | null;
@@ -159,6 +186,14 @@ export interface SSEErrorEvent {
 
 export type SSEEvent =
   | { event: "start"; data: SSEStartEvent }
+  | { event: "progress"; data: SSEProgressEvent }
   | { event: "delta"; data: SSEDeltaEvent }
   | { event: "done"; data: SSEDoneEvent }
   | { event: "error"; data: SSEErrorEvent };
+
+export interface JobCreateResponse {
+  id: string;
+  capability_slug: string;
+  status: string;
+  request_id: string;
+}

@@ -1,0 +1,269 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - paragraph [ref=e8]: AITOOL Studio
+        - navigation "主导航" [ref=e9]:
+          - link "首页" [ref=e10] [cursor=pointer]:
+            - /url: /zh-cn
+          - link "工具" [ref=e11] [cursor=pointer]:
+            - /url: /zh-cn#image-tools
+          - link "解决方案" [ref=e12] [cursor=pointer]:
+            - /url: /zh-cn#workflow
+          - link "案例" [ref=e13] [cursor=pointer]:
+            - /url: /zh-cn#cases
+          - link "价格" [ref=e14] [cursor=pointer]:
+            - /url: /zh-cn/pricing
+          - link "资源中心" [ref=e15] [cursor=pointer]:
+            - /url: /zh-cn/blogs
+        - generic [ref=e16]:
+          - link "登录" [ref=e17] [cursor=pointer]:
+            - /url: /zh-cn/login
+          - link "开始使用" [ref=e18] [cursor=pointer]:
+            - /url: /zh-cn/workspace
+    - main [ref=e19]:
+      - generic [ref=e22]:
+        - generic [ref=e23]:
+          - generic [ref=e24]: 专为电商与品牌打造的图像工作流
+          - generic [ref=e25]:
+            - heading "更干净的图片， 更稳定的工作流" [level=1] [ref=e26]
+            - paragraph [ref=e27]: 从批量处理到精细编辑，覆盖电商全链路场景，让图像处理更高效、一致、更可控。
+          - generic [ref=e28]:
+            - link "打开工作台" [ref=e29] [cursor=pointer]:
+              - /url: /zh-cn/workspace
+              - text: 打开工作台
+              - img [ref=e30]
+            - link "查看价格" [ref=e32] [cursor=pointer]:
+              - /url: /zh-cn#workflow
+          - generic [ref=e33]:
+            - generic [ref=e34]:
+              - img [ref=e35]
+              - generic [ref=e38]: 更高效的交付
+            - generic [ref=e39]:
+              - img [ref=e40]
+              - generic [ref=e43]: 更统一的品质
+            - generic [ref=e44]:
+              - img [ref=e45]
+              - generic [ref=e48]: 更低的成本与风险
+        - generic [ref=e49]:
+          - paragraph [ref=e51]: 效果预览
+          - generic [ref=e52]:
+            - generic [ref=e53]:
+              - generic [ref=e54]:
+                - generic [ref=e55]: 处理前
+                - img "Before result preview" [ref=e56]
+              - generic [ref=e58]: "|"
+              - generic [ref=e59]:
+                - generic [ref=e60]: 处理后
+                - img "After result preview" [ref=e63]
+            - generic [ref=e64]:
+              - img "Bag detail preview" [ref=e66]
+              - img "Vase reference preview" [ref=e68]
+              - img "Fabric texture preview" [ref=e70]
+              - img "Zipper material preview" [ref=e72]
+              - img "Stone surface preview" [ref=e74]
+      - generic [ref=e76]:
+        - article [ref=e77]:
+          - img [ref=e79]
+          - heading "更快的交付结果" [level=2] [ref=e82]
+          - paragraph [ref=e83]: 批量处理与模板能力结合，大幅提升出图效率，缩短交付周期。
+          - link "了解更多" [ref=e84] [cursor=pointer]:
+            - /url: /zh-cn#workflow
+            - text: 了解更多
+            - img [ref=e85]
+        - article [ref=e87]:
+          - img [ref=e89]
+          - heading "统一的工作流程" [level=2] [ref=e93]
+          - paragraph [ref=e94]: 上传、处理、对比、下载一体化，团队协作与版本管理更清晰。
+          - link "了解更多" [ref=e95] [cursor=pointer]:
+            - /url: /zh-cn#workflow
+            - text: 了解更多
+            - img [ref=e96]
+        - article [ref=e98]:
+          - img [ref=e100]
+          - heading "结果可编辑可复用" [level=2] [ref=e102]
+          - paragraph [ref=e103]: 输出可二次编辑的工单文件，支持模板复用与多次复现。
+          - link "了解更多" [ref=e104] [cursor=pointer]:
+            - /url: /zh-cn#workflow
+            - text: 了解更多
+            - img [ref=e105]
+      - generic [ref=e108]:
+        - generic [ref=e109]:
+          - paragraph [ref=e110]: 真实案例
+          - heading "真实案例，效果看得见" [level=2] [ref=e111]
+          - paragraph [ref=e112]: 来自不同场景的图像处理应用与效果对比，先把结果讲清楚，再让用户进入真实任务。
+        - generic [ref=e113]:
+          - article [ref=e114]:
+            - generic [ref=e115]:
+              - img [ref=e117]
+              - heading "商品主图优化" [level=3] [ref=e124]
+              - paragraph [ref=e125]: 去除杂乱布景后，主体更聚焦，导出即可用于商品页、广告素材与品牌图库。
+              - generic [ref=e126]:
+                - generic [ref=e127]: 电商
+                - generic [ref=e128]: 主图
+                - generic [ref=e129]: 详情页
+            - generic [ref=e131]:
+              - generic [ref=e132]:
+                - generic [ref=e133]: 处理前
+                - img "处理前" [ref=e135]
+              - generic [ref=e137]: "|"
+              - generic [ref=e138]:
+                - generic [ref=e139]: 处理后
+                - img "处理后" [ref=e141]
+          - article [ref=e142]:
+            - generic [ref=e143]:
+              - img [ref=e145]
+              - heading "场景质感净化" [level=3] [ref=e149]
+              - paragraph [ref=e150]: 统一材质、光线与背景关系，让画面更克制、更整洁，也更适合品牌表达。
+              - generic [ref=e151]:
+                - generic [ref=e152]: 品牌表达
+                - generic [ref=e153]: 产品氛围
+                - generic [ref=e154]: 空间展示
+            - generic [ref=e156]:
+              - generic [ref=e157]:
+                - generic [ref=e158]: 处理前
+                - img "处理前" [ref=e160]
+              - generic [ref=e162]: "|"
+              - generic [ref=e163]:
+                - generic [ref=e164]: 处理后
+                - img "处理后" [ref=e166]
+          - article [ref=e167]:
+            - generic [ref=e168]:
+              - img [ref=e170]
+              - heading "多图批量处理" [level=3] [ref=e173]
+              - paragraph [ref=e174]: 细节统一、色调一致与规格收口，都可以在同一工作流里稳定复用。
+              - generic [ref=e175]:
+                - generic [ref=e176]: 批量作业
+                - generic [ref=e177]: 商品组件
+                - generic [ref=e178]: 细节图组
+            - generic [ref=e180]:
+              - generic [ref=e181]:
+                - generic [ref=e182]: 处理前
+                - img "处理前" [ref=e184]
+              - generic [ref=e186]: "|"
+              - generic [ref=e187]:
+                - generic [ref=e188]: 处理后
+                - img "处理后" [ref=e190]
+      - generic [ref=e192]:
+        - generic [ref=e193]:
+          - paragraph [ref=e194]: 统一工作台
+          - heading "统一的工作台，完整的处理流程" [level=2] [ref=e195]
+          - paragraph [ref=e196]: 从上传到下载，所有步骤在同一空间完成，清晰、可控、可追溯。
+        - generic [ref=e197]:
+          - generic [ref=e199]:
+            - generic [ref=e200]:
+              - generic [ref=e201]: "01"
+              - generic [ref=e202]:
+                - paragraph [ref=e203]: 上传素材
+                - paragraph [ref=e204]: 支持单图上传与分组管理
+            - generic [ref=e205]:
+              - generic [ref=e206]: "02"
+              - generic [ref=e207]:
+                - paragraph [ref=e208]: 选定工具
+                - paragraph [ref=e209]: 按任务选择最合适的处理模式
+            - generic [ref=e210]:
+              - generic [ref=e211]: "03"
+              - generic [ref=e212]:
+                - paragraph [ref=e213]: 执行处理
+                - paragraph [ref=e214]: 批量运行或单次精修都保持统一节奏
+            - generic [ref=e215]:
+              - generic [ref=e216]: "04"
+              - generic [ref=e217]:
+                - paragraph [ref=e218]: 对比与调整
+                - paragraph [ref=e219]: 通过前后对比完成细节复核
+            - generic [ref=e220]:
+              - generic [ref=e221]: "05"
+              - generic [ref=e222]:
+                - paragraph [ref=e223]: 下载交付
+                - paragraph [ref=e224]: 导出可用格式，交付最终成果
+          - img "Unified workspace interface" [ref=e227]
+      - generic [ref=e229]:
+        - generic [ref=e230]:
+          - paragraph [ref=e231]: 专业工具
+          - heading "专业工具，覆盖核心需求" [level=2] [ref=e232]
+          - paragraph [ref=e233]: 五个公开工具覆盖主流图片任务，不把首页做成杂乱的 AI 功能集市。
+        - generic [ref=e234]:
+          - link "背景移除 快速抠出主体并导出更干净的透明背景图，适合商品图、人像和品牌素材。" [ref=e235] [cursor=pointer]:
+            - /url: /zh-cn/workspace?tool=background-remover
+            - img [ref=e237]
+            - heading "背景移除" [level=3] [ref=e244]
+            - paragraph [ref=e245]: 快速抠出主体并导出更干净的透明背景图，适合商品图、人像和品牌素材。
+          - link "图像放大 把低清、压缩或偏糊的图片重新拉回可用状态，再重新投入商品页、广告和素材库。" [ref=e246] [cursor=pointer]:
+            - /url: /zh-cn/workspace?tool=image-upscaler
+            - img [ref=e248]
+            - heading "图像放大" [level=3] [ref=e252]
+            - paragraph [ref=e253]: 把低清、压缩或偏糊的图片重新拉回可用状态，再重新投入商品页、广告和素材库。
+          - link "魔法橡皮擦 移除局部杂物、文字和干扰元素，用更轻的修补流程完成清理。" [ref=e254] [cursor=pointer]:
+            - /url: /zh-cn/workspace?tool=magic-eraser
+            - img [ref=e256]
+            - heading "魔法橡皮擦" [level=3] [ref=e259]
+            - paragraph [ref=e260]: 移除局部杂物、文字和干扰元素，用更轻的修补流程完成清理。
+          - link "换背景 当原图背景不够高级或不适合售卖时，把主体放进更统一、更有质感的场景里。" [ref=e261] [cursor=pointer]:
+            - /url: /zh-cn/workspace?tool=change-background
+            - img [ref=e263]
+            - heading "换背景" [level=3] [ref=e267]
+            - paragraph [ref=e268]: 当原图背景不够高级或不适合售卖时，把主体放进更统一、更有质感的场景里。
+          - link "一键去水印 针对角落 Logo、文字水印和轻覆盖层做更聚焦的清理和修补。" [ref=e269] [cursor=pointer]:
+            - /url: /zh-cn/workspace?tool=watermark-remover
+            - img [ref=e271]
+            - heading "一键去水印" [level=3] [ref=e274]
+            - paragraph [ref=e275]: 针对角落 Logo、文字水印和轻覆盖层做更聚焦的清理和修补。
+      - generic [ref=e278]:
+        - heading "开始体验更干净的图像工作流" [level=2] [ref=e279]
+        - paragraph [ref=e280]: 注册即可免费体验全部功能，开启高效、稳定、可复用的图像处理体验。
+        - generic [ref=e281]:
+          - link "打开工作台" [ref=e282] [cursor=pointer]:
+            - /url: /zh-cn/workspace
+            - text: 打开工作台
+            - img [ref=e283]
+          - link "联系咨询" [ref=e285] [cursor=pointer]:
+            - /url: /zh-cn/pricing
+    - contentinfo [ref=e286]:
+      - generic [ref=e287]:
+        - generic [ref=e288]:
+          - paragraph [ref=e290]: AITOOL Studio
+          - paragraph [ref=e291]: 专注图像处理的工具平台，用更克制的产品表达承接真实生产任务。
+          - generic [ref=e292]:
+            - generic [ref=e293]: ◎
+            - generic [ref=e294]: ◌
+            - generic [ref=e295]: ◐
+        - generic [ref=e296]:
+          - paragraph [ref=e297]: 产品
+          - generic [ref=e298]:
+            - link "工具" [ref=e299] [cursor=pointer]:
+              - /url: /zh-cn#image-tools
+            - link "解决方案" [ref=e300] [cursor=pointer]:
+              - /url: /zh-cn#workflow
+            - link "价格" [ref=e301] [cursor=pointer]:
+              - /url: /zh-cn/pricing
+        - generic [ref=e302]:
+          - paragraph [ref=e303]: 资源
+          - generic [ref=e304]:
+            - link "资源中心" [ref=e305] [cursor=pointer]:
+              - /url: /zh-cn/blogs
+            - link "案例" [ref=e306] [cursor=pointer]:
+              - /url: /zh-cn#cases
+            - link "工作台" [ref=e307] [cursor=pointer]:
+              - /url: /zh-cn/workspace
+        - generic [ref=e308]:
+          - paragraph [ref=e309]: 关于我们
+          - generic [ref=e310]:
+            - link "登录" [ref=e311] [cursor=pointer]:
+              - /url: /zh-cn/login
+            - link "注册" [ref=e312] [cursor=pointer]:
+              - /url: /zh-cn/register
+            - link "联系我们" [ref=e313] [cursor=pointer]:
+              - /url: /zh-cn/pricing
+        - generic [ref=e314]:
+          - paragraph [ref=e315]: 订阅更新
+          - paragraph [ref=e316]: 获取产品动态与行业洞察。
+          - generic [ref=e317]:
+            - textbox "输入邮箱地址" [ref=e318]
+            - button [ref=e319] [cursor=pointer]
+      - generic [ref=e321]:
+        - paragraph [ref=e322]: © 2026 AITOOL Studio. 保留所有权利。
+        - generic [ref=e323]:
+          - generic [ref=e324]: 服务条款
+          - generic [ref=e325]: 隐私政策
+  - button "Open Next.js Dev Tools" [ref=e331] [cursor=pointer]:
+    - img [ref=e332]

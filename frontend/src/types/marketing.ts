@@ -314,4 +314,6 @@ export interface LocalizedToolCard {
   ctaLabel: string;
   isActive: boolean;
   category: string;
+  creditSummary?: string;
+  bestFor?: string;
 }

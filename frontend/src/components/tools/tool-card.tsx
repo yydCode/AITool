@@ -83,6 +83,17 @@ export function ToolCard({ locale, tool, activeLabel, inactiveLabel }: ToolCardP
         ))}
       </div>
 
+      {tool.creditSummary || tool.bestFor ? (
+        <div className="mt-5 grid gap-2 rounded-[24px] border border-[color:var(--v0-border)] bg-[color:var(--v0-panel-muted)] p-4">
+          {tool.creditSummary ? (
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">{tool.creditSummary}</p>
+          ) : null}
+          {tool.bestFor ? (
+            <p className="text-sm font-medium text-[color:var(--v0-text-2)]">{tool.bestFor}</p>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="mt-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[color:var(--v0-text-3)]">
           <span>{stageCopy.overlayLabel}</span>
